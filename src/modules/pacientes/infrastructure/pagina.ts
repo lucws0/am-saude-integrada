@@ -15,18 +15,21 @@ export async function podeAcessarPacientes(ator: Solicitante) {
     throw e;
   }
 }
-export async function carregarPacientes(ator: Solicitante) {
-  if (!(await podeAcessarPacientes(ator))) notFound();
-  let podeEditar = false;
-  let podeAutorizarExcecao = false;
+export async function podeEditarPacientes(ator: Solicitante) {
   try {
     await obterBanco().$transaction((tx) =>
       autorizar(tx, ator, "pacienteAdministrativo", "alterar"),
     );
-    podeEditar = true;
+    return true;
   } catch (e) {
-    if (!(e instanceof AcessoNegado)) throw e;
+    if (e instanceof AcessoNegado) return false;
+    throw e;
   }
+}
+export async function carregarPacientes(ator: Solicitante) {
+  if (!(await podeAcessarPacientes(ator))) notFound();
+  const podeEditar = await podeEditarPacientes(ator);
+  let podeAutorizarExcecao = false;
   try {
     await obterBanco().$transaction((tx) => autorizar(tx, ator, "usuarios", "ler"));
     podeAutorizarExcecao = true;

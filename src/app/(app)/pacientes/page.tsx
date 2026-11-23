@@ -8,8 +8,14 @@ export const metadata = {
   title: "Pacientes | AM Saúde Integrada",
   robots: { index: false, follow: false },
 };
-export default async function PaginaPacientes() {
+export default async function PaginaPacientes({
+  searchParams,
+}: {
+  searchParams: Promise<{ novo?: string | string[] }>;
+}) {
   const inicial = await carregarPacientes(await exigirIdentidade());
+  const { novo } = await searchParams;
+  const abrirNovo = novo === "1" || (Array.isArray(novo) && novo.includes("1"));
   return (
     <div className="pagina-pacientes">
       <main id="conteudo" tabIndex={-1}>
@@ -19,9 +25,11 @@ export default async function PaginaPacientes() {
           Localize um cadastro e mantenha os dados de contato atualizados.
         </p>
         <Pacientes
+          key={abrirNovo ? "novo" : "lista"}
           inicial={inicial.lista}
           podeEditar={inicial.podeEditar}
           podeAutorizarExcecao={inicial.podeAutorizarExcecao}
+          abrirNovo={abrirNovo}
         />
       </main>
     </div>

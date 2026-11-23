@@ -22,5 +22,6 @@ export type ContextoAppShell = Readonly<{
   }>;
   grupos: readonly GrupoNavegacao[];
   submenus: Readonly<Record<string, readonly ItemNavegacao[]>>;
+  acoesRapidas: readonly ItemNavegacao[];
   rotulos: Readonly<Record<string, string>>;
 }>;

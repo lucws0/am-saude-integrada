@@ -18,6 +18,16 @@ export async function carregarConfiguracao(ator: Solicitante) {
   return criarConfiguracaoAgenda(obterBanco()).listar(ator, { tipo: "servico" });
 }
 
+export async function podeCriarAgendamento(ator: Solicitante) {
+  const { autorizar } = await import("../../../shared/auth/policies/servidor");
+  try {
+    await obterBanco().$transaction((tx) => autorizar(tx, ator, "agenda", "criar"));
+    return true;
+  } catch (e) {
+    if (e instanceof AcessoNegado) return false;
+    throw e;
+  }
+}
 export async function carregarNovoAgendamento(ator: Solicitante) {
   const { autorizar, carregarSujeito } = await import("../../../shared/auth/policies/servidor");
   const { criarGestaoSessoes } = await import("../application/sessoes");

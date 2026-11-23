@@ -325,6 +325,35 @@
   font-size: 0.75rem;
   white-space: nowrap;
 }
+.shell-acoes-rapidas {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.shell-acao-rapida {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-elevada);
+  color: var(--texto);
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.shell-acao-rapida:hover {
+  background: var(--superficie);
+  border-color: var(--borda-controle);
+}
+.shell-acao-rapida:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
 .shell-topo-avatar {
   display: grid;
   place-items: center;
@@ -375,6 +404,20 @@ body:has(.app-shell) :is(.pagina-acesso, .pagina-pacientes, .pagina-dashboard, .
   max-width: none;
   margin-inline: 0;
   padding: 0;
+}
+
+@media (max-width: 1100px) {
+  .shell-acao-rapida {
+    width: 44px;
+    padding: 0.4rem;
+  }
+  .shell-acao-rapida span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 @media (max-width: 899px) {

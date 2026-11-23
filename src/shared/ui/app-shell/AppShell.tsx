@@ -288,6 +288,21 @@ export function AppShell({ contexto, children }: Props) {
             </nav>
           </div>
           <div className="shell-topo-direita">
+            {contexto.acoesRapidas.length > 0 && (
+              <nav className="shell-acoes-rapidas" aria-label="Ações rápidas">
+                {contexto.acoesRapidas.map((acao) => (
+                  <Link
+                    key={acao.href}
+                    href={acao.href}
+                    className="shell-acao-rapida"
+                    aria-label={acao.titulo}
+                  >
+                    <Icone nome={acao.icone} tamanho={16} />
+                    <span>{acao.titulo}</span>
+                  </Link>
+                ))}
+              </nav>
+            )}
             <span className="shell-clinica">
               <Icone nome="clinica" tamanho={16} />
               {contexto.clinica.nome}

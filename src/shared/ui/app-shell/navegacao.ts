@@ -3,8 +3,8 @@ import { podeGerirFinanceiro } from "@/modules/financeiro/infrastructure/pagina"
 import { podeConsultarRepasseProprio } from "@/modules/financeiro/infrastructure/repasse-proprio-pagina";
 import { podeReceber } from "@/modules/financeiro/infrastructure/recebimentos-pagina";
 import { ehAdmin } from "@/modules/identidade/infrastructure/pagina";
-import { podeConfigurarAgenda } from "@/modules/agenda/infrastructure/pagina";
-import { podeAcessarPacientes } from "@/modules/pacientes/infrastructure/pagina";
+import { podeConfigurarAgenda, podeCriarAgendamento } from "@/modules/agenda/infrastructure/pagina";
+import { podeAcessarPacientes, podeEditarPacientes } from "@/modules/pacientes/infrastructure/pagina";
 import { especialidadesPermitidas } from "@/modules/prontuario/infrastructure/pagina";
 import type { Identidade } from "@/shared/auth/servico";
 import { obterBanco } from "@/shared/database/client";
@@ -75,7 +75,7 @@ function perfilVisivel(permissoes: {
 /** A navegação deriva dos mesmos helpers usados por /acesso; nenhuma fixture entra aqui. */
 export async function carregarContextoApp(identidade: Identidade): Promise<ContextoAppShell> {
   const [administrador, agenda, pacientes, recebimentos, financeiro, especialidades, repasseProprio,
-    indicadores, clinica] = await Promise.all([
+    indicadores, clinica, podeAgendar, podeEditarPaciente] = await Promise.all([
     ehAdmin(identidade),
     podeConfigurarAgenda(identidade),
     podeAcessarPacientes(identidade),
@@ -88,9 +88,19 @@ export async function carregarContextoApp(identidade: Identidade): Promise<Conte
       where: { id: identidade.clinicaId },
       select: { nome: true },
     }),
+    podeCriarAgendamento(identidade),
+    podeEditarPacientes(identidade),
   ]);
 
   const prontuario = especialidades.length > 0;
+
+  const acoesRapidas: ItemNavegacao[] = [];
+  if (podeAgendar) {
+    acoesRapidas.push({ titulo: "Nova sessão", href: "/agenda/nova", icone: "agenda" });
+  }
+  if (pacientes && podeEditarPaciente) {
+    acoesRapidas.push({ titulo: "Novo paciente", href: "/pacientes?novo=1", icone: "pacientes" });
+  }
 
   const rotina: ItemNavegacao[] = [
     { titulo: "Minha conta", href: "/acesso", icone: "visao-geral" },
@@ -214,6 +224,7 @@ export async function carregarContextoApp(identidade: Identidade): Promise<Conte
     clinica: { nome: clinica.nome },
     grupos,
     submenus: financeiroItens.length ? { "/financeiro": financeiroItens } : {},
+    acoesRapidas,
     rotulos,
   };
 }

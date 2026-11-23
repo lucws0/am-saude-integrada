@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { ListaPacientes, PacienteDetalhe } from "@/modules/pacientes/application/pacientes";
 import { criarPacienteSchema, cpfValido } from "@/modules/pacientes/domain/paciente";
 import { Botao, Dialogo, Selo } from "@/shared/ui/componentes";
@@ -59,17 +59,21 @@ export function Pacientes({
   inicial,
   podeEditar,
   podeAutorizarExcecao = false,
+  abrirNovo = false,
 }: {
   inicial: ListaPacientes;
   podeEditar: boolean;
   podeAutorizarExcecao?: boolean;
+  abrirNovo?: boolean;
 }) {
   const [lista, setLista] = useState(inicial),
     [termo, setTermo] = useState(""),
     [situacao, setSituacao] = useState("ativo");
   const [aplicado, setAplicado] = useState({ termo: "", situacao: "ativo" });
   const [paciente, setPaciente] = useState<PacienteDetalhe | null>(null),
-    [modo, setModo] = useState<"novo" | "editar" | "detalhe" | null>(null);
+    [modo, setModo] = useState<"novo" | "editar" | "detalhe" | null>(() =>
+      abrirNovo && podeEditar ? "novo" : null,
+    );
   const [form, setForm] = useState<Formulario>(vazio),
     [erros, setErros] = useState<Record<string, string>>({});
   const [responsavelInicial, setResponsavelInicial] = useState(() =>
@@ -98,6 +102,11 @@ export function Pacientes({
     alerta = useRef<HTMLParagraphElement>(null);
   const consultaId = useRef(0);
   const buscaId = useRef(0);
+  useEffect(() => {
+    if (!abrirNovo || modo !== "novo") return;
+    const quadro = requestAnimationFrame(() => document.getElementById("pac-nome")?.focus());
+    return () => cancelAnimationFrame(quadro);
+  }, [abrirNovo, modo]);
   async function buscar(evento?: FormEvent, depois?: string | null, filtros = { termo, situacao }) {
     evento?.preventDefault();
     const atual = ++buscaId.current;
