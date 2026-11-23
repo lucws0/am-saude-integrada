@@ -2216,6 +2216,18 @@ restore → reaplicação → conferência e o fail-closed da etapa de reaplica�
 ao restore físico, inventário externo completo e tratamento de objetos S3/quarentena. A exclusão
 lógica segue registrada como arquivo administrativo, não como eliminação definitiva.
 
+**23/11 — Adapter proposto de descarte de objetos S3/quarentena:** o tombstone
+`anexosRemovidosIds` já registra os IDs opacos, mas o objeto cifrado permanece no bucket.
+Foi construído, em `/tmp/opencode/t7-3/` (fora do Git), um adapter que deriva a chave pelo
+`chaveObjeto` real do repositório, valida o tombstone antes de qualquer chamada ao storage,
+falha fechado sem expor credenciais e é idempotente na reaplicação após restauração.
+Evidência: **60/60 testes unitários aprovados** (46 recuperados do T-7.3 + 14 novos) e ensaio
+sintético `sucesso: true`; detalhes em `/tmp/opencode/t7-3/docs/operacao/descarte-objetos.md`.
+O adapter não foi integrado ao código de produção: isso exigiria autorização para acrescentar
+`remover` ao storage, ligá-lo ao executor e auditar o resultado, sem ativar worker nem usar
+dados reais. O checkbox continua aberto — faltam também restore físico e inventário externo
+das trilhas.
+
 #### T-7.4 — Reforçar segurança de aplicação e infraestrutura
 
 **Descrição:** Revisar ameaças, headers, XSS/CSRF, injeção, abuso, sessões, cache, dependências e acesso operacional.
