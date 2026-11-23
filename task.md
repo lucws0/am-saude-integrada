@@ -2271,6 +2271,13 @@ para snapshot anterior à anonimização não tem como localizar os alvos sem tr
 UUIDs — esse cenário deve ser recusado e repetido manualmente em slot autorizado.
 T-7.3 permanece aberto.
 
+**23/11 — QA de produção prévia após a publicação:** 13 rotas verificadas em
+navegador real nos perfis desktop, tablet e mobile, com zero erros de console/página
+não esperados e zero strings de demonstração no HTML; 9 rotas autenticadas
+redirecionaram para `/login` e `/prototipo` respondeu 404. Evidência em
+`/tmp/opencode/qa/t7-3-qa-producao.out`. Nenhuma credencial foi criada, exibida
+ou utilizada.
+
 #### T-7.4 — Reforçar segurança de aplicação e infraestrutura
 
 **Descrição:** Revisar ameaças, headers, XSS/CSRF, injeção, abuso, sessões, cache, dependências e acesso operacional.
