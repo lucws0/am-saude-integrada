@@ -2286,6 +2286,15 @@ e `npm run build` EXIT=0. Evidências:
 bucket, banco operacional, migration, trigger ou credencial foi tocado; T-7.3
 continua aberto até restore físico, inventário externo operacional e aceite.
 
+**23/11 — Slot definido para o exercício:** o operador escolheu **homologação
+isolada com dados sintéticos**; os insumos do runbook ainda não foram informados.
+Foi preparado, fora do Git, o pacote de levantamento com checklist de go/no-go,
+template de inputs e validador sem credenciais
+(`/tmp/opencode/t7-3/docs/operacao/t7-3-homologacao-checklist.md`). O validador,
+executado sobre o template vazio, listou 26 campos pendentes e recusou seguir
+(`/tmp/opencode/qa/t7-3-homologacao-inputs-template.out`). Nenhuma execução
+operacional foi iniciada; T-7.3 permanece aberto.
+
 **23/11 — QA de produção prévia após a publicação:** 13 rotas verificadas em
 navegador real nos perfis desktop, tablet e mobile, com zero erros de console/página
 não esperados e zero strings de demonstração no HTML; 9 rotas autenticadas
