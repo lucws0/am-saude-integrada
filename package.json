@@ -7,8 +7,7 @@
   "license": "UNLICENSED",
   "packageManager": "npm@11.19.1",
   "engines": {
-    "node": "24.22.1",
-    "npm": "11.19.1"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "next dev --webpack --hostname 127.0.0.1",
