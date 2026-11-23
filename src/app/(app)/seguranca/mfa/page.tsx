@@ -12,6 +12,8 @@ export default async function PaginaMfa() {
   const { liberado, ativo } = await prepararPaginaMfa(identidade);
   return (
     <main
+      id="conteudo"
+      tabIndex={-1}
       style={{
         maxWidth: "40rem",
         margin: "auto",
