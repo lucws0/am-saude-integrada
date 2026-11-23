@@ -1,0 +1,46 @@
+// Proposta ao main: incorporar após revisar a migration reservada 20261113000100.
+// Relações são protegidas no SQL; não exige editar relações reversas compartilhadas.
+model PropostaRessarcimentoPacote {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId String @db.Uuid
+  pacoteId String @db.Uuid
+  autorId String @db.Uuid
+  chavePedido String @db.Uuid
+  pedidoHash String @db.Char(64)
+  versao Int
+  fonteHash String @db.Char(64)
+  propostaHash String @db.Char(64)
+  valorSolicitadoCentavos Int
+  tetoExternoCentavos Int
+  conteudo Json @db.JsonB
+  emissaoTx BigInt @default(dbgenerated("txid_current()"))
+  criadoEm DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  @@unique([pacoteId, versao])
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([clinicaId, pacoteId, versao(sort: Desc)], map: "PropostaRessarcimentoPacote_consulta")
+}
+model AprovacaoRessarcimentoPacote {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId String @db.Uuid
+  propostaId String @unique @db.Uuid
+  autorId String @db.Uuid
+  chavePedido String @db.Uuid
+  pedidoHash String @db.Char(64)
+  fonteHash String @db.Char(64)
+  propostaHash String @db.Char(64)
+  referenciaConferida String @db.VarChar(160)
+  emissaoTx BigInt @default(dbgenerated("txid_current()"))
+  criadoEm DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  @@unique([clinicaId, autorId, chavePedido])
+}
+model AuditoriaRessarcimentoPacote {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId String @db.Uuid
+  atorId String @db.Uuid
+  registroId String @db.Uuid
+  correlacaoId String @db.Uuid
+  acao String @db.VarChar(16)
+  emissaoTx BigInt @default(dbgenerated("txid_current()"))
+  criadoEm DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  @@unique([registroId, acao])
+}

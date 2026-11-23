@@ -1,0 +1,58 @@
+{
+  "name": "am-saude-integrada",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gestão de clínica de psicologia e fisioterapia",
+  "type": "module",
+  "license": "UNLICENSED",
+  "packageManager": "npm@11.19.1",
+  "engines": {
+    "node": "24.22.1",
+    "npm": "11.19.1"
+  },
+  "scripts": {
+    "dev": "next dev --webpack --hostname 127.0.0.1",
+    "build": "npm run db:generate && next build && node scripts/preparar-standalone.mjs",
+    "start": "node --env-file-if-exists=.env.local scripts/iniciar-aplicacao.mjs",
+    "typecheck": "npm run db:generate && next typegen && tsc --noEmit",
+    "db:generate": "prisma generate",
+    "db:seed": "npm run db:generate && prisma db seed"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1161.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "argon2": "0.45.1",
+    "next": "16.4.6",
+    "next-auth": "4.24.15",
+    "nodemailer": "10.5.0",
+    "pdf-lib": "1.17.1",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "rrule": "2.8.1",
+    "server-only": "0.0.1",
+    "sharp": "0.35.5",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/node": "24.19.2",
+    "@types/nodemailer": "7.0.12",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.3",
+    "prettier": "3.9.10",
+    "prisma": "7.10.1",
+    "tailwindcss": "4.3.3",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.0.5"
+  },
+  "overrides": {
+    "effect": "3.22.5"
+  }
+}

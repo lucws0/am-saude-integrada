@@ -1,0 +1,139 @@
+.pagina-pacientes:has(.apoio-agenda) .cabecalho nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+.apoio-agenda {
+  margin-top: 2rem;
+}
+.abas-apoio,
+.acoes-apoio,
+.selos-apoio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.abas-apoio {
+  margin-bottom: 2rem;
+}
+.apoio-agenda h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+.apoio-agenda h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-top: 0.75rem;
+}
+.apoio-agenda .painel-paciente {
+  margin-block: 1.5rem;
+}
+.apoio-agenda fieldset {
+  min-width: 0;
+}
+.apoio-agenda legend {
+  padding-inline: 0.5rem;
+  font-weight: 700;
+}
+.apoio-agenda fieldset .ui-botao {
+  margin-top: 1rem;
+}
+.filtros-apoio {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block: 2rem;
+}
+.filtros-apoio input,
+.filtros-apoio select {
+  width: 100%;
+  min-height: 2.75rem;
+}
+.lista-apoio {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.lista-apoio > li {
+  padding: 1.25rem;
+  border: 1px solid var(--borda);
+  border-left: 4px solid var(--destaque);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-elevada);
+  overflow-wrap: anywhere;
+}
+.lista-apoio p {
+  margin-block: 0.5rem;
+}
+.acoes-apoio {
+  margin-top: 1rem;
+}
+.feedback-apoio {
+  padding: 1rem;
+  border: 2px solid var(--texto);
+  border-radius: var(--raio-pequeno);
+  margin-block: 1rem;
+}
+.nova-espera summary,
+.excecao-apoio summary {
+  cursor: pointer;
+  min-height: 2.75rem;
+  font-weight: 600;
+  padding-block: 0.5rem;
+}
+.nova-espera form {
+  margin-top: 1rem;
+}
+.preferencias-apoio {
+  margin-block: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--borda);
+}
+.dias-preferencia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+.dias-preferencia label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  cursor: pointer;
+}
+.historico-apoio {
+  padding-left: 1.5rem;
+}
+.historico-apoio li {
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--borda);
+  overflow-wrap: anywhere;
+}
+.historico-apoio span {
+  display: block;
+  margin-top: 0.35rem;
+}
+.apoio-agenda .ui-dialogo fieldset {
+  padding: 0;
+  border: 0;
+}
+.apoio-agenda .ui-dialogo .preferencias-apoio {
+  padding: 1rem;
+  border: 1px solid var(--borda);
+}
+.excecao-apoio {
+  margin-block: 1rem;
+}
+.resumo-preferencia {
+  padding: 0.75rem;
+  border-left: 3px solid var(--destaque);
+  background: var(--superficie);
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+}

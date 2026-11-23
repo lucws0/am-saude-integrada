@@ -1,0 +1,68 @@
+import type { Prisma } from "../../database/generated/prisma/client";
+import { z } from "zod";
+import type { CodigoPerfil } from "../../../modules/identidade/domain/perfis";
+import { AcessoNegado } from "./erros";
+import {
+  definirEscopo,
+  type Acao,
+  type Especialidade,
+  type Recurso,
+  type SujeitoAcesso,
+} from "./matriz";
+export type Solicitante = Readonly<{ id: string; clinicaId: string }>;
+type LinhaSujeito = {
+  id: string;
+  clinicaId: string;
+  versaoCredenciais: number;
+  perfis: CodigoPerfil[];
+  profissionalId: string | null;
+  profissionalClinicaId: string | null;
+  profissionalAtivo: boolean | null;
+  especialidades: Especialidade[];
+};
+
+/** Infraestrutura interna. Uma leitura ao banco por decisão, sem cache de perfis. */
+export async function carregarSujeito(
+  tx: Prisma.TransactionClient,
+  ator: Solicitante,
+): Promise<SujeitoAcesso> {
+  if (!z.uuid().safeParse(ator.id).success || !z.uuid().safeParse(ator.clinicaId).success)
+    throw new AcessoNegado();
+  const linhas = await tx.$queryRaw<LinhaSujeito[]>`
+    SELECT u.id, u."clinicaId", u."versaoCredenciais",
+      p.id AS "profissionalId", p."clinicaId" AS "profissionalClinicaId", p.ativo AS "profissionalAtivo",
+      COALESCE((SELECT array_agg(perfil.codigo::text) FROM "UsuarioPerfil" up JOIN "Perfil" perfil ON perfil.id = up."perfilId" WHERE up."usuarioId" = u.id), ARRAY[]::text[]) AS perfis,
+      COALESCE((SELECT array_agg(h.especialidade::text) FROM "HabilitacaoProfissional" h WHERE h."profissionalId" = p.id AND h.ativo AND ((h.especialidade = 'psicologia' AND h.conselho = 'CRP') OR (h.especialidade = 'fisioterapia' AND h.conselho = 'CREFITO'))), ARRAY[]::text[]) AS especialidades
+    FROM "Usuario" u JOIN "Clinica" c ON c.id = u."clinicaId"
+    LEFT JOIN "Profissional" p ON p."usuarioId" = u.id
+    WHERE u.id = ${ator.id}::uuid AND u."clinicaId" = ${ator.clinicaId}::uuid AND u.ativo AND u."desativadoEm" IS NULL AND c.ativa`;
+  const u = linhas[0];
+  if (!u) throw new AcessoNegado();
+  return Object.freeze({
+    usuarioId: u.id,
+    clinicaId: u.clinicaId,
+    ativo: true,
+    clinicaAtiva: true,
+    versaoCredenciais: u.versaoCredenciais,
+    perfis: Object.freeze(u.perfis),
+    profissional:
+      u.profissionalId && u.profissionalClinicaId
+        ? Object.freeze({
+            id: u.profissionalId,
+            clinicaId: u.profissionalClinicaId,
+            ativo: u.profissionalAtivo === true,
+            especialidades: Object.freeze(u.especialidades),
+          })
+        : null,
+  });
+}
+export async function autorizar(
+  tx: Prisma.TransactionClient,
+  ator: Solicitante,
+  recurso: Recurso,
+  acao: Acao,
+) {
+  const escopo = definirEscopo(await carregarSujeito(tx, ator), recurso, acao);
+  if (!escopo) throw new AcessoNegado();
+  return escopo;
+}

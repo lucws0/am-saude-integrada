@@ -1,0 +1,57 @@
+.liberacoes-recibos {
+  max-width: 70rem;
+  margin-inline: auto;
+  padding: 1rem;
+}
+.fluxo-liberacoes section {
+  margin-block: 2rem;
+  border-top: 1px solid var(--borda, #c9d2cc);
+  padding-top: 1rem;
+}
+.fluxo-liberacoes fieldset {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1rem;
+}
+.fluxo-liberacoes label {
+  display: grid;
+  gap: 0.4rem;
+}
+.fluxo-liberacoes input,
+.fluxo-liberacoes select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  font: inherit;
+}
+.fluxo-liberacoes button {
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  font: inherit;
+  cursor: pointer;
+}
+.fluxo-liberacoes button:hover {
+  text-decoration: underline;
+}
+.fluxo-liberacoes button:active {
+  transform: translateY(1px);
+}
+.fluxo-liberacoes button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+.fluxo-liberacoes :focus-visible {
+  outline: 3px solid var(--verde-escuro, #23523e);
+  outline-offset: 3px;
+}
+.fluxo-liberacoes p,
+.fluxo-liberacoes li {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 48rem) {
+  .fluxo-liberacoes fieldset {
+    max-width: 45rem;
+  }
+}

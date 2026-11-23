@@ -1,0 +1,72 @@
+.aviso-recibos {
+  margin-top: var(--espaco-5);
+  max-width: 76rem;
+}
+.painel-recibos {
+  display: grid;
+  gap: var(--espaco-6);
+}
+.painel-recibos section {
+  min-width: 0;
+  padding: var(--espaco-5);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-elevada);
+}
+.painel-recibos form,
+.recibos-campos,
+.recibos-lista {
+  display: grid;
+  gap: var(--espaco-4);
+}
+.painel-recibos label {
+  display: grid;
+  gap: var(--espaco-2);
+}
+.painel-recibos h2,
+.painel-recibos h3 {
+  margin-bottom: var(--espaco-3);
+}
+.painel-recibos .recibos-confirmacao {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  min-height: 44px;
+}
+.recibos-confirmacao input {
+  flex-shrink: 0;
+}
+.recibos-lista {
+  list-style: none;
+  padding: 0;
+  margin-block: var(--espaco-4);
+}
+.recibos-lista li {
+  padding-block: var(--espaco-3);
+  border-bottom: 1px solid var(--borda);
+  overflow-wrap: anywhere;
+}
+.painel-recibos dl {
+  display: grid;
+  gap: var(--espaco-2);
+  margin-block: var(--espaco-4);
+}
+.painel-recibos dt {
+  font-weight: 700;
+}
+.painel-recibos dd {
+  margin: 0 0 var(--espaco-3);
+  overflow-wrap: anywhere;
+}
+.painel-recibos a {
+  overflow-wrap: anywhere;
+}
+.painel-recibos a:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+@media (min-width: 768px) {
+  .recibos-campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

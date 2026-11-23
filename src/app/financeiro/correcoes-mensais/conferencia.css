@@ -1,0 +1,169 @@
+.conferencia-mensal {
+  display: grid;
+  gap: var(--espaco-5);
+}
+.pagina-conferencia .cabecalho {
+  flex-wrap: wrap;
+}
+.pagina-conferencia .cabecalho nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-4);
+}
+.conferencia-mensal h3 {
+  margin-top: var(--espaco-5);
+  margin-bottom: var(--espaco-2);
+}
+.conferencia-mensal h2 {
+  scroll-margin-block-start: var(--espaco-5);
+}
+.conferencia-mensal > a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.conferencia-mensal section {
+  min-width: 0;
+}
+.conferencia-lista,
+.conferencia-historico {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--espaco-3);
+}
+.conferencia-lista a {
+  display: grid;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda-controle);
+  border-radius: var(--raio-pequeno);
+  text-decoration: none;
+  color: var(--texto);
+  background: var(--superficie-elevada);
+  overflow-wrap: anywhere;
+}
+.conferencia-lista a:hover,
+.conferencia-lista a[aria-current] {
+  border-color: var(--destaque);
+  background: var(--superficie);
+}
+.conferencia-mensal a:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+.conferencia-paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-4);
+}
+.conferencia-paginacao a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.conferencia-detalhe {
+  border-top: 3px solid var(--destaque);
+  padding-top: var(--espaco-5);
+}
+.conferencia-valores {
+  display: grid;
+  gap: var(--espaco-4);
+  margin-block: var(--espaco-5);
+}
+.conferencia-valores dt {
+  font-size: 0.9rem;
+}
+.conferencia-valores dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.conferencia-historico li {
+  border-inline-start: 3px solid var(--borda-controle);
+  padding-inline-start: var(--espaco-4);
+}
+.aprovacao-mensal {
+  border-block: 1px solid var(--borda-controle);
+  padding-block: var(--espaco-4);
+  margin-block: var(--espaco-5);
+}
+.aprovacao-mensal form {
+  display: grid;
+  justify-items: start;
+  gap: var(--espaco-4);
+}
+.aprovacao-campos {
+  display: grid;
+  gap: var(--espaco-4);
+  width: 100%;
+}
+.aprovacao-campos > div {
+  display: grid;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+.aprovacao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-4);
+}
+.aprovacao-resumo {
+  display: grid;
+  gap: var(--espaco-4);
+  margin-block: var(--espaco-4);
+}
+.aprovacao-resumo dt {
+  font-size: 0.9rem;
+}
+.aprovacao-resumo dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.aprovacao-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-4);
+  line-height: 1.5;
+}
+.aprovacao-check input {
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  min-height: 1.25rem;
+  padding: 0;
+  margin-top: var(--espaco-1);
+}
+.aprovacao-aviso {
+  padding: var(--espaco-4);
+  background: var(--superficie);
+  border-inline-start: 3px solid var(--destaque);
+  margin-block: var(--espaco-4);
+}
+.aprovacao-mensal .ui-botao--primario {
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+}
+.aprovacao-incerta {
+  background: var(--aviso-fundo);
+  border-inline-start-color: var(--aviso);
+}
+.aprovacao-mensal .ui-botao--primario:hover:not(:disabled) {
+  background: var(--destaque-hover);
+}
+.aprovacao-mensal :is(button, input, select):focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+@media (min-width: 48rem) {
+  .conferencia-lista,
+  .conferencia-valores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .aprovacao-campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

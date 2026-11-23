@@ -1,0 +1,26 @@
+// Fragmento para integração pelo main; não gerar client neste slot.
+model PropostaEstornoCompartilhado {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId String @db.Uuid
+  pagamentoId String @db.Uuid
+  autorId String @db.Uuid
+  chavePedido String @db.Uuid
+  pedidoHash String @db.Char(64)
+  versao Int
+  estado String @db.VarChar(16)
+  fonteHash String @db.Char(64)
+  pedido Json @db.JsonB
+  plano Json @db.JsonB
+  anteriorId String? @unique @db.Uuid
+  criadoEm DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([clinicaId, pagamentoId, criadoEm, id])
+}
+model EventoPropostaEstornoCompartilhado {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId String @db.Uuid
+  atorId String @db.Uuid
+  registroId String @unique @db.Uuid
+  correlacaoId String @db.Uuid
+  ocorridoEm DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+}

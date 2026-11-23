@@ -1,0 +1,204 @@
+.pagina-repasses .cabecalho {
+  flex-wrap: wrap;
+  gap: var(--espaco-4);
+}
+.pagina-repasses .cabecalho nav {
+  display: flex;
+  gap: var(--espaco-5);
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
+.painel-repasses {
+  max-width: 76rem;
+  margin-top: var(--espaco-5);
+}
+.painel-repasses :is(p, li, dd, h3) {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.painel-repasses h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-bottom: var(--espaco-3);
+}
+.painel-repasses h3 {
+  font-weight: 700;
+}
+.rp-conteudo {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--espaco-5);
+}
+.rp-bloco,
+.rp-revisao {
+  min-width: 0;
+  padding: var(--espaco-5);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--superficie-elevada);
+}
+.rp-bloco > p {
+  color: var(--texto-secundario);
+  margin-bottom: var(--espaco-4);
+}
+.rp-seletor summary {
+  font-size: 1.35rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 44px;
+}
+.rp-seletor[open] > summary {
+  margin-bottom: var(--espaco-3);
+}
+.painel-repasses :is(summary, input, [tabindex]):focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+.rp-lista,
+.rp-historico,
+.rp-servicos {
+  padding: 0;
+  list-style: none;
+}
+.rp-lista li {
+  padding-block: var(--espaco-4);
+  border-top: 1px solid var(--borda);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+}
+.rp-lista li > div {
+  min-width: 0;
+}
+.rp-lista button {
+  flex-shrink: 0;
+}
+.rp-servicos {
+  color: var(--texto-secundario);
+  margin-bottom: var(--espaco-5);
+}
+.painel-repasses .rp-paciente {
+  font-size: 1.2rem;
+  color: var(--texto);
+  font-weight: 700;
+}
+.rp-valores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-5);
+  margin-block: var(--espaco-5);
+}
+.painel-repasses dt {
+  color: var(--texto-secundario);
+}
+.painel-repasses dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.rp-valores dd {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.rp-movimento {
+  border-inline-start: 3px solid var(--destaque);
+  padding-inline-start: var(--espaco-3);
+}
+.rp-restricoes,
+.rp-ajuste-negativo {
+  padding: var(--espaco-4);
+  background: var(--aviso-fundo);
+  color: var(--aviso);
+  border-inline-start: 3px solid var(--aviso);
+}
+.rp-restricoes ul {
+  padding-inline-start: var(--espaco-5);
+}
+.rp-revisao {
+  border: 2px solid var(--destaque);
+}
+.rp-confirmacao {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: var(--espaco-3);
+  margin-block: var(--espaco-5);
+}
+.rp-confirmacao input {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex-shrink: 0;
+  accent-color: var(--destaque);
+}
+.rp-acoes {
+  display: flex;
+  gap: var(--espaco-3);
+  flex-wrap: wrap;
+}
+.rp-historico > li {
+  border-top: 1px solid var(--borda);
+  padding-block: var(--espaco-4);
+}
+.rp-historico dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-4);
+}
+.rp-erro {
+  padding: var(--espaco-4);
+  border-inline-start: 4px solid var(--perigo);
+  background: var(--perigo-fundo);
+  color: var(--perigo);
+  margin-bottom: var(--espaco-4);
+}
+.rp-status {
+  min-height: 1.5em;
+  margin-bottom: var(--espaco-3);
+}
+.rp-posicao {
+  padding: var(--espaco-4);
+  background: var(--sucesso-fundo);
+  color: var(--sucesso);
+}
+@media (max-width: 52rem) {
+  .rp-valores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 35rem) {
+  .rp-valores,
+  .rp-historico dl {
+    grid-template-columns: 1fr;
+  }
+  .rp-bloco,
+  .rp-revisao {
+    padding: var(--espaco-4);
+  }
+  .rp-lista li {
+    flex-direction: column;
+    align-items: start;
+  }
+  .pagina-repasses .cabecalho nav {
+    margin-inline-start: 0;
+  }
+}
+.pagina-repasses h1 {
+  overflow-wrap: anywhere;
+}
+.painel-repasses button {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rp-movimento dd {
+  font-size: 1.65rem;
+}
+.rp-primeiro {
+  color: var(--texto-secundario);
+}
+.painel-repasses :is(h2, summary, label) {
+  overflow-wrap: anywhere;
+}

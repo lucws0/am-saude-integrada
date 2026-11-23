@@ -1,0 +1,2268 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/shared/database/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum CodigoPerfil {
+  admin
+  recepcao
+  psicologo
+  fisioterapeuta
+  financeiro
+}
+
+enum Especialidade {
+  psicologia
+  fisioterapia
+}
+
+enum Conselho {
+  CRP
+  CREFITO
+}
+
+model Clinica {
+  caixasDiarios         CaixaDiario[]
+  despesas              Despesa[]
+  registrosPsicologicos RegistroPsicologico[]
+  notasPrivadas         NotaPrivada[]
+  registrosFisioterapia RegistroFisioterapia[]
+  prontuarios           Prontuario[]
+  bloqueiosAgenda       BloqueioAgenda[]
+  entradasEspera        EntradaEspera[]
+  seriesRecorrentes     SerieRecorrente[]
+  sessoes               Sessao[]
+  ocupacoesAgenda       OcupacaoAgenda[]
+  servicos              Servico[]
+  disponibilidades      DisponibilidadeProfissional[]
+  excecoesAgenda        ExcecaoDisponibilidade[]
+  id                    String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome                  String                        @db.VarChar(150)
+  fusoHorario           String                        @default("America/Maceio") @db.VarChar(64)
+  unica                 Boolean                       @unique @default(true)
+  ativa                 Boolean                       @default(true)
+  usuarios              Usuario[]
+  profissionais         Profissional[]
+  salas                 Sala[]
+  marcadorSeed          MarcadorSeedFicticio?
+  pacientes             Paciente[]
+  vinculosAssistenciais VinculoAssistencial[]
+  criadoEm              DateTime                      @default(now()) @db.Timestamptz(6)
+  atualizadoEm          DateTime                      @default(now()) @updatedAt @db.Timestamptz(6)
+  versao                Int                           @default(1)
+}
+
+model Sala {
+  sessoes         Sessao[]
+  ocupacoesAgenda OcupacaoAgenda[]
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId       String           @db.Uuid
+  clinica         Clinica          @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+  nome            String           @db.VarChar(80)
+  ativa           Boolean          @default(true)
+  criadoEm        DateTime         @default(now()) @db.Timestamptz(6)
+  atualizadoEm    DateTime         @default(now()) @updatedAt @db.Timestamptz(6)
+  versao          Int              @default(1)
+
+  @@unique([clinicaId, nome])
+}
+
+model MarcadorSeedFicticio {
+  id        String   @id @db.VarChar(32)
+  clinicaId String   @unique @db.Uuid
+  clinica   Clinica  @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+  criadoEm  DateTime @default(now()) @db.Timestamptz(6)
+}
+
+model Usuario {
+  registrosPsicologicos RegistroPsicologico[]
+  notasPrivadas         NotaPrivada[]
+  registrosFisioterapia RegistroFisioterapia[]
+  prontuarios           Prontuario[]
+  id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId             String                 @db.Uuid
+  clinica               Clinica                @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+  nome                  String                 @db.VarChar(150)
+  email                 String                 @unique @db.VarChar(254)
+  versaoCredenciais     Int                    @default(1)
+  sessoes               SessaoAutenticacao[]
+  desativadoEm          DateTime?              @db.Timestamptz(6)
+  tokensAcesso          TokenAcesso[]
+  senhaHash             String?
+  ativo                 Boolean                @default(false)
+  perfis                UsuarioPerfil[]
+  profissional          Profissional?
+  criadoEm              DateTime               @default(now()) @db.Timestamptz(6)
+  atualizadoEm          DateTime               @default(now()) @updatedAt @db.Timestamptz(6)
+  versao                Int                    @default(1)
+
+  @@index([clinicaId, ativo])
+}
+
+model Perfil {
+  id           String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  codigo       CodigoPerfil    @unique
+  nome         String          @db.VarChar(80)
+  usuarios     UsuarioPerfil[]
+  criadoEm     DateTime        @default(now()) @db.Timestamptz(6)
+  atualizadoEm DateTime        @default(now()) @updatedAt @db.Timestamptz(6)
+  versao       Int             @default(1)
+}
+
+model UsuarioPerfil {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId    String   @db.Uuid
+  perfilId     String   @db.Uuid
+  usuario      Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  perfil       Perfil   @relation(fields: [perfilId], references: [id], onDelete: Restrict)
+  criadoEm     DateTime @default(now()) @db.Timestamptz(6)
+  atualizadoEm DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  versao       Int      @default(1)
+
+  @@unique([usuarioId, perfilId])
+  @@index([perfilId])
+}
+
+model Profissional {
+  registrosPsicologicos RegistroPsicologico[]
+  notasPrivadas         NotaPrivada[]
+  registrosFisioterapia RegistroFisioterapia[]
+  prontuarios           Prontuario[]
+  entradasEspera        EntradaEspera[]
+  seriesRecorrentes     SerieRecorrente[]
+  sessoes               Sessao[]
+  ocupacoesAgenda       OcupacaoAgenda[]
+  disponibilidade       DisponibilidadeProfissional?
+  excecoesAgenda        ExcecaoDisponibilidade[]
+  id                    String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId             String                       @db.Uuid
+  clinica               Clinica                      @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+  usuarioId             String?                      @unique @db.Uuid
+  usuario               Usuario?                     @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  nome                  String                       @db.VarChar(150)
+  ativo                 Boolean                      @default(true)
+  habilitacoes          HabilitacaoProfissional[]
+  vinculos              VinculoAssistencial[]
+  criadoEm              DateTime                     @default(now()) @db.Timestamptz(6)
+  atualizadoEm          DateTime                     @default(now()) @updatedAt @db.Timestamptz(6)
+  versao                Int                          @default(1)
+
+  @@index([clinicaId, ativo])
+}
+
+model Paciente {
+  registrosPsicologicos RegistroPsicologico[]
+  notasPrivadas         NotaPrivada[]
+  registrosFisioterapia RegistroFisioterapia[]
+  prontuarios           Prontuario[]
+  entradasEspera        EntradaEspera[]
+  seriesRecorrentes     SerieRecorrente[]
+  sessoes               Sessao[]
+  ocupacoesAgenda       OcupacaoAgenda[]
+  id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId             String                 @db.Uuid
+  clinica               Clinica                @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+  nome                  String                 @db.VarChar(150)
+  nomeBusca             String                 @db.VarChar(150)
+  nomeSocial            String?                @db.VarChar(150)
+  nomeSocialBusca       String?                @db.VarChar(150)
+  nascimento            DateTime               @db.Date
+  documento             String?                @db.VarChar(11)
+  telefone              String?                @db.VarChar(16)
+  email                 String?                @db.VarChar(254)
+  logradouro            String?                @db.VarChar(150)
+  numero                String?                @db.VarChar(20)
+  complemento           String?                @db.VarChar(80)
+  bairro                String?                @db.VarChar(80)
+  cidade                String?                @db.VarChar(80)
+  uf                    String?                @db.Char(2)
+  cep                   String?                @db.VarChar(8)
+  situacao              String                 @default("ativo") @db.VarChar(12)
+  arquivadoEm           DateTime?              @db.Timestamptz(6)
+  arquivadoPorId        String?                @db.Uuid
+  vinculos              VinculoAssistencial[]
+  consentimentos        Consentimento[]
+  contatos              ContatoPaciente[]
+  responsaveis          ResponsavelPaciente[]
+  planos                PlanoPaciente[]
+  excecoesRepresentacao ExcecaoRepresentacao[]
+  criadoEm              DateTime               @default(now()) @db.Timestamptz(6)
+  atualizadoEm          DateTime               @default(now()) @updatedAt @db.Timestamptz(6)
+  versao                Int                    @default(1)
+
+  @@unique([clinicaId, documento])
+  @@index([clinicaId, situacao, id])
+  @@index([clinicaId, nomeBusca, nascimento])
+}
+
+model ContatoPaciente {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pacienteId   String   @db.Uuid
+  paciente     Paciente @relation(fields: [pacienteId], references: [id], onDelete: Restrict)
+  nome         String   @db.VarChar(150)
+  parentesco   String   @db.VarChar(60)
+  telefone     String?  @db.VarChar(16)
+  email        String?  @db.VarChar(254)
+  emergencia   Boolean  @default(false)
+  ativo        Boolean  @default(true)
+  criadoEm     DateTime @default(now()) @db.Timestamptz(6)
+  atualizadoEm DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  @@index([pacienteId, ativo])
+}
+
+model ResponsavelPaciente {
+  consentimentos        Consentimento[]
+  id                    String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pacienteId            String          @db.Uuid
+  paciente              Paciente        @relation(fields: [pacienteId], references: [id], onDelete: Restrict)
+  nome                  String          @db.VarChar(150)
+  parentesco            String          @db.VarChar(60)
+  telefone              String?         @db.VarChar(16)
+  email                 String?         @db.VarChar(254)
+  tipo                  String          @db.VarChar(16)
+  verificacaoReferencia String          @db.VarChar(200)
+  verificadoEm          DateTime        @db.Date
+  validadeAte           DateTime?       @db.Date
+  restricoes            String?         @db.VarChar(1000)
+  ativo                 Boolean         @default(true)
+  registradoPorId       String          @db.Uuid
+  criadoEm              DateTime        @default(now()) @db.Timestamptz(6)
+
+  @@index([pacienteId, ativo])
+}
+
+model PlanoPaciente {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pacienteId   String    @db.Uuid
+  paciente     Paciente  @relation(fields: [pacienteId], references: [id], onDelete: Restrict)
+  operadora    String    @db.VarChar(100)
+  plano        String    @db.VarChar(100)
+  matricula    String    @db.VarChar(80)
+  validadeAte  DateTime? @db.Date
+  ativo        Boolean   @default(true)
+  criadoEm     DateTime  @default(now()) @db.Timestamptz(6)
+  atualizadoEm DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+
+  @@index([pacienteId, ativo])
+}
+
+model ExcecaoRepresentacao {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pacienteId      String    @db.Uuid
+  paciente        Paciente  @relation(fields: [pacienteId], references: [id], onDelete: Restrict)
+  justificativa   String    @db.VarChar(1000)
+  reavaliarEm     DateTime  @db.Date
+  autorizadaPorId String    @db.Uuid
+  autorizadaEm    DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  revogadaEm      DateTime? @db.Timestamptz(6)
+
+  @@index([pacienteId, reavaliarEm])
+}
+
+model EventoCadastroPaciente {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pacienteId String   @db.Uuid
+  atorId     String   @db.Uuid
+  acao       String   @db.VarChar(32)
+  entidadeId String   @db.Uuid
+  ocorridoEm DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@index([pacienteId, ocorridoEm])
+}
+
+/// Vigência assistencial reavaliada em cada requisição; consentimento é independente.
+model VinculoAssistencial {
+  id                 String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId          String       @db.Uuid
+  clinica            Clinica      @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+  pacienteId         String       @db.Uuid
+  paciente           Paciente     @relation(fields: [pacienteId], references: [id], onDelete: Restrict)
+  profissionalId     String       @db.Uuid
+  profissional       Profissional @relation(fields: [profissionalId], references: [id], onDelete: Restrict)
+  ativo              Boolean      @default(true)
+  finalidade         String       @default("assistencia") @db.VarChar(16)
+  iniciaEm           DateTime     @db.Timestamptz(6)
+  encerraEm          DateTime?    @db.Timestamptz(6)
+  registradoPorId    String?      @db.Uuid
+  registradoEm       DateTime     @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  encerradoPorId     String?      @db.Uuid
+  encerradoEm        DateTime?    @db.Timestamptz(6)
+  motivoEncerramento String?      @db.VarChar(200)
+
+  @@index([pacienteId, id])
+  @@index([clinicaId, pacienteId, profissionalId])
+}
+
+model HabilitacaoProfissional {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  profissionalId String        @db.Uuid
+  profissional   Profissional  @relation(fields: [profissionalId], references: [id], onDelete: Restrict)
+  especialidade  Especialidade
+  conselho       Conselho
+  regiao         Int
+  uf             String        @db.Char(2)
+  numeroRegistro String        @db.VarChar(30)
+  ativo          Boolean       @default(true)
+  criadoEm       DateTime      @default(now()) @db.Timestamptz(6)
+  atualizadoEm   DateTime      @default(now()) @updatedAt @db.Timestamptz(6)
+  versao         Int           @default(1)
+
+  @@unique([conselho, regiao, numeroRegistro])
+  @@unique([profissionalId, especialidade])
+}
+
+model SessaoAutenticacao {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId         String    @db.Uuid
+  usuario           Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  versaoCredenciais Int
+  emitidaEm         DateTime  @db.Timestamptz(6)
+  expiraEm          DateTime  @db.Timestamptz(6)
+  ultimaAtividadeEm DateTime  @db.Timestamptz(6)
+  revogadaEm        DateTime? @db.Timestamptz(6)
+
+  @@index([usuarioId, revogadaEm])
+  @@index([expiraEm])
+}
+
+model LimiteAutenticacao {
+  chaveHash    String   @id @db.VarChar(64)
+  inicioJanela DateTime @db.Timestamptz(6)
+  tentativas   Int
+
+  @@index([inicioJanela])
+}
+
+enum FinalidadeTokenAcesso {
+  convite
+  recuperacao
+}
+
+model TokenAcesso {
+  id                String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId         String                @db.Uuid
+  usuario           Usuario               @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  hash              String                @unique @db.VarChar(64)
+  finalidade        FinalidadeTokenAcesso
+  versaoCredenciais Int
+  emitidoEm         DateTime              @db.Timestamptz(6)
+  expiraEm          DateTime              @db.Timestamptz(6)
+  utilizadoEm       DateTime?             @db.Timestamptz(6)
+  invalidadoEm      DateTime?             @db.Timestamptz(6)
+
+  @@index([usuarioId, finalidade])
+  @@index([expiraEm])
+}
+
+/// Append-only. Chaves secretas são mantidas fora do banco.
+model ChaveClinica {
+  id          String         @id @db.VarChar(64)
+  fingerprint String         @unique @db.VarChar(64)
+  criadoEm    DateTime       @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  nonces      NonceClinico[]
+}
+
+model NonceClinico {
+  keyId    String       @db.VarChar(64)
+  chave    ChaveClinica @relation(fields: [keyId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  nonce    String       @db.VarChar(16)
+  criadoEm DateTime     @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@id([keyId, nonce])
+}
+
+/// Identificadores lógicos preservam a trilha sem cascatas de exclusão.
+model EventoAuditoria {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId    String   @db.Uuid
+  atorId       String   @db.Uuid
+  recurso      String   @db.VarChar(32)
+  registroId   String   @db.Uuid
+  acao         String   @db.VarChar(16)
+  correlacaoId String   @db.Uuid
+  anexoId      String?  @db.Uuid
+  ocorridoEm   DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@index([clinicaId, recurso, registroId, ocorridoEm], map: "EventoAuditoria_registro_idx")
+  @@index([atorId, ocorridoEm], map: "EventoAuditoria_ator_idx")
+}
+
+model AnexoPrivado {
+  id               String    @id @db.Uuid
+  clinicaId        String    @db.Uuid
+  recurso          String    @db.VarChar(32)
+  registroId       String    @db.Uuid
+  autorId          String    @db.Uuid
+  mime             String    @db.VarChar(32)
+  tamanho          Int
+  hashObjeto       String    @db.VarChar(64)
+  estado           String    @default("recebendo") @db.VarChar(16)
+  tentativas       Int       @default(0)
+  leaseId          String?   @db.Uuid
+  leaseAte         DateTime? @db.Timestamptz(6)
+  proximaTentativa DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  criadoEm         DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  atualizadoEm     DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@index([clinicaId, recurso, registroId], map: "AnexoPrivado_pai_idx")
+  @@index([estado, proximaTentativa], map: "AnexoPrivado_fila_idx")
+  @@index([clinicaId, criadoEm, id])
+}
+
+model Consentimento {
+  id                  String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pacienteId          String               @db.Uuid
+  paciente            Paciente             @relation(fields: [pacienteId], references: [id], onDelete: Restrict)
+  finalidade          String               @db.VarChar(32)
+  estado              String               @db.VarChar(12)
+  termoCodigo         String               @db.VarChar(60)
+  termoVersao         String               @db.VarChar(40)
+  termoTexto          String               @db.VarChar(3000)
+  termoHash           String               @db.Char(64)
+  baseLegalReferencia String               @db.VarChar(200)
+  signatario          String               @db.VarChar(16)
+  signatarioNome      String               @db.VarChar(150)
+  responsavelId       String?              @db.Uuid
+  responsavel         ResponsavelPaciente? @relation(fields: [responsavelId], references: [id], onDelete: Restrict)
+  evidenciaReferencia String               @db.VarChar(200)
+  ocorridoEm          DateTime             @db.Timestamptz(6)
+  registradoPorId     String               @db.Uuid
+  registradoEm        DateTime             @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  anteriorId          String?              @unique @db.Uuid
+  anterior            Consentimento?       @relation("HistoricoConsentimento", fields: [anteriorId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  sucessor            Consentimento?       @relation("HistoricoConsentimento")
+
+  @@index([pacienteId, finalidade, registradoEm])
+  @@index([pacienteId, id])
+}
+
+/// Projeção administrativa sem conteúdo clínico; IDs lógicos preservados como na auditoria.
+model EventoHistoricoPaciente {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId      String   @db.Uuid
+  pacienteId     String   @db.Uuid
+  origem         String   @db.VarChar(16)
+  codigo         String   @db.VarChar(32)
+  referenciaId   String   @db.Uuid
+  eventoOrigemId String   @db.Uuid
+  profissionalId String?  @db.Uuid
+  ocorridoEm     DateTime @db.Timestamptz(6)
+  registradoEm   DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@unique([origem, eventoOrigemId])
+  @@index([clinicaId, pacienteId, ocorridoEm, id])
+}
+
+model Servico {
+  entradasEspera    EntradaEspera[]
+  seriesRecorrentes SerieRecorrente[]
+  sessoes           Sessao[]
+  id                String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId         String            @db.Uuid
+  clinica           Clinica           @relation(fields: [clinicaId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  nome              String            @db.VarChar(100)
+  especialidade     String            @db.VarChar(20)
+  modalidade        String            @db.VarChar(12)
+  duracaoMin        Int
+  ativo             Boolean           @default(true)
+  versao            Int               @default(1)
+  criadoEm          DateTime          @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  atualizadoEm      DateTime          @default(dbgenerated("clock_timestamp()")) @updatedAt @db.Timestamptz(6)
+
+  @@unique([clinicaId, nome])
+}
+
+model DisponibilidadeProfissional {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId      String       @db.Uuid
+  clinica        Clinica      @relation(fields: [clinicaId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  profissionalId String       @unique @db.Uuid
+  profissional   Profissional @relation(fields: [profissionalId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  semana         Json
+  versao         Int          @default(1)
+  atualizadoEm   DateTime     @default(dbgenerated("clock_timestamp()")) @updatedAt @db.Timestamptz(6)
+}
+
+model ExcecaoDisponibilidade {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId      String       @db.Uuid
+  clinica        Clinica      @relation(fields: [clinicaId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  profissionalId String       @db.Uuid
+  profissional   Profissional @relation(fields: [profissionalId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  data           DateTime     @db.Date
+  janelas        Json
+  versao         Int          @default(1)
+  atualizadoEm   DateTime     @default(dbgenerated("clock_timestamp()")) @updatedAt @db.Timestamptz(6)
+
+  @@unique([profissionalId, data])
+}
+
+model EventoConfiguracaoAgenda {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId  String   @db.Uuid
+  atorId     String   @db.Uuid
+  acao       String   @db.VarChar(24)
+  entidadeId String   @db.Uuid
+  ocorridoEm DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@index([clinicaId, ocorridoEm])
+}
+
+model OcupacaoAgenda {
+  bloqueio        BloqueioAgenda?
+  sessao          Sessao?
+  id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId       String          @db.Uuid
+  clinica         Clinica         @relation(fields: [clinicaId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  tipo            String          @db.VarChar(12)
+  referenciaId    String          @db.Uuid
+  profissionalId  String?         @db.Uuid
+  profissional    Profissional?   @relation(fields: [profissionalId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  salaId          String?         @db.Uuid
+  sala            Sala?           @relation(fields: [salaId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  pacienteId      String?         @db.Uuid
+  paciente        Paciente?       @relation(fields: [pacienteId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  inicio          DateTime        @db.Timestamptz(6)
+  fim             DateTime        @db.Timestamptz(6)
+  ativa           Boolean         @default(true)
+  versao          Int             @default(1)
+  registradoPorId String          @db.Uuid
+  criadoEm        DateTime        @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  liberadaEm      DateTime?       @db.Timestamptz(6)
+  liberadaPorId   String?         @db.Uuid
+  motivoLiberacao String?         @db.VarChar(200)
+  reservas        ReservaAgenda[]
+
+  @@unique([clinicaId, tipo, referenciaId])
+  @@unique([id, clinicaId, inicio, fim, ativa])
+  @@index([clinicaId, inicio, id])
+}
+
+model ReservaAgenda {
+  id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ocupacaoId  String         @db.Uuid
+  clinicaId   String         @db.Uuid
+  recursoTipo String         @db.VarChar(16)
+  recursoId   String         @db.Uuid
+  inicio      DateTime       @db.Timestamptz(6)
+  fim         DateTime       @db.Timestamptz(6)
+  ativa       Boolean        @default(true)
+  ocupacao    OcupacaoAgenda @relation(fields: [ocupacaoId, clinicaId, inicio, fim, ativa], references: [id, clinicaId, inicio, fim, ativa], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([ocupacaoId, recursoTipo])
+}
+
+model EventoReservaAgenda {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId  String   @db.Uuid
+  ocupacaoId String   @db.Uuid
+  atorId     String   @db.Uuid
+  acao       String   @db.VarChar(12)
+  ocorridoEm DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@index([ocupacaoId, ocorridoEm])
+}
+
+model Sessao {
+  registrosFisioterapia      RegistroFisioterapia[]
+  entradaEspera              EntradaEspera?
+  id                         String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId                  String                 @db.Uuid
+  clinica                    Clinica                @relation(fields: [clinicaId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  pacienteId                 String                 @db.Uuid
+  paciente                   Paciente               @relation(fields: [pacienteId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  profissionalId             String                 @db.Uuid
+  profissional               Profissional           @relation(fields: [profissionalId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  servicoId                  String                 @db.Uuid
+  servico                    Servico                @relation(fields: [servicoId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  salaId                     String?                @db.Uuid
+  sala                       Sala?                  @relation(fields: [salaId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  ocupacaoId                 String                 @unique @db.Uuid
+  ocupacao                   OcupacaoAgenda         @relation(fields: [ocupacaoId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  inicio                     DateTime               @db.Timestamptz(6)
+  fim                        DateTime               @db.Timestamptz(6)
+  modalidade                 String                 @db.VarChar(12)
+  status                     String                 @default("agendado") @db.VarChar(12)
+  snapshot                   Json
+  linkTeleatendimentoCifrado Json?
+  chavePedido                String                 @db.Uuid
+  pedidoHash                 String                 @db.Char(64)
+  registradoPorId            String                 @db.Uuid
+  criadoEm                   DateTime               @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  versao                     Int                    @default(1)
+
+  remarcadaDeId   String?          @unique @db.Uuid
+  remarcadaDe     Sessao?          @relation("Remarcacao", fields: [remarcadaDeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  substituta      Sessao?          @relation("Remarcacao")
+  ocorrenciaSerie OcorrenciaSerie?
+
+  @@unique([clinicaId, registradoPorId, chavePedido])
+  @@index([clinicaId, inicio, id])
+  @@index([profissionalId, inicio])
+}
+
+model EventoSessaoAgenda {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId  String   @db.Uuid
+  sessaoId   String   @db.Uuid
+  atorId     String   @db.Uuid
+  acao       String   @db.VarChar(20)
+  ocorridoEm DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@index([sessaoId, ocorridoEm])
+}
+
+model TransicaoSessao {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId  String   @db.Uuid
+  sessaoId   String   @db.Uuid
+  atorId     String   @db.Uuid
+  anterior   String   @db.VarChar(12)
+  atual      String   @db.VarChar(12)
+  versao     Int
+  correcao   Boolean  @default(false)
+  motivo     String   @db.VarChar(300)
+  ocorridoEm DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@unique([sessaoId, versao])
+  @@index([clinicaId, sessaoId])
+}
+
+model ComandoSessao {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId   String   @db.Uuid
+  sessaoId    String   @db.Uuid
+  atorId      String   @db.Uuid
+  chavePedido String   @db.Uuid
+  pedidoHash  String   @db.Char(64)
+  resultado   Json
+  criadoEm    DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@unique([clinicaId, atorId, chavePedido])
+}
+
+model OutboxSessao {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId    String   @db.Uuid
+  sessaoId     String   @db.Uuid
+  tipo         String   @db.VarChar(32)
+  versaoSessao Int
+  chaveNegocio String   @unique @db.VarChar(120)
+  payload      Json
+  criadoEm     DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@index([criadoEm, id])
+}
+
+model SerieRecorrente {
+  id                  String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId           String                   @db.Uuid
+  pacienteId          String                   @db.Uuid
+  profissionalId      String                   @db.Uuid
+  servicoId           String                   @db.Uuid
+  registradoPorId     String                   @db.Uuid
+  chavePedido         String                   @db.Uuid
+  pedidoHash          String                   @db.Char(64)
+  fusoHorario         String                   @db.VarChar(64)
+  regra               Json
+  criadoEm            DateTime                 @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  ocorrencias         OcorrenciaSerie[]
+  clinica             Clinica                  @relation(fields: [clinicaId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  paciente            Paciente                 @relation(fields: [pacienteId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  profissional        Profissional             @relation(fields: [profissionalId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  servico             Servico                  @relation(fields: [servicoId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  anteriorId          String?                  @unique @db.Uuid
+  anterior            SerieRecorrente?         @relation("SucessaoSerie", fields: [anteriorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sucessora           SerieRecorrente?         @relation("SucessaoSerie")
+  aPartirDe           String?                  @db.VarChar(16)
+  motivoSucessao      String?                  @db.VarChar(300)
+  posicoesPreservadas PosicaoPreservadaSerie[]
+
+  @@unique([clinicaId, registradoPorId, chavePedido])
+}
+
+model OcorrenciaSerie {
+  id                 String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  serieId            String                   @db.Uuid
+  serie              SerieRecorrente          @relation(fields: [serieId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  identidadeOriginal String                   @db.VarChar(16)
+  sessaoId           String                   @unique @db.Uuid
+  sessao             Sessao                   @relation(fields: [sessaoId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  preservadaEm       PosicaoPreservadaSerie[]
+
+  @@unique([serieId, identidadeOriginal])
+}
+
+model PosicaoPreservadaSerie {
+  id                 String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  serieId            String          @db.Uuid
+  serie              SerieRecorrente @relation(fields: [serieId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  identidadeOriginal String          @db.VarChar(16)
+  origemOcorrenciaId String          @db.Uuid
+  origemOcorrencia   OcorrenciaSerie @relation(fields: [origemOcorrenciaId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([serieId, identidadeOriginal])
+  @@unique([serieId, origemOcorrenciaId])
+}
+
+model BloqueioAgenda {
+  id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId   String         @db.Uuid
+  clinica     Clinica        @relation(fields: [clinicaId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  ocupacaoId  String         @unique @db.Uuid
+  ocupacao    OcupacaoAgenda @relation(fields: [ocupacaoId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  motivo      String         @db.VarChar(16)
+  criadoPorId String         @db.Uuid
+  criadoEm    DateTime       @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+}
+
+model EntradaEspera {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId      String       @db.Uuid
+  clinica        Clinica      @relation(fields: [clinicaId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  pacienteId     String       @db.Uuid
+  paciente       Paciente     @relation(fields: [pacienteId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  profissionalId String       @db.Uuid
+  profissional   Profissional @relation(fields: [profissionalId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  servicoId      String       @db.Uuid
+  servico        Servico      @relation(fields: [servicoId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  modalidade     String       @db.VarChar(12)
+  prioridade     Int          @default(2)
+  preferencias   Json
+  status         String       @default("aguardando") @db.VarChar(12)
+  sessaoId       String?      @unique @db.Uuid
+  sessao         Sessao?      @relation(fields: [sessaoId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  versao         Int          @default(1)
+  criadoPorId    String       @db.Uuid
+  criadoEm       DateTime     @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@index([clinicaId, status, prioridade, criadoEm, id])
+}
+
+model ComandoApoioAgenda {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId   String   @db.Uuid
+  atorId      String   @db.Uuid
+  chavePedido String   @db.Uuid
+  pedidoHash  String   @db.Char(64)
+  resultado   Json
+  criadoEm    DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, atorId, chavePedido])
+}
+
+model EventoApoioAgenda {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId  String   @db.Uuid
+  recurso    String   @db.VarChar(12)
+  registroId String   @db.Uuid
+  atorId     String   @db.Uuid
+  acao       String   @db.VarChar(16)
+  versao     Int
+  dados      Json
+  ocorridoEm DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([recurso, registroId, versao])
+  @@index([clinicaId, recurso, registroId, ocorridoEm])
+}
+
+/// Contêiner clínico por paciente, especialidade e profissional. Sem conteúdo clínico em claro.
+model Prontuario {
+  registrosPsicologicos RegistroPsicologico[]
+  notasPrivadas         NotaPrivada[]
+  registrosFisioterapia RegistroFisioterapia[]
+  id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId             String                 @db.Uuid
+  clinica               Clinica                @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+  pacienteId            String                 @db.Uuid
+  paciente              Paciente               @relation(fields: [pacienteId], references: [id], onDelete: Restrict)
+  especialidade         Especialidade
+  autorUsuarioId        String                 @db.Uuid
+  autorUsuario          Usuario                @relation(fields: [autorUsuarioId], references: [id], onDelete: Restrict)
+  autorProfissionalId   String                 @db.Uuid
+  autorProfissional     Profissional           @relation(fields: [autorProfissionalId], references: [id], onDelete: Restrict)
+  criadoEm              DateTime               @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  eventos               EventoProntuario[]
+
+  @@unique([clinicaId, pacienteId, especialidade, autorProfissionalId])
+  @@index([clinicaId, pacienteId, especialidade, criadoEm, id])
+}
+
+/// Metadados de linha do tempo. Nunca incluir notas privadas ou texto clínico.
+model EventoProntuario {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  prontuarioId String     @db.Uuid
+  prontuario   Prontuario @relation(fields: [prontuarioId], references: [id], onDelete: Restrict)
+  tipo         String     @db.VarChar(24)
+  registroId   String     @db.Uuid
+  criadoEm     DateTime   @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([prontuarioId, tipo, registroId])
+  @@index([prontuarioId, criadoEm, id])
+}
+
+model RegistroFisioterapia {
+  sessaoId               String?                @db.Uuid
+  sessao                 Sessao?                @relation(fields: [sessaoId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  id                     String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId              String                 @db.Uuid
+  clinica                Clinica                @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+  pacienteId             String                 @db.Uuid
+  paciente               Paciente               @relation(fields: [pacienteId], references: [id], onDelete: Restrict)
+  prontuarioId           String                 @db.Uuid
+  prontuario             Prontuario             @relation(fields: [prontuarioId], references: [id], onDelete: Restrict)
+  autorUsuarioId         String                 @db.Uuid
+  autorUsuario           Usuario                @relation(fields: [autorUsuarioId], references: [id], onDelete: Restrict)
+  autorProfissionalId    String                 @db.Uuid
+  autorProfissional      Profissional           @relation(fields: [autorProfissionalId], references: [id], onDelete: Restrict)
+  chaveCriacao           String                 @db.Uuid
+  tipo                   String                 @db.VarChar(16)
+  estado                 String                 @db.VarChar(16)
+  adendoDeId             String?                @db.Uuid
+  adendoDe               RegistroFisioterapia?  @relation("AdendosFisioterapia", fields: [adendoDeId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  adendos                RegistroFisioterapia[] @relation("AdendosFisioterapia")
+  conteudoCifrado        Json
+  conteudoInicialCifrado Json
+  versao                 Int                    @default(1)
+  criadoEm               DateTime               @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  atualizadoEm           DateTime               @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  finalizadoEm           DateTime?              @db.Timestamptz(3)
+
+  @@unique([autorUsuarioId, chaveCriacao])
+  @@index([prontuarioId, criadoEm, id])
+}
+
+model RegistroPsicologico {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId           String                @db.Uuid
+  clinica             Clinica               @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+  pacienteId          String                @db.Uuid
+  paciente            Paciente              @relation(fields: [pacienteId], references: [id], onDelete: Restrict)
+  prontuarioId        String                @db.Uuid
+  prontuario          Prontuario            @relation(fields: [prontuarioId], references: [id], onDelete: Restrict)
+  autorUsuarioId      String                @db.Uuid
+  autorUsuario        Usuario               @relation(fields: [autorUsuarioId], references: [id], onDelete: Restrict)
+  autorProfissionalId String                @db.Uuid
+  autorProfissional   Profissional          @relation(fields: [autorProfissionalId], references: [id], onDelete: Restrict)
+  chaveCriacao        String                @db.Uuid
+  tipo                String                @db.VarChar(16)
+  estado              String                @db.VarChar(16)
+  adendoDeId          String?               @db.Uuid
+  adendoDe            RegistroPsicologico?  @relation("AdendosRegistroPsicologico", fields: [adendoDeId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  adendos             RegistroPsicologico[] @relation("AdendosRegistroPsicologico")
+  notasPrivadas       NotaPrivada[]
+
+  conteudoCifrado        Json
+  conteudoInicialCifrado Json
+  versao                 Int       @default(1)
+  criadoEm               DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  atualizadoEm           DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  finalizadoEm           DateTime? @db.Timestamptz(3)
+
+  @@unique([autorUsuarioId, chaveCriacao])
+  @@index([prontuarioId, criadoEm, id])
+}
+
+model NotaPrivada {
+  id                    String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId             String              @db.Uuid
+  clinica               Clinica             @relation(fields: [clinicaId], references: [id], onDelete: Restrict)
+  pacienteId            String              @db.Uuid
+  paciente              Paciente            @relation(fields: [pacienteId], references: [id], onDelete: Restrict)
+  prontuarioId          String              @db.Uuid
+  prontuario            Prontuario          @relation(fields: [prontuarioId], references: [id], onDelete: Restrict)
+  autorUsuarioId        String              @db.Uuid
+  autorUsuario          Usuario             @relation(fields: [autorUsuarioId], references: [id], onDelete: Restrict)
+  autorProfissionalId   String              @db.Uuid
+  autorProfissional     Profissional        @relation(fields: [autorProfissionalId], references: [id], onDelete: Restrict)
+  chaveCriacao          String              @db.Uuid
+  tipo                  String              @db.VarChar(16)
+  estado                String              @db.VarChar(16)
+  adendoDeId            String?             @db.Uuid
+  adendoDe              NotaPrivada?        @relation("AdendosNotaPrivada", fields: [adendoDeId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  adendos               NotaPrivada[]       @relation("AdendosNotaPrivada")
+  registroPsicologicoId String              @db.Uuid
+  registroPsicologico   RegistroPsicologico @relation(fields: [registroPsicologicoId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  conteudoCifrado        Json
+  conteudoInicialCifrado Json
+  versao                 Int       @default(1)
+  criadoEm               DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  atualizadoEm           DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  finalizadoEm           DateTime? @db.Timestamptz(3)
+
+  @@unique([autorUsuarioId, chaveCriacao])
+  @@index([prontuarioId, criadoEm, id])
+  @@index([registroPsicologicoId, criadoEm, id])
+}
+
+model PreviaDocumento {
+  id              String    @id @db.Uuid
+  clinicaId       String    @db.Uuid
+  autorId         String    @db.Uuid
+  recurso         String    @db.VarChar(32)
+  registroId      String    @db.Uuid
+  modelo          String    @db.VarChar(16)
+  serieId         String    @db.Uuid
+  versao          Int
+  anteriorId      String?   @unique @db.Uuid
+  snapshotCifrado Json
+  hashPdf         String    @db.VarChar(64)
+  hashObjeto      String    @db.VarChar(64)
+  estado          String    @db.VarChar(16)
+  criadoEm        DateTime  @db.Timestamptz(3)
+  expiraEm        DateTime  @db.Timestamptz(3)
+  baixadaEm       DateTime? @db.Timestamptz(3)
+  conferidaEm     DateTime? @db.Timestamptz(3)
+
+  @@unique([serieId, versao])
+  @@index([clinicaId, autorId, registroId, criadoEm, id], map: "PreviaDocumento_autor_idx")
+}
+
+model ModeloDocumentoValidado {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId        String   @db.Uuid
+  autorId          String   @db.Uuid
+  recurso          String   @db.VarChar(32)
+  modelo           String   @db.VarChar(16)
+  versaoModelo     Int
+  hashModelo       String   @db.VarChar(64)
+  registroConselho String   @db.VarChar(60)
+  validadoEm       DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([autorId, recurso, modelo, hashModelo, registroConselho])
+}
+
+model DocumentoEmitido {
+  id                String    @id @db.Uuid
+  previaId          String    @unique @db.Uuid
+  validacaoModeloId String    @db.Uuid
+  clinicaId         String    @db.Uuid
+  autorId           String    @db.Uuid
+  recurso           String    @db.VarChar(32)
+  registroId        String    @db.Uuid
+  snapshotCifrado   Json
+  objetoCifrado     String
+  hashPdf           String    @db.VarChar(64)
+  hashObjeto        String    @db.VarChar(64)
+  estado            String    @db.VarChar(16)
+  criadoEm          DateTime  @db.Timestamptz(3)
+  emitidoEm         DateTime? @db.Timestamptz(3)
+
+  @@index([clinicaId, autorId, registroId, criadoEm, id], map: "DocumentoEmitido_registro_idx")
+}
+
+model RegraPreco {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId      String    @db.Uuid
+  servicoId      String    @db.Uuid
+  profissionalId String?   @db.Uuid
+  autorId        String    @db.Uuid
+  chavePedido    String    @db.Uuid
+  pedidoHash     String    @db.Char(64)
+  inicioEm       DateTime  @db.Timestamptz(3)
+  fimEm          DateTime? @db.Timestamptz(3)
+  valorCentavos  Int
+  repasseTipo    String    @db.VarChar(16)
+  repasseValor   Int
+  anteriorId     String?   @unique @db.Uuid
+  versao         Int       @default(1)
+  criadoEm       DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  encerradoEm    DateTime? @db.Timestamptz(3)
+
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([clinicaId, servicoId, criadoEm, id], map: "RegraPreco_listagem_idx")
+}
+
+model SnapshotPreco {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId      String   @db.Uuid
+  autorId        String   @db.Uuid
+  regraPrecoId   String   @db.Uuid
+  servicoId      String   @db.Uuid
+  profissionalId String   @db.Uuid
+  chavePedido    String   @db.Uuid
+  pedidoHash     String   @db.Char(64)
+  conteudo       Json
+  criadoEm       DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, chavePedido])
+}
+
+model EventoFinanceiro {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId    String   @db.Uuid
+  atorId       String   @db.Uuid
+  recurso      String   @db.VarChar(24)
+  registroId   String   @db.Uuid
+  acao         String   @db.VarChar(16)
+  correlacaoId String   @db.Uuid
+  ocorridoEm   DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+}
+
+model Cobranca {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId        String   @db.Uuid
+  pacienteId       String   @db.Uuid
+  responsavelId    String?  @db.Uuid
+  autorId          String   @db.Uuid
+  chavePedido      String   @db.Uuid
+  pedidoHash       String   @db.Char(64)
+  emissaoTx        BigInt   @default(dbgenerated("txid_current()"))
+  vencimento       DateTime @db.Date
+  brutoCentavos    Int
+  descontoCentavos Int
+  liquidoCentavos  Int
+  motivoDesconto   String?  @db.VarChar(24)
+  criadoEm         DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([clinicaId, vencimento, id], map: "Cobranca_listagem_idx")
+  @@index([clinicaId, pacienteId, vencimento, id], map: "Cobranca_paciente_idx")
+}
+
+model Pacote {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId      String    @db.Uuid
+  pacienteId     String    @db.Uuid
+  servicoId      String    @db.Uuid
+  profissionalId String    @db.Uuid
+  autorId        String    @db.Uuid
+  chavePedido    String    @db.Uuid
+  pedidoHash     String    @db.Char(64)
+  itemCobrancaId String    @unique @db.Uuid
+  quantidade     Int
+  iniciaEm       DateTime  @db.Date
+  validadeAte    DateTime? @db.Date
+  criadoEm       DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([clinicaId, pacienteId, id], map: "Pacote_paciente_idx")
+}
+
+model ItemCobranca {
+  id                       String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cobrancaId               String  @db.Uuid
+  snapshotPrecoId          String? @unique @db.Uuid
+  competenciaMensalidadeId String? @unique @db.Uuid
+  ordem                    Int
+  valorCentavos            Int
+  quantidade               Int     @default(1)
+
+  @@unique([cobrancaId, ordem])
+}
+
+model Pagamento {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId     String   @db.Uuid
+  autorId       String   @db.Uuid
+  chavePedido   String   @db.Uuid
+  pedidoHash    String   @db.Char(64)
+  metodo        String   @db.VarChar(16)
+  valorCentavos Int
+  recebidoEm    DateTime @db.Timestamptz(3)
+  criadoEm      DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([clinicaId, criadoEm, id], map: "Pagamento_listagem_idx")
+}
+
+model AlocacaoPagamento {
+  id            String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pagamentoId   String @db.Uuid
+  cobrancaId    String @db.Uuid
+  valorCentavos Int
+
+  @@unique([pagamentoId, cobrancaId])
+  @@index([cobrancaId], map: "AlocacaoPagamento_cobranca_idx")
+}
+
+model EstornoPagamento {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pagamentoId String   @unique @db.Uuid
+  clinicaId   String   @db.Uuid
+  autorId     String   @db.Uuid
+  chavePedido String   @db.Uuid
+  pedidoHash  String   @db.Char(64)
+  motivo      String   @db.VarChar(24)
+  criadoEm    DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, autorId, chavePedido])
+}
+
+model CancelamentoCobranca {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cobrancaId  String   @unique @db.Uuid
+  clinicaId   String   @db.Uuid
+  autorId     String   @db.Uuid
+  chavePedido String   @db.Uuid
+  pedidoHash  String   @db.Char(64)
+  motivo      String   @db.VarChar(24)
+  criadoEm    DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, autorId, chavePedido])
+}
+
+model ReciboPagamento {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pagamentoId String   @unique @db.Uuid
+  clinicaId   String   @db.Uuid
+  autorId     String   @db.Uuid
+  numero      BigInt   @unique @default(autoincrement())
+  emitidoEm   DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+}
+
+model MovimentoPacote {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pacoteId    String   @db.Uuid
+  clinicaId   String   @db.Uuid
+  autorId     String   @db.Uuid
+  chavePedido String   @db.Uuid
+  pedidoHash  String   @db.Char(64)
+  sequencia   Int
+  tipo        String   @db.VarChar(16)
+  criadoEm    DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  sessaoId String? @db.Uuid
+  ajusteId String? @unique @db.Uuid
+
+  @@unique([pacoteId, sequencia])
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([sessaoId, pacoteId, sequencia], map: "MovimentoPacote_sessao_idx")
+}
+
+model AjustePacote {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId     String   @db.Uuid
+  consumoId     String   @unique @db.Uuid
+  autorizadorId String   @db.Uuid
+  chavePedido   String   @db.Uuid
+  pedidoHash    String   @db.Char(64)
+  versaoSessao  Int
+  destino       String   @db.VarChar(12)
+  motivo        String   @db.VarChar(32)
+  criadoEm      DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, autorizadorId, chavePedido])
+}
+
+/// Origem imutável por sessão; novas modalidades exigem evolução explícita do contrato SQL.
+model OrigemFaturamentoSessao {
+  sessaoId     String   @id @db.Uuid
+  clinicaId    String   @db.Uuid
+  tipo         String   @db.VarChar(16)
+  pacoteId     String?  @db.Uuid
+  consumoId    String?  @unique @db.Uuid
+  eventoId     String   @unique @db.Uuid
+  versaoSessao Int
+  criadoEm     DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  competenciaMensalidadeId String? @db.Uuid
+  cobrancaId               String? @db.Uuid
+  autorId                  String? @db.Uuid
+
+  itemCobrancaId     String?  @unique @db.Uuid
+  chavePedido        String?  @db.Uuid
+  pedidoHash         String?  @db.Char(64)
+  motivoVinculo      String?  @db.VarChar(40)
+  confirmacaoVinculo Boolean?
+
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([competenciaMensalidadeId], map: "OrigemFaturamentoSessao_competencia_idx")
+  @@index([cobrancaId], map: "OrigemFaturamentoSessao_cobranca_idx")
+  @@index([clinicaId, sessaoId], map: "OrigemFaturamentoSessao_clinica_idx")
+}
+
+model ContratoMensalidade {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId           String    @db.Uuid
+  pacienteId          String    @db.Uuid
+  profissionalId      String    @db.Uuid
+  servicoId           String    @db.Uuid
+  responsavelId       String?   @db.Uuid
+  autorId             String    @db.Uuid
+  chavePedido         String    @db.Uuid
+  pedidoHash          String    @db.Char(64)
+  valorMensalCentavos Int
+  diaVencimento       Int
+  iniciaEm            DateTime  @db.Date
+  terminaEm           DateTime? @db.Date
+  criadoEm            DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([clinicaId, pacienteId, profissionalId, servicoId], map: "ContratoMensalidade_escopo_idx")
+}
+
+model EncerramentoMensalidade {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId   String   @db.Uuid
+  contratoId  String   @unique @db.Uuid
+  autorId     String   @db.Uuid
+  chavePedido String   @db.Uuid
+  pedidoHash  String   @db.Char(64)
+  encerraEm   DateTime @db.Date
+  motivo      String   @db.VarChar(32)
+  criadoEm    DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, autorId, chavePedido])
+}
+
+/// Registro de competência contratual; emissão financeira é um efeito separado.
+model CompetenciaMensalidade {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId     String   @db.Uuid
+  contratoId    String   @db.Uuid
+  competencia   String   @db.VarChar(7)
+  iniciaEm      DateTime @db.Date
+  terminaEm     DateTime @db.Date
+  vencimento    DateTime @db.Date
+  valorCentavos Int
+  autorId       String   @db.Uuid
+  criadoEm      DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([contratoId, competencia])
+  @@index([clinicaId, contratoId, competencia], map: "CompetenciaMensalidade_clinica_idx")
+}
+
+/// Estado operacional reconstruível; cobranças são a referência de trabalho concluído.
+model ProcessamentoMensalidade {
+  contratoId         String   @id @db.Uuid
+  clinicaId          String   @db.Uuid
+  atorId             String   @db.Uuid
+  versao             Int      @default(1)
+  falhasConsecutivas Int      @default(0)
+  resultado          String   @db.VarChar(12)
+  codigo             String?  @db.VarChar(32)
+  tentarApos         DateTime @db.Timestamptz(3)
+  atualizadoEm       DateTime @db.Timestamptz(3)
+
+  @@index([clinicaId, tentarApos, contratoId], map: "ProcessamentoMensalidade_agenda_idx")
+}
+
+model AjusteOrigemMensal {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId         String   @db.Uuid
+  sessaoId          String   @db.Uuid
+  autorizadorId     String   @db.Uuid
+  chavePedido       String   @db.Uuid
+  pedidoHash        String   @db.Char(64)
+  anteriorId        String?  @unique @db.Uuid
+  versaoSessao      Int
+  anterior          String   @db.VarChar(12)
+  destino           String   @db.VarChar(12)
+  motivo            String   @db.VarChar(32)
+  manterMensalidade Boolean
+  criadoEm          DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, autorizadorId, chavePedido])
+  @@index([sessaoId, versaoSessao], map: "AjusteOrigemMensal_sessao_idx")
+}
+
+model CompensacaoOrigemMensal {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId    String   @db.Uuid
+  sessaoId     String   @db.Uuid
+  ajusteId     String   @unique @db.Uuid
+  executorId   String   @db.Uuid
+  transicaoId  String   @unique @db.Uuid
+  eventoId     String   @unique @db.Uuid
+  versaoSessao Int
+  efeito       String   @db.VarChar(24)
+  criadoEm     DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([sessaoId, versaoSessao])
+  @@index([clinicaId, sessaoId, versaoSessao], map: "CompensacaoOrigemMensal_clinica_idx")
+}
+
+model AjusteOrigemAvulsa {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId      String   @db.Uuid
+  sessaoId       String   @db.Uuid
+  autorizadorId  String   @db.Uuid
+  chavePedido    String   @db.Uuid
+  pedidoHash     String   @db.Char(64)
+  anteriorId     String?  @unique @db.Uuid
+  versaoSessao   Int
+  anterior       String   @db.VarChar(12)
+  destino        String   @db.VarChar(12)
+  motivo         String   @db.VarChar(32)
+  manterCobranca Boolean
+  criadoEm       DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, autorizadorId, chavePedido])
+  @@index([sessaoId, versaoSessao], map: "AjusteOrigemAvulsa_sessao_idx")
+}
+
+model CompensacaoOrigemAvulsa {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId    String   @db.Uuid
+  sessaoId     String   @db.Uuid
+  ajusteId     String   @unique @db.Uuid
+  executorId   String   @db.Uuid
+  transicaoId  String   @unique @db.Uuid
+  eventoId     String   @unique @db.Uuid
+  versaoSessao Int
+  efeito       String   @db.VarChar(24)
+  criadoEm     DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([sessaoId, versaoSessao])
+  @@index([clinicaId, sessaoId, versaoSessao], map: "CompensacaoOrigemAvulsa_clinica_idx")
+}
+
+model AprovacaoCancelamentoAvulsa {
+  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId              String   @db.Uuid
+  sessaoId               String   @db.Uuid
+  cobrancaId             String   @db.Uuid
+  compensacaoId          String   @db.Uuid
+  autorizadorId          String   @db.Uuid
+  chavePedido            String   @db.Uuid
+  pedidoHash             String   @db.Char(64)
+  anteriorId             String?  @unique @db.Uuid
+  versaoSessao           Int
+  estado                 String   @db.VarChar(12)
+  valorConferidoCentavos Int
+  motivo                 String   @db.VarChar(24)
+  confirmarCancelamento  Boolean
+  criadoEm               DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, autorizadorId, chavePedido], map: "AprovacaoCancelamentoAvulsa_pedido_key")
+  @@index([sessaoId, versaoSessao])
+}
+
+model CancelamentoOrigemAvulsa {
+  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId              String   @db.Uuid
+  sessaoId               String   @db.Uuid
+  cobrancaId             String   @unique @db.Uuid
+  aprovacaoId            String   @unique @db.Uuid
+  cancelamentoCobrancaId String   @unique @db.Uuid
+  executorId             String   @db.Uuid
+  chavePedido            String   @db.Uuid
+  pedidoHash             String   @db.Char(64)
+  versaoSessao           Int
+  criadoEm               DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, executorId, chavePedido])
+  @@index([clinicaId, sessaoId])
+}
+
+model AprovacaoCancelamentoRecebido {
+  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId              String   @db.Uuid
+  sessaoId               String   @db.Uuid
+  cobrancaId             String   @db.Uuid
+  compensacaoId          String   @db.Uuid
+  autorizadorId          String   @db.Uuid
+  chavePedido            String   @db.Uuid
+  pedidoHash             String   @db.Char(64)
+  assinaturaConferida    String   @db.Char(64)
+  anteriorId             String?  @unique @db.Uuid
+  versaoSessao           Int
+  estado                 String   @db.VarChar(12)
+  valorConferidoCentavos Int
+  quantidadePagamentos   Int
+  motivo                 String   @db.VarChar(24)
+  confirmarCancelamento  Boolean
+  confirmarConciliacao   Boolean
+  criadoEm               DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, autorizadorId, chavePedido], map: "AprovacaoCancelamentoRecebido_pedido_key")
+  @@index([sessaoId, versaoSessao], map: "AprovacaoCancelamentoRecebido_sessao_idx")
+}
+
+model ConciliacaoPagamentoAvulsa {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  aprovacaoId          String   @db.Uuid
+  pagamentoId          String   @db.Uuid
+  estornoId            String   @db.Uuid
+  valorAlocadoCentavos Int
+  disposicao           String   @db.VarChar(32)
+  referencia           String   @db.VarChar(80)
+  criadoEm             DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([aprovacaoId, pagamentoId], map: "ConciliacaoPagamentoAvulsa_pagamento_key")
+}
+
+model CancelamentoRecebidoAvulsa {
+  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId              String   @db.Uuid
+  sessaoId               String   @db.Uuid
+  cobrancaId             String   @unique @db.Uuid
+  aprovacaoId            String   @unique @db.Uuid
+  cancelamentoCobrancaId String   @unique @db.Uuid
+  executorId             String   @db.Uuid
+  chavePedido            String   @db.Uuid
+  pedidoHash             String   @db.Char(64)
+  versaoSessao           Int
+  criadoEm               DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, executorId, chavePedido], map: "CancelamentoRecebidoAvulsa_pedido_key")
+  @@index([clinicaId, sessaoId], map: "CancelamentoRecebidoAvulsa_sessao_idx")
+}
+
+/// Confirmação durável por evento. Conclusão é imutável; pendências/falhas usam versão e backoff.
+model ProcessamentoConclusaoSessao {
+  eventoId               String    @id @db.Uuid
+  clinicaId              String    @db.Uuid
+  sessaoId               String    @db.Uuid
+  atorId                 String    @db.Uuid
+  tentativaId            String    @unique @db.Uuid
+  pedidoHash             String    @db.Char(64)
+  versao                 Int       @default(1)
+  estado                 String    @db.VarChar(12)
+  resultado              String?   @db.VarChar(40)
+  referenciaId           String?   @db.Uuid
+  codigo                 String?   @db.VarChar(32)
+  tentativasSemConclusao Int       @default(0)
+  tentarApos             DateTime? @db.Timestamptz(3)
+  versaoSessao           Int
+  statusSessao           String    @db.VarChar(12)
+  criadoEm               DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  atualizadoEm           DateTime  @db.Timestamptz(3)
+
+  @@index([clinicaId, estado, tentarApos], map: "ProcessamentoConclusaoSessao_fila_idx")
+}
+
+/// Ativação administrativa irreversível pela aplicação, após conciliação do legado.
+model PoliticaFaturamentoClinica {
+  clinicaId                   String   @id @db.Uuid
+  autorizadorId               String   @db.Uuid
+  chavePedido                 String   @db.Uuid
+  pedidoHash                  String   @db.Char(64)
+  referenciaConferencia       String   @db.VarChar(80)
+  confirmarVinculoObrigatorio Boolean
+  criadoEm                    DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([autorizadorId, chavePedido], map: "PoliticaFaturamentoClinica_pedido_key")
+}
+
+model Despesa {
+  id             String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId      String             @db.Uuid
+  clinica        Clinica            @relation(fields: [clinicaId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  autorId        String             @db.Uuid
+  chavePedido    String             @db.Uuid
+  pedidoHash     String             @db.Char(64)
+  descricao      String             @db.VarChar(160)
+  favorecidoNome String             @db.VarChar(150)
+  valorCentavos  Int
+  vencimento     DateTime           @db.Date
+  criadoEm       DateTime           @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  liquidacao     LiquidacaoDespesa?
+
+  @@unique([id, clinicaId])
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([clinicaId, vencimento, id], map: "Despesa_clinica_vencimento_idx")
+}
+
+model LiquidacaoDespesa {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  despesaId   String   @db.Uuid
+  clinicaId   String   @db.Uuid
+  despesa     Despesa  @relation(fields: [despesaId, clinicaId], references: [id, clinicaId], onDelete: Restrict, onUpdate: NoAction)
+  autorId     String   @db.Uuid
+  chavePedido String   @db.Uuid
+  pedidoHash  String   @db.Char(64)
+  metodo      String   @db.VarChar(16)
+  liquidadoEm DateTime @db.Timestamptz(3)
+  criadoEm    DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([despesaId, clinicaId])
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([clinicaId, liquidadoEm, id], map: "LiquidacaoDespesa_clinica_liquidado_idx")
+}
+
+model CaixaDiario {
+  ajustes              AjusteFechamentoCaixa[]
+  id                   String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId            String                  @db.Uuid
+  clinica              Clinica                 @relation(fields: [clinicaId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  autorId              String                  @db.Uuid
+  data                 DateTime                @db.Date
+  fusoHorario          String                  @db.VarChar(64)
+  saldoInicialCentavos Int
+  chavePedido          String                  @db.Uuid
+  pedidoHash           String                  @db.Char(64)
+  criadoEm             DateTime                @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  fechamento           FechamentoCaixa?
+
+  @@unique([id, clinicaId])
+  @@unique([clinicaId, data])
+  @@unique([clinicaId, autorId, chavePedido])
+}
+
+model FechamentoCaixa {
+  ajustes             AjusteFechamentoCaixa[]
+  id                  String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  caixaId             String                  @db.Uuid
+  clinicaId           String                  @db.Uuid
+  caixa               CaixaDiario             @relation(fields: [caixaId, clinicaId], references: [id, clinicaId], onDelete: Restrict, onUpdate: NoAction)
+  autorId             String                  @db.Uuid
+  chavePedido         String                  @db.Uuid
+  pedidoHash          String                  @db.Char(64)
+  assinaturaConferida String                  @db.Char(64)
+  recebidoCentavos    BigInt
+  despesasCentavos    BigInt
+  devolvidoCentavos   BigInt
+  esperadoCentavos    BigInt
+  contadoCentavos     Int
+  diferencaCentavos   BigInt
+  motivoDiferenca     String?                 @db.VarChar(500)
+  estornosConferidos  Json                    @db.JsonB
+  criadoEm            DateTime                @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([caixaId, clinicaId])
+  @@unique([clinicaId, autorId, chavePedido])
+}
+
+model AjusteFechamentoCaixa {
+  id                  String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  caixaId             String          @db.Uuid
+  clinicaId           String          @db.Uuid
+  caixa               CaixaDiario     @relation(fields: [caixaId, clinicaId], references: [id, clinicaId], onDelete: Restrict, onUpdate: NoAction)
+  fechamentoId        String          @db.Uuid
+  fechamento          FechamentoCaixa @relation(fields: [fechamentoId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  versao              Int
+  anteriorId          String?         @db.Uuid
+  motivoAjuste        String          @db.VarChar(500)
+  autorId             String          @db.Uuid
+  chavePedido         String          @db.Uuid
+  pedidoHash          String          @db.Char(64)
+  assinaturaConferida String          @db.Char(64)
+  recebidoCentavos    BigInt
+  despesasCentavos    BigInt
+  devolvidoCentavos   BigInt
+  esperadoCentavos    BigInt
+  contadoCentavos     Int
+  diferencaCentavos   BigInt
+  motivoDiferenca     String?         @db.VarChar(500)
+  estornosConferidos  Json            @db.JsonB
+  criadoEm            DateTime        @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([fechamentoId, versao])
+  @@unique([clinicaId, autorId, chavePedido])
+}
+
+model ApuracaoRepasse {
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId             String   @db.Uuid
+  cobrancaId            String   @db.Uuid
+  itemCobrancaId        String   @db.Uuid
+  snapshotPrecoId       String   @db.Uuid
+  profissionalId        String   @db.Uuid
+  sessaoId              String   @db.Uuid
+  eventoOrigemId        String   @db.Uuid
+  versaoSessao          Int
+  versao                Int
+  anteriorId            String?  @unique @db.Uuid
+  baseElegivelCentavos  Int
+  comissaoTotalCentavos Int
+  recebidoCentavos      Int
+  direitoCentavos       Int
+  movimentoCentavos     Int
+  assinaturaConferida   String   @db.Char(64)
+  autorId               String   @db.Uuid
+  chavePedido           String   @db.Uuid
+  pedidoHash            String   @db.Char(64)
+  criadoEm              DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([cobrancaId, versao])
+  @@unique([cobrancaId, assinaturaConferida])
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([clinicaId, profissionalId, criadoEm, id])
+}
+
+model LiquidacaoRepasse {
+  id                       String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId                String    @db.Uuid
+  profissionalId           String    @db.Uuid
+  versao                   Int
+  anteriorId               String?   @unique @db.Uuid
+  assinaturaConferida      String    @db.Char(64)
+  itens                    Json      @db.JsonB
+  creditosCentavos         BigInt
+  ajustesNegativosCentavos BigInt
+  valorCentavos            Int
+  referenciaConferencia    String    @db.VarChar(160)
+  conferenciaConfirmada    Boolean
+  compensacaoConfirmada    Boolean
+  motivoCompensacao        String?   @db.VarChar(500)
+  despesaId                String?   @unique @db.Uuid
+  liquidacaoDespesaId      String?   @unique @db.Uuid
+  metodo                   String?   @db.VarChar(16)
+  liquidadoEm              DateTime? @db.Timestamptz(3)
+  autorId                  String    @db.Uuid
+  chavePedido              String    @db.Uuid
+  pedidoHash               String    @db.Char(64)
+  criadoEm                 DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, profissionalId, versao])
+  @@unique([clinicaId, profissionalId, assinaturaConferida])
+  @@unique([clinicaId, autorId, chavePedido])
+}
+
+model PoliticaRateioRepasse {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId           String   @db.Uuid
+  modalidade          String   @db.VarChar(16)
+  versao              Int
+  anteriorId          String?  @unique @db.Uuid
+  regras              Json     @db.JsonB
+  referenciaValidacao String   @db.VarChar(160)
+  confirmarAprovacao  Boolean
+  conteudoHash        String   @db.Char(64)
+  autorId             String   @db.Uuid
+  chavePedido         String   @db.Uuid
+  pedidoHash          String   @db.Char(64)
+  criadoEm            DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, modalidade, versao])
+  @@unique([clinicaId, modalidade, conteudoHash])
+  @@unique([clinicaId, autorId, chavePedido])
+}
+
+model ComposicaoRateioPacote {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId           String   @db.Uuid
+  cobrancaId          String   @db.Uuid
+  politicaId          String   @db.Uuid
+  versao              Int
+  anteriorId          String?  @unique @db.Uuid
+  decisoes            Json     @db.JsonB
+  snapshot            Json     @db.JsonB
+  fonteHash           String   @db.Char(64)
+  assinatura          String   @db.Char(64)
+  referenciaValidacao String   @db.VarChar(160)
+  confirmarAprovacao  Boolean
+  autorId             String   @db.Uuid
+  chavePedido         String   @db.Uuid
+  pedidoHash          String   @db.Char(64)
+  criadoEm            DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([cobrancaId, versao])
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([clinicaId, cobrancaId, versao])
+}
+
+model ApuracaoRateioPacote {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId           String   @db.Uuid
+  cobrancaId          String   @db.Uuid
+  composicaoId        String   @db.Uuid
+  versao              Int
+  anteriorId          String?  @unique @db.Uuid
+  transicao           Json     @db.JsonB
+  assinaturaConferida String   @db.Char(64)
+  autorId             String   @db.Uuid
+  chavePedido         String   @db.Uuid
+  pedidoHash          String   @db.Char(64)
+  criadoEm            DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([cobrancaId, versao])
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([clinicaId, cobrancaId, versao])
+}
+
+model CondicoesRepasseMensalidade {
+  id                                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId                         String   @db.Uuid
+  cobrancaId                        String   @db.Uuid
+  competenciaId                     String   @db.Uuid
+  politicaId                        String   @db.Uuid
+  versao                            Int
+  anteriorId                        String?  @unique @db.Uuid
+  quantidade                        Int
+  regra                             Json     @db.JsonB
+  referenciaFonte                   String   @db.VarChar(160)
+  referenciaValidacao               String   @db.VarChar(160)
+  confirmarDeclaracaoAdministrativa Boolean
+  fonteConferida                    String   @db.Char(64)
+  snapshot                          Json     @db.JsonB
+  assinatura                        String   @db.Char(64)
+  autorId                           String   @db.Uuid
+  chavePedido                       String   @db.Uuid
+  pedidoHash                        String   @db.Char(64)
+  criadoEm                          DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([competenciaId, versao])
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([clinicaId, cobrancaId, versao])
+}
+
+model ComposicaoRateioMensalidade {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId           String   @db.Uuid
+  cobrancaId          String   @db.Uuid
+  politicaId          String   @db.Uuid
+  versao              Int
+  anteriorId          String?  @unique @db.Uuid
+  condicoesId         String   @db.Uuid
+  decisoes            Json     @db.JsonB
+  snapshot            Json     @db.JsonB
+  fonteHash           String   @db.Char(64)
+  assinatura          String   @db.Char(64)
+  referenciaValidacao String   @db.VarChar(160)
+  confirmarAprovacao  Boolean
+  autorId             String   @db.Uuid
+  chavePedido         String   @db.Uuid
+  pedidoHash          String   @db.Char(64)
+  criadoEm            DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([cobrancaId, versao])
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([clinicaId, cobrancaId, versao])
+}
+
+model ApuracaoRateioMensalidade {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId           String   @db.Uuid
+  cobrancaId          String   @db.Uuid
+  composicaoId        String   @db.Uuid
+  versao              Int
+  anteriorId          String?  @unique @db.Uuid
+  transicao           Json     @db.JsonB
+  assinaturaConferida String   @db.Char(64)
+  autorId             String   @db.Uuid
+  chavePedido         String   @db.Uuid
+  pedidoHash          String   @db.Char(64)
+  criadoEm            DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([cobrancaId, versao])
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([clinicaId, cobrancaId, versao])
+}
+
+model DocumentoRecibo {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId    String   @db.Uuid
+  reciboId     String   @unique @db.Uuid
+  pagamentoId  String   @unique @db.Uuid
+  autorId      String   @db.Uuid
+  chavePedido  String   @db.Uuid
+  pedidoHash   String   @db.Char(64)
+  fonteHash    String   @db.Char(64)
+  declaracao   Json
+  original     Json
+  originalHash String   @db.Char(64)
+  pdfOriginal  Bytes
+  pdfHash      String   @db.Char(64)
+  criadoEm     DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([clinicaId, reciboId], map: "DocumentoRecibo_clinicaId_reciboId_idx")
+}
+
+model SolicitacaoTitular {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId            String   @db.Uuid
+  pacienteId           String   @db.Uuid
+  tipo                 String   @db.VarChar(20)
+  estado               String   @default("recebida") @db.VarChar(32)
+  versao               Int      @default(1)
+  identidadeReferencia String?  @db.VarChar(160)
+  ultimoComandoId      String   @db.Uuid
+  autorId              String   @db.Uuid
+  criadoEm             DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+  atualizadoEm         DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@index([clinicaId, criadoEm, id])
+}
+
+model ComandoTitular {
+  id            String   @id @db.Uuid
+  clinicaId     String   @db.Uuid
+  solicitacaoId String   @db.Uuid
+  atorId        String   @db.Uuid
+  chavePedido   String   @db.Uuid
+  pedidoHash    String   @db.Char(64)
+  acao          String   @db.VarChar(32)
+  resultado     Json
+  criadoEm      DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@unique([clinicaId, atorId, chavePedido])
+}
+
+model EventoSolicitacaoTitular {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId     String   @db.Uuid
+  solicitacaoId String   @db.Uuid
+  comandoId     String   @unique @db.Uuid
+  atorId        String   @db.Uuid
+  acao          String   @db.VarChar(32)
+  versao        Int
+  criadoEm      DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@index([clinicaId, solicitacaoId, criadoEm])
+}
+
+model AnaliseRetencaoCategoria {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId            String   @db.Uuid
+  solicitacaoId        String   @db.Uuid
+  comandoId            String   @unique @db.Uuid
+  categoria            String   @db.VarChar(24)
+  decisao              String   @db.VarChar(20)
+  exportacaoAprovada   Boolean  @default(false)
+  politicaReferencia   String   @db.VarChar(160)
+  fundamentoReferencia String   @db.VarChar(160)
+  criadoEm             DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+}
+
+model BloqueioLegalTitular {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId            String   @db.Uuid
+  pacienteId           String   @db.Uuid
+  solicitacaoId        String   @db.Uuid
+  comandoId            String   @unique @db.Uuid
+  categoria            String   @db.VarChar(24)
+  versao               Int
+  estado               String   @db.VarChar(12)
+  fundamentoReferencia String   @db.VarChar(160)
+  criadoEm             DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@unique([clinicaId, pacienteId, categoria, versao])
+}
+
+model ExportacaoTitular {
+  id                    String    @id @db.Uuid
+  clinicaId             String    @db.Uuid
+  solicitacaoId         String    @db.Uuid
+  comandoId             String    @unique @db.Uuid
+  destinatarioUsuarioId String    @db.Uuid
+  solicitacaoVersao     Int
+  categorias            Json
+  conteudoCifrado       Json
+  expiraEm              DateTime  @db.Timestamptz(6)
+  revogadoEm            DateTime? @db.Timestamptz(6)
+  baixadoEm             DateTime? @db.Timestamptz(6)
+  criadoEm              DateTime  @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@index([clinicaId, solicitacaoId])
+}
+
+model EventoExportacaoRelatorio {
+  formato        String   @default("csv") @db.VarChar(3)
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId      String   @db.Uuid
+  atorId         String   @db.Uuid
+  inicio         DateTime @db.Date
+  fim            DateTime @db.Date
+  tipo           String   @db.VarChar(16)
+  escopo         String   @db.VarChar(16)
+  profissionalId String?  @db.Uuid
+  fusoHorario    String   @db.VarChar(100)
+  linhas         Int
+  profissionais  Int
+  tamanhoBytes   Int
+  correlacaoId   String   @unique @db.Uuid
+  criadoEm       DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@index([clinicaId, criadoEm, id], map: "EventoExportacaoRelatorio_clinica_idx")
+  @@index([atorId, criadoEm], map: "EventoExportacaoRelatorio_ator_idx")
+}
+
+// Integração 13/11: FKs/guards adicionais preservados no SQL versionado.
+// Proposta ao main: incorporar após revisar a migration reservada 20261113000100.
+// Relações são protegidas no SQL; não exige editar relações reversas compartilhadas.
+model PropostaRessarcimentoPacote {
+  id                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId               String   @db.Uuid
+  pacoteId                String   @db.Uuid
+  autorId                 String   @db.Uuid
+  chavePedido             String   @db.Uuid
+  pedidoHash              String   @db.Char(64)
+  versao                  Int
+  fonteHash               String   @db.Char(64)
+  propostaHash            String   @db.Char(64)
+  valorSolicitadoCentavos Int
+  tetoExternoCentavos     Int
+  conteudo                Json     @db.JsonB
+  emissaoTx               BigInt   @default(dbgenerated("txid_current()"))
+  criadoEm                DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([pacoteId, versao])
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([clinicaId, pacoteId, versao(sort: Desc)], map: "PropostaRessarcimentoPacote_consulta")
+}
+
+model AprovacaoRessarcimentoPacote {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId           String   @db.Uuid
+  propostaId          String   @unique @db.Uuid
+  autorId             String   @db.Uuid
+  chavePedido         String   @db.Uuid
+  pedidoHash          String   @db.Char(64)
+  fonteHash           String   @db.Char(64)
+  propostaHash        String   @db.Char(64)
+  referenciaConferida String   @db.VarChar(160)
+  emissaoTx           BigInt   @default(dbgenerated("txid_current()"))
+  criadoEm            DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, autorId, chavePedido])
+}
+
+model AuditoriaRessarcimentoPacote {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId    String   @db.Uuid
+  atorId       String   @db.Uuid
+  registroId   String   @db.Uuid
+  correlacaoId String   @db.Uuid
+  acao         String   @db.VarChar(16)
+  emissaoTx    BigInt   @default(dbgenerated("txid_current()"))
+  criadoEm     DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([registroId, acao])
+}
+
+// Integração 13/11: FKs/guards adicionais preservados no SQL versionado.
+// Fragmento para integração pelo main; não gerar client neste slot.
+model PropostaEstornoCompartilhado {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId         String   @db.Uuid
+  pagamentoId       String   @db.Uuid
+  autorId           String   @db.Uuid
+  chavePedido       String   @db.Uuid
+  pedidoHash        String   @db.Char(64)
+  versao            Int
+  estado            String   @db.VarChar(16)
+  fonteHash         String   @db.Char(64)
+  pedido            Json     @db.JsonB
+  plano             Json     @db.JsonB
+  anteriorId        String?  @unique @db.Uuid
+  criadoEm          DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  fonteExecucaoHash String?  @db.Char(64)
+
+  @@unique([clinicaId, autorId, chavePedido])
+  @@index([clinicaId, pagamentoId, criadoEm, id], map: "PropostaEstornoCompartilhado_consulta")
+}
+
+model EventoPropostaEstornoCompartilhado {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId    String   @db.Uuid
+  atorId       String   @db.Uuid
+  registroId   String   @unique @db.Uuid
+  correlacaoId String   @db.Uuid
+  ocorridoEm   DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+}
+
+// Integração 13/11: FKs/guards adicionais preservados no SQL versionado.
+// Proposta ao main. Sem relações reversas exigidas; FKs constam do SQL reservado.
+model ConfiguracaoAutomacaoAvulsa {
+  id          String   @id @db.Uuid
+  clinicaId   String   @db.Uuid
+  eventoId    String   @db.Uuid
+  versao      Int
+  condicoes   Json
+  autorId     String   @db.Uuid
+  chavePedido String   @db.Uuid
+  pedidoHash  String   @db.Char(64)
+  criadoEm    DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, eventoId, versao])
+  @@unique([clinicaId, autorId, chavePedido])
+  @@unique([clinicaId, id])
+}
+
+model AtivacaoAutomacaoAvulsa {
+  id             String   @id @db.Uuid
+  clinicaId      String   @db.Uuid
+  configuracaoId String   @db.Uuid
+  autorId        String   @db.Uuid
+  chavePedido    String   @db.Uuid
+  pedidoHash     String   @db.Char(64)
+  fonteConferida String   @db.Char(64)
+  criadoEm       DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, configuracaoId])
+  @@unique([clinicaId, autorId, chavePedido])
+}
+
+// Integração 13/11: FKs/guards adicionais preservados no SQL versionado.
+// Fragmento para integração pelo main. Sem relações Prisma para evitar editar modelos compartilhados.
+// As FKs/constraints/trigger/index de expressão são definidos pelo SQL reservado.
+model EventoLiberacaoRecibo {
+  id          String   @id @db.Uuid
+  clinicaId   String   @db.Uuid
+  propostaId  String   @db.Uuid
+  sequencia   Int
+  atorId      String   @db.Uuid
+  chavePedido String   @db.Uuid
+  pedidoHash  String
+  comando     Json
+  criadoEm    DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@unique([clinicaId, chavePedido])
+  @@unique([clinicaId, propostaId, sequencia])
+}
+
+// Trilha administrativa própria: não pertence à auditoria de prontuários.
+model EventoAutomacaoAvulsa {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId    String   @db.Uuid
+  atorId       String   @db.Uuid
+  registroId   String   @db.Uuid
+  correlacaoId String   @db.Uuid
+  acao         String   @db.VarChar(16)
+  emissaoTx    BigInt   @default(dbgenerated("txid_current()"))
+  ocorridoEm   DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([registroId, acao], map: "EventoAutomacaoAvulsa_registro_acao")
+  @@index([clinicaId, ocorridoEm, id], map: "EventoAutomacaoAvulsa_consulta")
+}
+
+// PASSO4: execução/ack/auditoria atômicos; sem ativação operacional.
+// Proposta PASSO4 para Confucius, migration reservada 20261113000600.
+model ExecucaoAutomacaoAvulsa {
+  id             String   @id @db.Uuid
+  clinicaId      String   @db.Uuid
+  configuracaoId String   @db.Uuid
+  ativacaoId     String   @unique @db.Uuid
+  eventoId       String   @unique @db.Uuid
+  sessaoId       String   @unique @db.Uuid
+  cobrancaId     String   @unique @db.Uuid
+  itemCobrancaId String   @unique @db.Uuid
+  atorId         String   @db.Uuid
+  chavePedido    String   @db.Uuid
+  fonteConferida String   @db.Char(64)
+  emissaoTx      BigInt   @default(dbgenerated("txid_current()"))
+  criadoEm       DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, chavePedido])
+}
+
+model EventoExecucaoAutomacaoAvulsa {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId    String   @db.Uuid
+  atorId       String   @db.Uuid
+  execucaoId   String   @unique @db.Uuid
+  correlacaoId String   @db.Uuid
+  emissaoTx    BigInt   @default(dbgenerated("txid_current()"))
+  ocorridoEm   DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+}
+
+// PASSO3: execução financeira por alocação, orçamento global no commit.
+// Adicionar ao modelo existente PropostaEstornoCompartilhado:
+// fonteExecucaoHash String? @db.Char(64)
+model ExecucaoReversaoCompartilhada {
+  id                       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId                String   @db.Uuid
+  propostaId               String?  @unique @db.Uuid
+  pagamentoId              String   @db.Uuid
+  autorId                  String   @db.Uuid
+  chavePedido              String   @db.Uuid
+  pedidoHash               String   @db.Char(64)
+  fonteAtualHash           String   @db.Char(64)
+  totalCentavos            Int
+  aprovacaoRessarcimentoId String?  @db.Uuid
+  emissaoTx                BigInt   @default(dbgenerated("txid_current()"))
+  criadoEm                 DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+  encerramentoPacoteId     String?  @db.Uuid
+
+  @@unique([clinicaId, autorId, chavePedido])
+  @@unique([encerramentoPacoteId, pagamentoId], map: "ExecucaoReversao_encerramento_pagamento")
+}
+
+model ReversaoAlocacaoPagamento {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  execucaoId    String   @db.Uuid
+  clinicaId     String   @db.Uuid
+  pagamentoId   String   @db.Uuid
+  alocacaoId    String   @db.Uuid
+  cobrancaId    String   @db.Uuid
+  valorCentavos Int
+  emissaoTx     BigInt   @default(dbgenerated("txid_current()"))
+  criadoEm      DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([execucaoId, alocacaoId])
+  @@index([alocacaoId], map: "ReversaoAlocacaoPagamento_origem_idx")
+  @@index([clinicaId, pagamentoId], map: "ReversaoAlocacaoPagamento_pagamento_idx")
+}
+
+model AuditoriaExecucaoReversao {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  execucaoId  String   @unique @db.Uuid
+  clinicaId   String   @db.Uuid
+  atorId      String   @db.Uuid
+  chavePedido String   @db.Uuid
+  emissaoTx   BigInt   @default(dbgenerated("txid_current()"))
+  criadoEm    DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+}
+
+model EncerramentoPacoteRegraA {
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId             String   @db.Uuid
+  pacoteId              String   @unique @db.Uuid
+  cobrancaId            String   @unique @db.Uuid
+  autorId               String   @db.Uuid
+  chavePedido           String   @db.Uuid
+  pedidoHash            String   @db.Char(64)
+  fonteHash             String   @db.Char(64)
+  politica              String   @default("encerrar_nao_utilizadas_v1")
+  unidadesUtilizadas    Int
+  unidadesEncerradas    Int
+  precoUnitarioCentavos Int
+  creditoCentavos       Int
+  sequenciaRazao        Int
+  plano                 Json
+  emissaoTx             BigInt   @default(dbgenerated("txid_current()"))
+  criadoEm              DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+
+  @@unique([clinicaId, autorId, chavePedido])
+}
+
+model AuditoriaEncerramentoPacote {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  encerramentoId String   @unique @db.Uuid
+  clinicaId      String   @db.Uuid
+  atorId         String   @db.Uuid
+  chavePedido    String   @db.Uuid
+  emissaoTx      BigInt   @default(dbgenerated("txid_current()"))
+  criadoEm       DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+}
+
+model MfaNativo {
+  clinicaId    String @db.Uuid
+  usuarioId    String @db.Uuid
+  inicioJanela BigInt
+  tentativas   Int
+  estado       Json?
+
+  @@id([clinicaId, usuarioId])
+}
+
+model MfaProva {
+  hash              String    @id @db.VarChar(64)
+  clinicaId         String    @db.Uuid
+  usuarioId         String    @db.Uuid
+  finalidade        String
+  versaoCredenciais Int
+  emitidaEm         DateTime  @db.Timestamptz(6)
+  expiraEm          DateTime  @db.Timestamptz(6)
+  consumidaEm       DateTime? @db.Timestamptz(6)
+  revogadaEm        DateTime? @db.Timestamptz(6)
+  sessaoReauthId    String?   @db.Uuid
+
+  @@index([usuarioId, finalidade], map: "MfaProva_usuario_finalidade_idx")
+  @@index([expiraEm], map: "MfaProva_expiraEm_idx")
+}
+
+model EventoMfa {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clinicaId String   @db.Uuid
+  usuarioId String   @db.Uuid
+  acao      String
+  criadoEm  DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+}
+
+model AprovacaoClinicaAutor {
+  id                  String   @id @db.Uuid
+  ordem               BigInt   @unique @default(autoincrement())
+  clinicaId           String   @db.Uuid
+  solicitacaoId       String   @db.Uuid
+  solicitacaoVersao   Int
+  pacienteId          String   @db.Uuid
+  autorUsuarioId      String   @db.Uuid
+  autorProfissionalId String   @db.Uuid
+  recurso             String   @db.VarChar(32)
+  acao                String   @db.VarChar(8)
+  chave               String   @db.Uuid
+  hash                String   @db.Char(64)
+  identidadeHash      String   @db.Char(64)
+  fontesHash          String   @db.Char(64)
+  politicaReferencia  String?  @db.VarChar(160)
+  revogaId            String?  @db.Uuid
+  criadoEm            DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@unique([clinicaId, autorUsuarioId, chave])
+  @@unique([id, clinicaId, autorUsuarioId, hash])
+  @@index([clinicaId, solicitacaoId, autorUsuarioId, autorProfissionalId, recurso, ordem(sort: Desc)], map: "AprovacaoClinicaAutor_vigencia_idx")
+}
+
+model AuditoriaAprovacaoClinica {
+  eventoId       String   @id @db.Uuid
+  clinicaId      String   @db.Uuid
+  autorUsuarioId String   @db.Uuid
+  hash           String   @db.Char(64)
+  criadoEm       DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+}
+
+model ParcelaExportacaoClinica {
+  id                  String   @id @db.Uuid
+  clinicaId           String   @db.Uuid
+  solicitacaoId       String   @db.Uuid
+  solicitacaoVersao   Int
+  pacienteId          String   @db.Uuid
+  autorUsuarioId      String   @db.Uuid
+  autorProfissionalId String   @db.Uuid
+  recurso             String   @db.VarChar(32)
+  aprovacaoId         String   @db.Uuid
+  aprovacaoHash       String   @db.Char(64)
+  correlacaoId        String   @unique @db.Uuid
+  fontesHash          String   @db.Char(64)
+  quantidadeFontes    Int
+  conteudoCifrado     Json
+  ttlMinutos          Int
+  politica            String   @db.VarChar(160)
+  criadoEm            DateTime @db.Timestamptz(6)
+  expiraEm            DateTime @db.Timestamptz(6)
+
+  @@unique([id, clinicaId, autorUsuarioId, correlacaoId])
+  @@index([clinicaId, solicitacaoId, solicitacaoVersao, id], map: "ParcelaExportacaoClinica_pedido_idx")
+  @@index([clinicaId, autorUsuarioId, criadoEm, id], map: "ParcelaExportacaoClinica_autor_idx")
+  @@index([expiraEm, id], map: "ParcelaExportacaoClinica_expiracao_idx")
+}
+
+model EventoParcelaExportacaoClinica {
+  parcelaId    String   @id @db.Uuid
+  clinicaId    String   @db.Uuid
+  atorId       String   @db.Uuid
+  correlacaoId String   @unique @db.Uuid
+  acao         String   @db.VarChar(16)
+  criadoEm     DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+}
+
+model BaixaParcelaExportacaoClinica {
+  parcelaId              String   @id @db.Uuid
+  clinicaId              String   @db.Uuid
+  atorId                 String   @db.Uuid
+  autorProfissionalId    String   @db.Uuid
+  preparacaoCorrelacaoId String   @db.Uuid
+  correlacaoId           String   @unique @db.Uuid
+  baixadoEm              DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@unique([parcelaId, clinicaId, atorId, correlacaoId])
+}
+
+model AuditoriaBaixaParcelaClinica {
+  parcelaId    String   @id @db.Uuid
+  clinicaId    String   @db.Uuid
+  atorId       String   @db.Uuid
+  correlacaoId String   @unique @db.Uuid
+  criadoEm     DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+}
+
+model EntregaClinicaAutor {
+  parcelaId           String   @id @db.Uuid
+  clinicaId           String   @db.Uuid
+  atorId              String   @db.Uuid
+  autorProfissionalId String   @db.Uuid
+  baixaCorrelacaoId   String   @db.Uuid
+  correlacaoId        String   @unique @db.Uuid
+  entregueEm          DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+
+  @@unique([parcelaId, clinicaId, atorId, correlacaoId])
+}
+
+model AuditoriaEntregaClinicaAutor {
+  parcelaId    String   @id @db.Uuid
+  clinicaId    String   @db.Uuid
+  atorId       String   @db.Uuid
+  correlacaoId String   @unique @db.Uuid
+  criadoEm     DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)
+}

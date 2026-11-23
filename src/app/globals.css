@@ -1,0 +1,272 @@
+@import "tailwindcss" source("../");
+@import "../shared/ui/tokens.css";
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte-corpo);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.pagina-inicial {
+  min-height: 100svh;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: 2rem var(--espaco-pagina);
+  display: flex;
+  flex-direction: column;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.cabecalho p {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.marca {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--destaque);
+  border-radius: 50%;
+  font-family: Georgia, serif;
+  font-size: 1.15rem;
+}
+.conteudo-inicial {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding-block: clamp(3rem, 12vh, 8rem);
+  max-width: 48rem;
+}
+.especialidades {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--texto-secundario);
+}
+.conteudo-inicial h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.75rem, 7vw, 5.25rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  margin-block: 1.5rem;
+  text-wrap: balance;
+}
+.apresentacao {
+  max-width: 33rem;
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  line-height: 1.7;
+  color: var(--texto-secundario);
+}
+.aviso-disponibilidade {
+  margin-top: 2.5rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--superficie);
+  border-left: 3px solid var(--destaque);
+  width: min(100%, 33rem);
+}
+.aviso-disponibilidade h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.aviso-disponibilidade p {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--texto-secundario);
+}
+.rodape {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--borda);
+  font-size: 0.8rem;
+  color: var(--texto-secundario);
+}
+.pular-conteudo {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  transform: translateY(-200%);
+  padding: 0.8rem;
+  background: var(--fundo);
+  z-index: 1;
+}
+.pular-conteudo:focus {
+  transform: none;
+}
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .pagina-inicial {
+    padding-block: 1.5rem;
+  }
+  .especialidades {
+    letter-spacing: 0.06em;
+    font-size: 0.75rem;
+  }
+  .aviso-disponibilidade {
+    padding: 1rem;
+  }
+}
+
+.link-acesso-inicial {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  color: var(--destaque);
+  font-weight: 600;
+  text-underline-offset: 0.25em;
+}
+.link-acesso-inicial:hover {
+  color: var(--destaque-hover);
+}
+
+.documentos-clinicos {
+  display: grid;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+.documentos-clinicos .campos-clinicos {
+  display: grid;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+.documentos-clinicos input:not([type="checkbox"]),
+.documentos-clinicos select,
+.documentos-clinicos textarea {
+  width: 100%;
+  min-width: 0;
+}
+.revisao-documento {
+  border: 1px solid var(--borda);
+  border-inline-start: 3px solid var(--destaque);
+  padding: var(--espaco-4);
+  display: grid;
+  gap: var(--espaco-3);
+  background: var(--superficie);
+}
+.documentos-clinicos p {
+  overflow-wrap: anywhere;
+}
+.documentos-clinicos .lista-prontuarios {
+  padding: 0;
+}
+.documentos-clinicos :is(button, input, select, textarea) {
+  font: inherit;
+  min-height: 44px;
+  border: 1px solid var(--borda-controle);
+  border-radius: var(--raio-pequeno);
+  padding: var(--espaco-3);
+  color: var(--texto);
+  background: var(--superficie-elevada);
+}
+.documentos-clinicos button {
+  cursor: pointer;
+}
+.documentos-clinicos button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.documentos-clinicos :is(button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+.documentos-clinicos label,
+.documentos-clinicos legend {
+  font-weight: 700;
+}
+.documentos-clinicos p {
+  line-height: 1.6;
+}
+.documentos-clinicos .primario-prontuario {
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+  font-weight: 700;
+}
+.documentos-clinicos .primario-prontuario:hover:not(:disabled) {
+  background: var(--destaque-hover);
+}
+.documentos-clinicos :is(.erro-prontuario, .sucesso-prontuario) {
+  padding: var(--espaco-4);
+  border-inline-start: 3px solid currentColor;
+}
+.documentos-clinicos .erro-prontuario {
+  color: var(--perigo);
+  background: var(--perigo-fundo);
+}
+.documentos-clinicos .sucesso-prontuario {
+  color: var(--sucesso);
+  background: var(--sucesso-fundo);
+}
+.identificacao-documento {
+  display: grid;
+  gap: var(--espaco-3);
+  background: var(--superficie);
+  padding: var(--espaco-4);
+}
+.identificacao-documento dt {
+  font-weight: 700;
+}
+.identificacao-documento dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.documentos-clinicos input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  min-height: 1.25rem;
+  flex-shrink: 0;
+}
+.documentos-clinicos h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.conteudo-documento {
+  border-block: 1px solid var(--borda);
+  padding-block: var(--espaco-3);
+}
+.conteudo-documento summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding-block: var(--espaco-3);
+}
+.conteudo-documento summary:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+.conteudo-documento form {
+  margin-top: var(--espaco-4);
+}
+.situacao-documento-conferido {
+  color: var(--sucesso);
+  font-weight: 700;
+}

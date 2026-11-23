@@ -1,0 +1,933 @@
+.prototipo {
+  font-size: var(--texto-base);
+  line-height: 1.5;
+}
+.prototipo button,
+.prototipo input,
+.prototipo select {
+  font: inherit;
+}
+.prototipo label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
+}
+.prototipo select,
+.prototipo input {
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  color: var(--texto);
+  background: var(--superficie-elevada);
+  border: 1px solid var(--borda-controle);
+  border-radius: var(--raio-pequeno);
+  width: 100%;
+  max-width: 100%;
+}
+.demo-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-5);
+  padding: var(--espaco-3) var(--espaco-6);
+  border-bottom: 1px solid var(--borda);
+  background: var(--superficie);
+}
+.demo-barra p {
+  display: flex;
+  gap: var(--espaco-4);
+  flex-wrap: wrap;
+  font-size: var(--texto-pequeno);
+}
+.demo-barra p span {
+  color: var(--texto-secundario);
+}
+.demo-barra label {
+  flex-direction: row;
+  align-items: center;
+  white-space: nowrap;
+  gap: var(--espaco-3);
+}
+.demo-barra select {
+  width: 10rem;
+}
+.clinica-layout {
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  min-height: calc(100svh - 70px);
+}
+.clinica-lateral {
+  background: var(--lateral);
+  color: var(--lateral-texto);
+  padding: var(--espaco-6) var(--espaco-4);
+  display: flex;
+  flex-direction: column;
+}
+.lateral-marca {
+  display: flex;
+  gap: var(--espaco-3);
+  align-items: center;
+  padding-inline: var(--espaco-2);
+  margin-bottom: var(--espaco-7);
+}
+.lateral-marca .marca {
+  flex-shrink: 0;
+  border-color: var(--lateral-suave);
+  color: var(--lateral-texto);
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.lateral-marca strong {
+  font-size: 0.9rem;
+}
+.lateral-marca div > span {
+  display: block;
+  color: var(--lateral-suave);
+  font-size: 0.6875rem;
+  margin-top: var(--espaco-1);
+}
+.nav-legenda {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.625rem;
+  color: var(--lateral-suave);
+  padding-inline: var(--espaco-3);
+  margin-bottom: var(--espaco-4);
+}
+.navegacao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+.navegacao button {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: 46px;
+  border-radius: var(--raio-pequeno);
+  text-align: left;
+  padding: 0.7rem var(--espaco-3);
+  color: var(--lateral-texto);
+  cursor: pointer;
+}
+.navegacao button:hover {
+  background: var(--lateral-ativo);
+}
+.navegacao button[aria-current] {
+  background: var(--lateral-ativo);
+  font-weight: 600;
+  box-shadow: inset 3px 0 var(--lateral-suave);
+}
+.nav-numero {
+  color: var(--lateral-suave);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+.clinica-lateral :focus-visible {
+  outline-color: var(--lateral-texto);
+}
+.lateral-contexto {
+  margin-top: auto;
+  padding: var(--espaco-6) var(--espaco-2) 0;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+.lateral-contexto strong,
+.lateral-contexto div > span {
+  display: block;
+  font-size: var(--texto-pequeno);
+}
+.lateral-contexto div > span {
+  color: var(--lateral-suave);
+}
+.avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  background: var(--superficie);
+  color: var(--destaque);
+  border-radius: var(--raio-redondo);
+  font-size: var(--texto-pequeno);
+  flex-shrink: 0;
+}
+.lateral-contexto .avatar {
+  background: var(--lateral-ativo);
+  color: var(--lateral-texto);
+}
+.menu-mobile {
+  display: none;
+}
+.clinica-area {
+  min-width: 0;
+}
+.area-topo {
+  min-height: 70px;
+  border-bottom: 1px solid var(--borda);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+  padding: var(--espaco-4) var(--espaco-6);
+  background: var(--superficie-elevada);
+  font-size: var(--texto-pequeno);
+}
+.area-topo p span {
+  margin-inline: var(--espaco-3);
+  color: var(--texto-secundario);
+}
+.area-escopo {
+  color: var(--texto-secundario);
+}
+.clinica-conteudo {
+  padding: var(--espaco-6);
+  max-width: 1440px;
+  margin-inline: auto;
+}
+.titulo-pagina {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espaco-5);
+  margin-bottom: var(--espaco-5);
+}
+.sobre-titulo {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--texto-secundario);
+}
+.titulo-pagina h1 {
+  font-family: var(--fonte-titulo);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 3vw, 2.4rem);
+  margin-block: 0.35rem;
+  line-height: 1.2;
+  width: fit-content;
+}
+.titulo-pagina > div > p:last-child {
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+}
+.titulo-pagina > .ui-botao {
+  flex-shrink: 0;
+}
+.demo-estados {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-5);
+  margin-bottom: var(--espaco-5);
+  padding-bottom: var(--espaco-5);
+  border-bottom: 1px solid var(--borda);
+}
+.demo-estados label {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+.demo-estados select {
+  width: 11rem;
+}
+.demo-estados p {
+  color: var(--texto-secundario);
+  font-size: 0.75rem;
+}
+.mensagem-area:empty {
+  display: none;
+}
+.mensagem-sucesso {
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1px solid var(--sucesso);
+  color: var(--sucesso);
+  background: var(--sucesso-fundo);
+  border-radius: var(--raio-pequeno);
+  margin-bottom: var(--espaco-5);
+}
+.agenda-filtros {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-5);
+  margin-bottom: var(--espaco-5);
+}
+.grupo-filtros {
+  display: flex;
+  gap: var(--espaco-4);
+  flex: 1;
+}
+.grupo-filtros label {
+  width: min(100%, 15rem);
+}
+.alternador {
+  display: flex;
+  background: var(--superficie-elevada);
+  border: 1px solid var(--borda-controle);
+  border-radius: var(--raio-pequeno);
+  padding: var(--espaco-1);
+}
+.alternador button {
+  min-height: 36px;
+  padding: var(--espaco-2) var(--espaco-4);
+  border-radius: var(--raio-pequeno);
+  cursor: pointer;
+  color: var(--texto-secundario);
+}
+.alternador button[aria-pressed="true"] {
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+}
+.agenda-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 244px;
+  align-items: start;
+  gap: var(--espaco-5);
+}
+.agenda-painel {
+  background: var(--superficie-elevada);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  overflow: hidden;
+}
+.agenda-periodo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5);
+}
+.agenda-periodo h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.agenda-periodo h2 span,
+.agenda-periodo > span {
+  color: var(--texto-secundario);
+  font-weight: 400;
+}
+.agenda-periodo > span {
+  font-size: var(--texto-pequeno);
+}
+.faixa-dias {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 0 var(--espaco-5) var(--espaco-5);
+  gap: var(--espaco-2);
+  border-bottom: 1px solid var(--borda);
+}
+.faixa-dias button {
+  cursor: pointer;
+  padding: var(--espaco-2);
+  border-radius: var(--raio-pequeno);
+  display: grid;
+  justify-items: center;
+  color: var(--texto-secundario);
+  min-height: 86px;
+}
+.faixa-dias button:hover {
+  background: var(--superficie);
+}
+.faixa-dias button[aria-pressed="true"] {
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+}
+.faixa-dias button > span:first-child {
+  font-size: 0.75rem;
+}
+.faixa-dias strong {
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+.ponto-dia {
+  line-height: 0.6;
+}
+.agenda-lista-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4) var(--espaco-5);
+  background: var(--fundo);
+  border-bottom: 1px solid var(--borda);
+}
+.agenda-lista-topo h2 {
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
+}
+.agenda-lista-topo > span {
+  font-size: 0.75rem;
+  color: var(--texto-secundario);
+}
+.agenda-sessao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5);
+  border-bottom: 1px solid var(--borda);
+}
+.agenda-sessao:last-child {
+  border-bottom: 0;
+}
+.sessao-horario {
+  display: grid;
+  align-self: flex-start;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.sessao-horario strong {
+  font-size: 1rem;
+}
+.sessao-horario span {
+  font-size: 0.75rem;
+  color: var(--texto-secundario);
+  margin-top: var(--espaco-1);
+}
+.sessao-conteudo {
+  border-left: 3px solid var(--borda);
+  padding-left: var(--espaco-4);
+  flex: 1;
+  min-width: 0;
+}
+.sessao-principal {
+  display: flex;
+  gap: var(--espaco-2);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.sessao-principal h3 {
+  font-size: var(--texto-base);
+  font-weight: 600;
+}
+.sessao-conteudo p {
+  font-size: var(--texto-pequeno);
+  color: var(--texto-secundario);
+  margin-top: var(--espaco-2);
+}
+.sessao-metadados {
+  display: flex;
+  gap: var(--espaco-4);
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  color: var(--texto-secundario);
+  margin-top: var(--espaco-2);
+}
+.agenda-sessao > .ui-botao {
+  font-size: 0.75rem;
+  padding-inline: var(--espaco-2);
+}
+.sessao-cancelada .sessao-principal h3 {
+  text-decoration: line-through;
+}
+.agenda-resumo {
+  display: grid;
+  gap: var(--espaco-5);
+}
+.resumo-painel {
+  padding: var(--espaco-5);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--superficie-elevada);
+}
+.resumo-painel h2 {
+  font-family: var(--fonte-titulo);
+  font-size: 1.35rem;
+  margin-block: var(--espaco-2) var(--espaco-5);
+}
+.resumo-numeros > div {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--borda);
+  padding-block: var(--espaco-3);
+  font-size: var(--texto-pequeno);
+}
+.resumo-numeros dt {
+  color: var(--texto-secundario);
+}
+.resumo-numeros dd {
+  font-weight: 600;
+}
+.resumo-espera {
+  padding: var(--espaco-5);
+  border-radius: var(--raio-medio);
+  background: var(--superficie);
+}
+.resumo-sinal {
+  font-family: var(--fonte-titulo);
+  font-size: 2rem;
+}
+.resumo-espera h2 {
+  font-family: var(--fonte-titulo);
+  font-size: 1.4rem;
+  line-height: 1.25;
+  margin-block: var(--espaco-3);
+}
+.resumo-espera p {
+  font-size: var(--texto-pequeno);
+  line-height: 1.65;
+  color: var(--texto-secundario);
+  margin-bottom: var(--espaco-5);
+}
+.resumo-espera .ui-botao {
+  width: 100%;
+  font-size: var(--texto-pequeno);
+}
+.agenda-nota {
+  color: var(--texto-secundario);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+.semana-grade {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.semana-dia {
+  padding: var(--espaco-2);
+  border-right: 1px solid var(--borda);
+}
+.semana-dia:last-child {
+  border-right: 0;
+}
+.semana-dia h3 {
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
+  margin-bottom: var(--espaco-4);
+}
+.semana-sessao {
+  display: grid;
+  text-align: left;
+  width: 100%;
+  padding: var(--espaco-3) var(--espaco-2);
+  margin-bottom: var(--espaco-3);
+  border-left: 2px solid var(--destaque);
+  background: var(--superficie);
+  border-radius: var(--raio-pequeno);
+  gap: var(--espaco-1);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.semana-sessao > span,
+.semana-sessao > small {
+  font-size: var(--texto-pequeno);
+}
+.visualizacao-semana {
+  grid-template-columns: minmax(0, 1fr);
+}
+.visualizacao-semana .agenda-resumo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.semana-vazia {
+  font-size: 0.6875rem;
+  color: var(--texto-secundario);
+}
+.painel-conteudo {
+  border: 1px solid var(--borda);
+  background: var(--superficie-elevada);
+  border-radius: var(--raio-medio);
+  overflow: hidden;
+}
+.painel-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5);
+  border-bottom: 1px solid var(--borda);
+}
+.painel-cabecalho h2 {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+.pacientes-lista article {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5);
+  border-bottom: 1px solid var(--borda);
+}
+.pacientes-lista article > div {
+  flex: 1;
+}
+.pacientes-lista h3 {
+  font-weight: 600;
+}
+.pacientes-lista p {
+  font-size: var(--texto-pequeno);
+  color: var(--texto-secundario);
+  margin-top: var(--espaco-1);
+}
+.registro-previa,
+.relatorio-previa,
+.ocupacao-previa {
+  padding: var(--espaco-5);
+}
+.registro-previa > span {
+  font-size: var(--texto-pequeno);
+  color: var(--texto-secundario);
+}
+.registro-previa h3,
+.relatorio-previa h3,
+.ocupacao-previa h3 {
+  font-weight: 600;
+  font-size: 1rem;
+  margin-block: var(--espaco-2);
+}
+.registro-previa p,
+.relatorio-previa > p {
+  color: var(--texto-secundario);
+  max-width: 42rem;
+  line-height: 1.7;
+  margin-block: var(--espaco-4);
+}
+.status-galeria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  margin-block: var(--espaco-5);
+}
+.financeiro-resumo,
+.indicadores-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: var(--espaco-5);
+  gap: var(--espaco-5);
+}
+.financeiro-resumo > div,
+.indicadores-grade > div {
+  display: grid;
+  gap: var(--espaco-2);
+  border-left: 2px solid var(--borda);
+  padding-left: var(--espaco-4);
+}
+.financeiro-resumo span,
+.indicadores-grade span {
+  font-size: var(--texto-pequeno);
+  color: var(--texto-secundario);
+}
+.financeiro-resumo strong,
+.indicadores-grade strong {
+  font-size: 1.75rem;
+  font-weight: 500;
+}
+.indicadores-grade {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.tabela-regiao {
+  overflow-x: auto;
+}
+.tabela-ajuda {
+  display: none;
+}
+.tabela-regiao table {
+  width: 100%;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.tabela-regiao caption {
+  text-align: left;
+  padding: var(--espaco-3) var(--espaco-5);
+  font-size: var(--texto-pequeno);
+  color: var(--texto-secundario);
+}
+.tabela-regiao th {
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
+  background: var(--fundo);
+}
+.tabela-regiao th,
+.tabela-regiao td {
+  padding: var(--espaco-4) var(--espaco-5);
+  border-bottom: 1px solid var(--borda);
+  white-space: nowrap;
+}
+.nota-painel {
+  padding: var(--espaco-5);
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+  line-height: 1.7;
+}
+.relatorio-previa .nota-painel {
+  padding-inline: 0;
+}
+.ocupacao-previa > div {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  margin-top: var(--espaco-4);
+  font-size: var(--texto-pequeno);
+}
+.ocupacao-previa meter {
+  flex: 1;
+  min-width: 0;
+  height: 0.75rem;
+  accent-color: var(--destaque);
+}
+.lista-perfis > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espaco-4);
+  padding: var(--espaco-4) var(--espaco-5);
+  border-bottom: 1px solid var(--borda);
+}
+.area-rodape {
+  border-top: 1px solid var(--borda);
+  padding-top: var(--espaco-4);
+  margin-top: var(--espaco-6);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  color: var(--texto-secundario);
+  font-size: 0.6875rem;
+}
+.formulario-previa {
+  display: grid;
+  gap: var(--espaco-4);
+}
+.formulario-dupla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-4);
+}
+.dialogo-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-5);
+  flex-wrap: wrap;
+}
+.erro-formulario {
+  color: var(--perigo);
+  font-size: var(--texto-pequeno);
+}
+@media (max-width: 1199px) {
+  .agenda-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .agenda-resumo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .agenda-nota {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 899px) {
+  .clinica-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .clinica-lateral {
+    padding: var(--espaco-4) var(--espaco-5);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--espaco-4);
+  }
+  .lateral-marca {
+    margin: 0;
+    padding: 0;
+  }
+  .menu-mobile {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+    min-height: 44px;
+    padding: var(--espaco-2);
+    color: var(--lateral-texto);
+    cursor: pointer;
+    font-size: var(--texto-pequeno) !important;
+  }
+  .navegacao {
+    display: none;
+    grid-column: 1 / -1;
+  }
+  .navegacao.aberta {
+    display: flex;
+  }
+  .lateral-contexto {
+    display: none;
+  }
+  .clinica-conteudo {
+    padding: var(--espaco-5);
+  }
+  .area-topo {
+    padding-inline: var(--espaco-5);
+    min-height: 54px;
+  }
+  .demo-barra {
+    padding-inline: var(--espaco-5);
+  }
+  .demo-barra p {
+    gap: var(--espaco-1);
+    flex-direction: column;
+  }
+  .demo-estados {
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+  }
+  .semana-grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .semana-dia {
+    border-right: 0;
+    border-bottom: 1px solid var(--borda);
+    padding: var(--espaco-4);
+  }
+  .semana-dia h3 {
+    margin-bottom: var(--espaco-2);
+  }
+  .semana-sessao {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--espaco-3);
+  }
+  .semana-sessao small {
+    grid-column: 2;
+  }
+}
+@media (max-width: 599px) {
+  .demo-barra {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--espaco-3);
+    padding: var(--espaco-3) var(--espaco-4);
+  }
+  .demo-barra label {
+    justify-content: space-between;
+    white-space: normal;
+  }
+  .demo-barra select {
+    width: 10rem;
+  }
+  .clinica-lateral {
+    padding: var(--espaco-4);
+    gap: var(--espaco-2);
+  }
+  .lateral-marca .marca {
+    display: none;
+  }
+  .lateral-marca strong {
+    font-size: 0.8125rem;
+  }
+  .lateral-marca div > span {
+    font-size: 0.625rem;
+  }
+  .area-topo {
+    padding-inline: var(--espaco-4);
+  }
+  .area-escopo {
+    max-width: 8rem;
+    text-align: right;
+    font-size: 0.6875rem;
+  }
+  .clinica-conteudo {
+    padding: var(--espaco-5) var(--espaco-4);
+  }
+  .titulo-pagina {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--espaco-4);
+  }
+  .titulo-pagina > .ui-botao {
+    align-self: flex-start;
+  }
+  .demo-estados label {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+  .demo-estados select {
+    width: 100%;
+  }
+  .agenda-filtros {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--espaco-4);
+  }
+  .grupo-filtros {
+    flex-direction: column;
+  }
+  .grupo-filtros label {
+    width: 100%;
+  }
+  .alternador {
+    align-self: flex-start;
+  }
+  .alternador button {
+    min-height: 40px;
+    padding-inline: var(--espaco-5);
+  }
+  .agenda-periodo {
+    padding: var(--espaco-4);
+  }
+  .agenda-periodo > span {
+    font-size: 0.6875rem;
+  }
+  .faixa-dias {
+    padding-inline: var(--espaco-3);
+    gap: var(--espaco-1);
+  }
+  .faixa-dias button {
+    padding-inline: var(--espaco-1);
+  }
+  .agenda-lista-topo {
+    flex-direction: column;
+    gap: var(--espaco-1);
+    padding: var(--espaco-4);
+  }
+  .agenda-sessao {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    padding: var(--espaco-4);
+    gap: var(--espaco-3);
+  }
+  .sessao-conteudo {
+    padding-left: var(--espaco-3);
+  }
+  .agenda-sessao > .ui-botao {
+    grid-column: 2;
+    justify-self: start;
+    margin: 0;
+  }
+  .agenda-resumo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .visualizacao-semana .agenda-resumo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .painel-cabecalho {
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--espaco-4);
+  }
+  .painel-cabecalho > .ui-selo {
+    align-self: flex-start;
+  }
+  .tabela-ajuda {
+    display: block;
+    padding: var(--espaco-3) var(--espaco-5);
+    color: var(--texto-secundario);
+    font-size: var(--texto-pequeno);
+  }
+  .pacientes-lista article {
+    flex-wrap: wrap;
+    padding: var(--espaco-4);
+  }
+  .pacientes-lista article .ui-botao {
+    margin-left: auto;
+  }
+  .indicadores-grade,
+  .financeiro-resumo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lista-perfis > div {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .area-rodape {
+    flex-direction: column;
+  }
+  .formulario-dupla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

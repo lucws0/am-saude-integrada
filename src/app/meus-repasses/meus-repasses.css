@@ -1,0 +1,21 @@
+.meus-repasses {
+  display: grid;
+  gap: var(--espaco-5);
+}
+.meus-repasses .rp-status {
+  margin-bottom: 0;
+}
+.meus-repasses .mp-profissional {
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+  color: var(--texto);
+}
+.mp-orientacao {
+  border-inline-start: 3px solid var(--destaque);
+  padding: var(--espaco-4);
+  background: var(--superficie);
+  color: var(--texto);
+}
+.meus-repasses .rp-historico h3 {
+  scroll-margin-top: var(--espaco-5);
+}

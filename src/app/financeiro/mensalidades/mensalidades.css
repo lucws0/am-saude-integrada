@@ -1,0 +1,7 @@
+.painel-mensalidades .pacotes-lista li button {
+  justify-content: stretch;
+  justify-items: start;
+}
+.painel-mensalidades .pacotes-lista :is(strong, span) {
+  width: 100%;
+}

@@ -1,0 +1,40 @@
+// Adicionar ao modelo existente PropostaEstornoCompartilhado:
+// fonteExecucaoHash String? @db.Char(64)
+model ExecucaoReversaoCompartilhada {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ clinicaId String @db.Uuid
+ propostaId String @unique @db.Uuid
+ pagamentoId String @db.Uuid
+ autorId String @db.Uuid
+ chavePedido String @db.Uuid
+ pedidoHash String @db.Char(64)
+ fonteAtualHash String @db.Char(64)
+ totalCentavos Int
+ aprovacaoRessarcimentoId String? @db.Uuid
+ emissaoTx BigInt @default(dbgenerated("txid_current()"))
+ criadoEm DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+ @@unique([clinicaId, autorId, chavePedido])
+}
+model ReversaoAlocacaoPagamento {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ execucaoId String @db.Uuid
+ clinicaId String @db.Uuid
+ pagamentoId String @db.Uuid
+ alocacaoId String @db.Uuid
+ cobrancaId String @db.Uuid
+ valorCentavos Int
+ emissaoTx BigInt @default(dbgenerated("txid_current()"))
+ criadoEm DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+ @@unique([execucaoId, alocacaoId])
+ @@index([alocacaoId], map: "ReversaoAlocacaoPagamento_origem_idx")
+ @@index([clinicaId, pagamentoId], map: "ReversaoAlocacaoPagamento_pagamento_idx")
+}
+model AuditoriaExecucaoReversao {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ execucaoId String @unique @db.Uuid
+ clinicaId String @db.Uuid
+ atorId String @db.Uuid
+ chavePedido String @db.Uuid
+ emissaoTx BigInt @default(dbgenerated("txid_current()"))
+ criadoEm DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(3)
+}

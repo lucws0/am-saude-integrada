@@ -1,0 +1,44 @@
+.automacao-avulsas {
+  max-width: 60rem;
+  margin: auto;
+  padding: 1.5rem;
+}
+.automacao-avulsas section,
+.automacao-avulsas form {
+  margin-block: 1.5rem;
+}
+.automacao-avulsas fieldset {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.automacao-avulsas label {
+  display: grid;
+  gap: 0.4rem;
+}
+.automacao-avulsas input:not([type="checkbox"]) {
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem;
+}
+.automacao-avulsas button {
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+}
+.automacao-avulsas button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+.automacao-avulsas li,
+.automacao-avulsas dd {
+  overflow-wrap: anywhere;
+  margin-block: 0.75rem;
+}
+.automacao-avulsas :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.automacao-avulsas button:hover:not(:disabled) {
+  text-decoration: underline;
+}

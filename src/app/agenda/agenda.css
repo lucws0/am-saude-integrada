@@ -1,0 +1,308 @@
+.pagina-agenda .cabecalho nav,
+.topo-agenda,
+.barra-agenda,
+.navegacao-agenda,
+.modo-agenda,
+.acoes-filtros-agenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.topo-agenda,
+.barra-agenda {
+  justify-content: space-between;
+}
+.topo-agenda > div {
+  min-width: 0;
+}
+.topo-agenda > a {
+  text-decoration: none;
+}
+.fuso-agenda {
+  color: var(--texto-secundario);
+  margin-block: 1.5rem 1rem;
+}
+.filtros-agenda {
+  margin-block: 1.5rem;
+}
+.filtros-agenda fieldset {
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  padding: 1.25rem;
+  min-width: 0;
+}
+.filtros-agenda legend {
+  padding-inline: 0.5rem;
+  font-weight: 700;
+}
+.campos-agenda {
+  display: grid;
+  gap: 1rem;
+}
+.campos-agenda > * {
+  min-width: 0;
+}
+.campos-agenda input,
+.campos-agenda select {
+  width: 100%;
+  min-width: 0;
+}
+.acoes-filtros-agenda {
+  margin-top: 1rem;
+}
+.resultado-agenda > [role="status"] {
+  color: var(--texto-secundario);
+  margin-block: 1rem;
+}
+.periodo-agenda {
+  font-size: 1.35rem;
+  margin-block: 1.5rem;
+}
+.dias-agenda {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.dia-agenda {
+  min-width: 0;
+  background: var(--superficie-elevada);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+}
+.dia-agenda h3 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--borda);
+}
+.dia-agenda h3 span {
+  font-size: var(--texto-pequeno);
+  color: var(--destaque);
+}
+.dia-agenda--hoje {
+  border-top: 3px solid var(--destaque);
+}
+.sessoes-agenda {
+  list-style: none;
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.75rem;
+}
+.sessao-agenda {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  width: 100%;
+  min-width: 0;
+  padding: 1rem;
+  text-align: left;
+  color: var(--texto);
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-left: 3px solid var(--destaque);
+  border-radius: var(--raio-pequeno);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.sessao-agenda:hover {
+  background: var(--superficie);
+  border-color: var(--destaque);
+}
+.horario-sessao {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sessao-agenda > span:not(.horario-sessao):not(.ui-selo) {
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+}
+.vazio-dia {
+  padding: 1rem;
+  color: var(--texto-secundario);
+  line-height: 1.5;
+}
+.erro-calendario {
+  padding: 1rem;
+  border: 1px solid var(--perigo);
+  border-radius: var(--raio-pequeno);
+  margin-block: 1rem;
+}
+.detalhes-calendario {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem 1rem;
+  margin-block: 1.5rem;
+}
+.detalhes-calendario dt {
+  font-weight: 700;
+}
+.detalhes-calendario dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.aviso-edicao-agenda {
+  color: var(--texto-secundario);
+  margin-block: 1rem;
+}
+@media (min-width: 40rem) {
+  .campos-agenda {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 60rem) {
+  .campos-agenda {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .dias-agenda--semana {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .dias-agenda--semana .sessao-agenda {
+    padding: 0.75rem;
+  }
+  .dias-agenda--semana h3 {
+    font-size: var(--texto-pequeno);
+    padding: 0.75rem;
+  }
+  .dias-agenda--semana .sessoes-agenda {
+    padding: 0.5rem;
+  }
+}
+
+.opcoes-filtros-agenda {
+  grid-column: 1 / -1;
+}
+.opcoes-filtros-agenda summary {
+  cursor: pointer;
+  min-height: 2.75rem;
+  padding-block: 0.75rem;
+  color: var(--destaque);
+  font-weight: 600;
+}
+.campos-adicionais-agenda {
+  display: grid;
+  gap: 1rem;
+  padding-top: 0.75rem;
+}
+.campos-adicionais-agenda > * {
+  min-width: 0;
+}
+.ajuda-calendario {
+  color: var(--texto-secundario);
+  margin-block: 0 1rem;
+}
+.periodo-agenda::first-letter,
+.dia-agenda h3::first-letter {
+  text-transform: uppercase;
+}
+@media (min-width: 48rem) {
+  .opcoes-filtros-agenda summary {
+    display: none;
+  }
+  .campos-adicionais-agenda {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-top: 0;
+  }
+}
+@media (min-width: 60rem) {
+  .opcoes-filtros-agenda {
+    display: block;
+    grid-column: span 4;
+    min-width: 0;
+  }
+  .campos-adicionais-agenda {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.operacoes-sessao {
+  border-top: 1px solid var(--borda);
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+}
+.operacoes-sessao h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+.operacoes-sessao fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.operacoes-sessao legend {
+  font-size: var(--texto-pequeno);
+  margin-bottom: 0.75rem;
+  color: var(--texto-secundario);
+}
+.operacoes-sessao input,
+.operacoes-sessao select,
+.operacoes-sessao textarea {
+  width: 100%;
+  min-width: 0;
+}
+.grade-edicao-sessao {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.botoes-operacao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.explicacao-operacao {
+  margin-block: 1rem;
+  line-height: 1.5;
+}
+.feedback-operacao {
+  background: var(--sucesso-fundo);
+  color: var(--sucesso);
+  padding: 1rem;
+  border-radius: var(--raio-pequeno);
+  margin-block: 1rem;
+}
+@media (min-width: 48rem) {
+  .grade-edicao-sessao {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.excecao-operacao {
+  margin-block: 1rem;
+}
+.excecao-operacao summary {
+  color: var(--destaque);
+  cursor: pointer;
+  min-height: 2.75rem;
+  padding-block: 0.75rem;
+}
+.excecao-operacao .campo-paciente {
+  padding-top: 0.75rem;
+}
+.bloqueios-calendario {
+  padding: 1rem;
+  margin-block: 1rem;
+  border: 1px solid var(--borda);
+  border-left: 4px solid var(--aviso);
+  border-radius: var(--raio-pequeno);
+  background: var(--aviso-fundo);
+}
+.bloqueios-calendario h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.bloqueios-calendario ul {
+  padding-left: 1.25rem;
+}
+.bloqueios-calendario li {
+  margin-block: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.bloqueios-calendario span {
+  display: block;
+}

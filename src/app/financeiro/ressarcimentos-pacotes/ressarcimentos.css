@@ -1,0 +1,87 @@
+.ressarcimentos {
+  max-width: 64rem;
+  margin: auto;
+  padding: 2rem 1rem;
+  overflow-wrap: anywhere;
+}
+.ressarcimentos section {
+  margin-block: 2rem;
+  border-top: 1px solid var(--borda, #d5d5cd);
+  padding-top: 1rem;
+}
+.ressarcimentos aside {
+  border-inline-start: 0.25rem solid currentColor;
+  padding: 0.75rem 1rem;
+  margin-block: 1rem;
+}
+.ressarcimentos form,
+.ressarcimentos fieldset {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.ressarcimentos form {
+  margin-block: 1rem;
+}
+.ressarcimentos input:not([type="checkbox"]),
+.ressarcimentos select,
+.ressarcimentos textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem;
+  font: inherit;
+}
+.ressarcimentos button {
+  padding: 0.75rem 1rem;
+  min-height: 44px;
+  cursor: pointer;
+  justify-self: start;
+  font: inherit;
+}
+.ressarcimentos button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.ressarcimentos button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.ressarcimentos :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.ressarcimentos :disabled {
+  cursor: not-allowed;
+}
+.ressarcimentos dt {
+  font-weight: 600;
+  margin-top: 0.75rem;
+}
+.ressarcimentos dd {
+  margin: 0.25rem 0 1rem;
+}
+.ressarcimentos summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 0.65rem;
+}
+.ressarcimentos pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+}
+.ressarcimentos input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  vertical-align: middle;
+  margin-right: 0.5rem;
+}
+@media (min-width: 48rem) {
+  .ressarcimentos dl {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
+    gap: 1rem;
+  }
+  .ressarcimentos dt,
+  .ressarcimentos dd {
+    margin: 0;
+  }
+}

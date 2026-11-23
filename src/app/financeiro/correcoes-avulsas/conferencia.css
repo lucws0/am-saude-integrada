@@ -1,0 +1,129 @@
+.correcao-avulsa {
+  grid-column: 1 / -1;
+  max-width: 72rem;
+  width: 100%;
+}
+.avulsa-resumo,
+.avulsa-acoes {
+  display: flex;
+  gap: var(--espaco-3);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.avulsa-etapa {
+  margin-block: var(--espaco-5);
+  padding-block: var(--espaco-5);
+  border-block-start: 1px solid var(--borda-controle);
+}
+.avulsa-detalhe fieldset {
+  border: 1px solid var(--borda-controle);
+  border-radius: var(--raio-pequeno);
+  padding: var(--espaco-4);
+  display: grid;
+  gap: var(--espaco-3);
+  min-width: 0;
+  margin-block: var(--espaco-4);
+}
+.avulsa-detalhe input:not([type="checkbox"]),
+.avulsa-detalhe select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--espaco-3);
+  background: var(--superficie-elevada);
+  color: var(--texto);
+  border: 1px solid var(--borda-controle);
+  border-radius: var(--raio-pequeno);
+  font: inherit;
+}
+.avulsa-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  padding-block: var(--espaco-3);
+  min-height: 44px;
+}
+.avulsa-check input {
+  margin-top: 0.3em;
+  flex-shrink: 0;
+}
+.avulsa-mensagem,
+.avulsa-aprovada {
+  border-inline-start: 3px solid var(--destaque);
+  padding: var(--espaco-4);
+  background: var(--superficie);
+  margin-block: var(--espaco-4);
+  overflow-wrap: anywhere;
+}
+.avulsa-aprovada {
+  display: grid;
+  gap: var(--espaco-3);
+  justify-items: start;
+}
+.avulsa-pagamentos {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--espaco-3);
+}
+.avulsa-pagamentos li {
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda-controle);
+  overflow-wrap: anywhere;
+}
+.avulsa-detalhe button {
+  min-height: 44px;
+  white-space: normal;
+}
+.avulsa-detalhe :is(input, select):focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+@media (min-width: 48rem) {
+  .avulsa-detalhe .conferencia-valores {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 30rem) {
+  .avulsa-detalhe button {
+    width: 100%;
+  }
+  .avulsa-acoes {
+    display: grid;
+  }
+}
+.correcao-avulsa h1 {
+  font-size: clamp(1.7rem, 3vw, 2.35rem);
+  line-height: 1.2;
+  font-weight: 700;
+  margin-block: var(--espaco-3);
+  max-width: 30ch;
+}
+.correcao-avulsa h2 {
+  font-size: 1.4rem;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.correcao-avulsa h3 {
+  font-size: 1.15rem;
+  line-height: 1.4;
+  font-weight: 700;
+}
+.avulsa-seletor {
+  border-block-start: 1px solid var(--borda-controle);
+  padding-block: var(--espaco-4);
+}
+.avulsa-seletor summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: var(--espaco-3);
+  font-weight: 700;
+}
+.avulsa-seletor summary:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+.avulsa-detalhe .ui-dialogo .ui-botao {
+  margin-block-start: var(--espaco-3);
+}

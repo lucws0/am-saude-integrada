@@ -1,0 +1,129 @@
+.pagina-recebimentos .cabecalho nav {
+  display: flex;
+  gap: var(--espaco-4);
+  flex-wrap: wrap;
+}
+.painel-recebimentos .grade-recebimentos {
+  display: grid;
+  gap: var(--espaco-6);
+  align-items: start;
+}
+.grade-recebimentos > section {
+  min-width: 0;
+}
+.painel-recebimentos form {
+  display: grid;
+  gap: var(--espaco-3);
+}
+.painel-recebimentos h2 {
+  margin-bottom: var(--espaco-4);
+}
+.painel-recebimentos h3 {
+  font-weight: 700;
+}
+.painel-recebimentos .grade-recebimentos > section:first-child,
+.revisao-recebimento,
+.detalhe-recebimento {
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  padding: var(--espaco-5);
+  background: var(--superficie-elevada);
+}
+.lista-pendencias,
+.lista-recebimentos {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--espaco-4);
+  margin-block: var(--espaco-4);
+}
+.lista-pendencias li,
+.lista-recebimentos li {
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  padding: var(--espaco-4);
+  background: var(--superficie-elevada);
+  min-width: 0;
+}
+.selecionar-pendencia {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  font-weight: 400 !important;
+}
+.selecionar-pendencia > span > span {
+  display: block;
+  font-size: var(--texto-pequeno);
+}
+.painel-recebimentos input[type="checkbox"] {
+  width: 1.25rem;
+  min-height: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  margin-top: var(--espaco-1);
+}
+.painel-recebimentos .ui-botao--primario {
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+  font-weight: 700;
+}
+.painel-recebimentos .ui-botao--primario:hover:not(:disabled) {
+  background: var(--destaque-hover);
+}
+.painel-recebimentos .ui-botao--perigo {
+  background: var(--perigo);
+  color: var(--sobre-destaque);
+  font-weight: 700;
+}
+.alocacao-recebimento {
+  display: grid;
+  gap: var(--espaco-3);
+  padding-block: var(--espaco-3);
+  border-bottom: 1px solid var(--borda);
+}
+.revisao-recebimento,
+.detalhe-recebimento {
+  margin-top: var(--espaco-5);
+}
+.revisao-recebimento {
+  border-inline-start: 4px solid var(--destaque);
+}
+.revisao-recebimento ol,
+.detalhe-recebimento ul {
+  padding-inline-start: var(--espaco-5);
+  overflow-wrap: anywhere;
+}
+.total-recebimento {
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-block: var(--espaco-3);
+}
+.ajuda-recebimento {
+  font-size: var(--texto-pequeno);
+  color: var(--texto-secundario);
+}
+.painel-recebimentos .conferencia-precos {
+  margin-block: var(--espaco-4);
+  font-weight: 400;
+}
+.painel-recebimentos .ui-dialogo > label:not(.conferencia-precos),
+.painel-recebimentos .ui-dialogo > select {
+  display: block;
+  width: 100%;
+  margin-block: var(--espaco-3);
+}
+@media (min-width: 1024px) {
+  .grade-recebimentos {
+    grid-template-columns: minmax(20rem, 1fr) minmax(0, 1.1fr);
+  }
+}
+.codigo-recibo {
+  white-space: nowrap;
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+.pacientes-recebimento {
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+}

@@ -1,0 +1,83 @@
+.pv-painel {
+  max-width: 70rem;
+  display: grid;
+  gap: var(--espaco-5);
+  margin-top: var(--espaco-5);
+}
+.pv-painel :is(p, li, small) {
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.pv-bloco,
+.pv-painel aside {
+  padding: var(--espaco-5);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--superficie-elevada);
+  min-width: 0;
+}
+.pv-painel h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: var(--espaco-4);
+}
+.pv-painel fieldset {
+  min-width: 0;
+  border: 1px solid var(--borda);
+  padding: var(--espaco-4);
+  margin-block: var(--espaco-4);
+}
+.pv-painel legend {
+  font-weight: 700;
+}
+.pv-painel label {
+  display: block;
+  margin-block: var(--espaco-3);
+}
+.pv-painel :is(input:not([type="checkbox"]), select) {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--espaco-3);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--superficie-elevada);
+  color: var(--texto);
+}
+.pv-painel .pv-confirmacao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: 44px;
+}
+.pv-confirmacao input {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+.pv-painel small {
+  display: block;
+  color: var(--texto-secundario);
+}
+.pv-painel :is(input, select, button):focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+.pv-painel li {
+  padding-block: var(--espaco-3);
+  border-bottom: 1px solid var(--borda);
+}
+.pv-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+@media (max-width: 600px) {
+  .pv-bloco {
+    padding: var(--espaco-3);
+  }
+  .pv-painel fieldset {
+    padding: var(--espaco-3);
+  }
+}

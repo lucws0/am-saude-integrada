@@ -1,0 +1,219 @@
+--- a/src/modules/financeiro/application/recebiveis.ts
++++ b/src/modules/financeiro/application/recebiveis.ts
+@@ -22,7 +22,7 @@
+     throw new Error("Consulta financeira fora do escopo.");
+   const ids = cobrancas.map((c) => c.id);
+   const linhas = await tx.$queryRaw<{ cobrancaId: string; recebido: bigint }[]>`
+-  SELECT a."cobrancaId",sum(a."valorCentavos")::bigint recebido FROM "AlocacaoPagamento" a
++  SELECT a."cobrancaId",sum(recebido_liquido_alocacao(a.id))::bigint recebido FROM "AlocacaoPagamento" a
+   WHERE a."cobrancaId" IN (${Prisma.join(ids)}) AND NOT EXISTS(SELECT 1 FROM "EstornoPagamento" e WHERE e."pagamentoId"=a."pagamentoId") GROUP BY a."cobrancaId"`;
+   const valores = new Map(linhas.map((l) => [l.cobrancaId, Number(l.recebido)]));
+   const cancelados = new Set(
+--- a/src/modules/financeiro/application/pagamentos.ts
++++ b/src/modules/financeiro/application/pagamentos.ts
+@@ -44,6 +44,7 @@
+     where: { clinicaId: ator.clinicaId, pagamentoId: { in: ids } },
+     select: { pagamentoId: true, criadoEm: true },
+   });
++  const reversoes = ids.length ? await tx.$queryRaw<{ pagamentoId:string; total:bigint }[]>`SELECT "pagamentoId",sum("valorCentavos")::bigint total FROM "ReversaoAlocacaoPagamento" WHERE "clinicaId"=${ator.clinicaId}::uuid AND "pagamentoId" IN (${Prisma.join(ids)}) GROUP BY "pagamentoId"` : [];
+   const nomes = ids.length
+     ? await tx.$queryRaw<
+         { pagamentoId: string; pacienteNome: string }[]
+@@ -61,6 +62,8 @@
+       recebidoEm: p.recebidoEm.toISOString(),
+       criadoEm: p.criadoEm.toISOString(),
+       recibo: `REC-${String(recibo.numero).padStart(8, "0")}`,
++      revertidoPorAlocacaoCentavos: Number(reversoes.find(r=>r.pagamentoId===p.id)?.total??0n),
++      recebidoLiquidoCentavos: e ? 0 : p.valorCentavos-Number(reversoes.find(r=>r.pagamentoId===p.id)?.total??0n),
+       estornado: !!e,
+       estornadoEm: e?.criadoEm.toISOString() ?? null,
+     };
+@@ -182,6 +185,8 @@
+               "JA_ESTORNADO",
+               "O pagamento já foi estornado. Consulte o histórico.",
+             );
++          const [parcial] = await tx.$queryRaw<{ possui:boolean }[]>`SELECT EXISTS(SELECT 1 FROM "ReversaoAlocacaoPagamento" WHERE "pagamentoId"=${p.id}::uuid AND "clinicaId"=${ator.clinicaId}::uuid) possui`;
++          if(parcial.possui)throw new ConflitoPagamento("SALDO","Pagamento possui reversões por alocação. O estorno integral permanece bloqueado.");
+           const creditados = await tx.$queryRaw<{ id: string }[]>`SELECT p.id FROM "Pacote" p
+             JOIN "ItemCobranca" i ON i.id=p."itemCobrancaId"
+             JOIN "AlocacaoPagamento" a ON a."cobrancaId"=i."cobrancaId"
+@@ -254,7 +259,7 @@
+         >`
+     SELECT c.id,p.nome "pacienteNome",COALESCE(r.nome,p.nome) "pagadorNome",c.vencimento,c."liquidoCentavos",v.recebido
+     FROM "Cobranca" c JOIN "Paciente" p ON p.id=c."pacienteId" LEFT JOIN "ResponsavelPaciente" r ON r.id=c."responsavelId"
+-    CROSS JOIN LATERAL (SELECT COALESCE(sum(a."valorCentavos"),0)::bigint recebido FROM "AlocacaoPagamento" a WHERE a."cobrancaId"=c.id AND NOT EXISTS(SELECT 1 FROM "EstornoPagamento" e WHERE e."pagamentoId"=a."pagamentoId")) v
++    CROSS JOIN LATERAL (SELECT COALESCE(sum(recebido_liquido_alocacao(a.id)),0)::bigint recebido FROM "AlocacaoPagamento" a WHERE a."cobrancaId"=c.id AND NOT EXISTS(SELECT 1 FROM "EstornoPagamento" e WHERE e."pagamentoId"=a."pagamentoId")) v
+     WHERE c."clinicaId"=${ator.clinicaId}::uuid AND (p."nomeBusca" LIKE ${`%${termo}%`} OR p."nomeSocialBusca" LIKE ${`%${termo}%`})
+     AND NOT EXISTS(SELECT 1 FROM "CancelamentoCobranca" x WHERE x."cobrancaId"=c.id) AND c."liquidoCentavos">v.recebido ${cursor} ORDER BY c.vencimento,c.id LIMIT 21`;
+         return {
+--- a/src/modules/financeiro/application/inadimplencia.ts
++++ b/src/modules/financeiro/application/inadimplencia.ts
+@@ -68,7 +68,7 @@
+               ? Prisma.sql`AND EXISTS (
+             SELECT 1 FROM "AlocacaoPagamento" am
+             JOIN "Pagamento" pm ON pm.id=am."pagamentoId" AND pm."clinicaId"=c."clinicaId"
+-            WHERE am."cobrancaId"=c.id AND pm.metodo=${d.metodo}
++            WHERE am."cobrancaId"=c.id AND pm.metodo=${d.metodo} AND recebido_liquido_alocacao(am.id)>0
+               AND NOT EXISTS (SELECT 1 FROM "EstornoPagamento" em WHERE em."pagamentoId"=pm.id)
+           )`
+               : Prisma.empty
+@@ -76,7 +76,7 @@
+           AND c.vencimento < ${hoje}::date
+           AND NOT EXISTS (SELECT 1 FROM "CancelamentoCobranca" x WHERE x."cobrancaId"=c.id)
+           AND c."liquidoCentavos" > COALESCE((
+-            SELECT sum(a."valorCentavos") FROM "AlocacaoPagamento" a
++            SELECT sum(recebido_liquido_alocacao(a.id)) FROM "AlocacaoPagamento" a
+             JOIN "Pagamento" p ON p.id=a."pagamentoId" AND p."clinicaId"=c."clinicaId"
+             WHERE a."cobrancaId"=c.id
+               AND NOT EXISTS (SELECT 1 FROM "EstornoPagamento" e WHERE e."pagamentoId"=p.id)
+--- a/src/modules/financeiro/application/repasses/bases.ts
++++ b/src/modules/financeiro/application/repasses/bases.ts
+@@ -70,7 +70,7 @@
+   });
+   const [soma] = await tx.$queryRaw<
+     { recebido: bigint }[]
+-  >`SELECT COALESCE(SUM(a."valorCentavos"),0)::bigint recebido
++  >`SELECT COALESCE(SUM(recebido_liquido_alocacao(a.id)),0)::bigint recebido
+       FROM "AlocacaoPagamento" a JOIN "Pagamento" p ON p.id=a."pagamentoId" AND p."clinicaId"=${ator.clinicaId}::uuid
+       WHERE a."cobrancaId"=${cobrancaId}::uuid AND NOT EXISTS(SELECT 1 FROM "EstornoPagamento" e WHERE e."pagamentoId"=p.id AND e."clinicaId"=p."clinicaId")`;
+   const recebidoCentavos = centavosSchema.parse(Number(soma.recebido));
+--- a/src/modules/financeiro/application/repasses/fontes-rateio.ts
++++ b/src/modules/financeiro/application/repasses/fontes-rateio.ts
+@@ -106,7 +106,7 @@
+   if (cancelada) restricoes.push("cobranca_cancelada");
+   const [soma] = await tx.$queryRaw<
+     { recebido: bigint }[]
+-  >`SELECT COALESCE(SUM(a."valorCentavos"),0)::bigint recebido
++  >`SELECT COALESCE(SUM(recebido_liquido_alocacao(a.id)),0)::bigint recebido
+     FROM "AlocacaoPagamento" a JOIN "Pagamento" p ON p.id=a."pagamentoId" AND p."clinicaId"=${ator.clinicaId}::uuid
+     WHERE a."cobrancaId"=${c.id}::uuid AND NOT EXISTS(SELECT 1 FROM "EstornoPagamento" e WHERE e."pagamentoId"=p.id AND e."clinicaId"=p."clinicaId")`;
+   const recebidoCentavos = centavosSchema.parse(Number(soma.recebido));
+--- a/src/modules/financeiro/application/caixa/recebimentos-diarios.ts
++++ b/src/modules/financeiro/application/caixa/recebimentos-diarios.ts
+@@ -46,6 +46,10 @@
+           JOIN "Pagamento" p ON p.id=e."pagamentoId" AND p."clinicaId"=e."clinicaId"
+           WHERE e."clinicaId"=${ator.clinicaId}::uuid
+             AND (e."criadoEm" AT TIME ZONE ${fusoHorario})::date=${data}::date
++          UNION ALL
++          SELECT p.metodo,0 recebido,r."valorCentavos" estornado
++          FROM "ReversaoAlocacaoPagamento" r JOIN "Pagamento" p ON p.id=r."pagamentoId" AND p."clinicaId"=r."clinicaId"
++          WHERE r."clinicaId"=${ator.clinicaId}::uuid AND (r."criadoEm" AT TIME ZONE ${fusoHorario})::date=${data}::date
+         ) movimentos
+         GROUP BY metodo`;
+ 
+--- a/src/modules/financeiro/application/concluir-sessao/conferir-recebimentos-avulsa.ts
++++ b/src/modules/financeiro/application/concluir-sessao/conferir-recebimentos-avulsa.ts
+@@ -18,6 +18,7 @@
+       metodo: string;
+       valorPagamentoCentavos: number;
+       valorAlocadoCentavos: number;
++      revertidoPorAlocacaoCentavos: bigint;
+       recebidoEm: Date;
+       quantidadeCobrancas: bigint;
+       estornoId: string | null;
+@@ -26,7 +27,7 @@
+       reciboNumero: bigint | null;
+     }[]
+   >`SELECT p.id "pagamentoId", p.metodo, p."valorCentavos" "valorPagamentoCentavos",
+-    a."valorCentavos" "valorAlocadoCentavos", p."recebidoEm",
++    a."valorCentavos" "valorAlocadoCentavos", (SELECT COALESCE(sum(r."valorCentavos"),0)::bigint FROM "ReversaoAlocacaoPagamento" r WHERE r."alocacaoId"=a.id) "revertidoPorAlocacaoCentavos", p."recebidoEm",
+     (SELECT count(*) FROM "AlocacaoPagamento" x WHERE x."pagamentoId"=p.id) "quantidadeCobrancas",
+     e.id "estornoId", e.motivo "estornoMotivo", e."criadoEm" "estornadoEm", r.numero "reciboNumero"
+     FROM "AlocacaoPagamento" a JOIN "Pagamento" p ON p.id=a."pagamentoId"
+@@ -43,6 +44,8 @@
+     metodo: p.metodo,
+     valorPagamentoCentavos: p.valorPagamentoCentavos,
+     valorAlocadoCentavos: p.valorAlocadoCentavos,
++    revertidoPorAlocacaoCentavos: Number(p.revertidoPorAlocacaoCentavos),
++    recebidoLiquidoCentavos: p.estornoId ? 0 : p.valorAlocadoCentavos-Number(p.revertidoPorAlocacaoCentavos),
+     recebidoEm: p.recebidoEm.toISOString(),
+     quantidadeCobrancas: Number(p.quantidadeCobrancas),
+     recibo: p.reciboNumero === null ? null : `REC-${String(p.reciboNumero).padStart(8, "0")}`,
+--- a/src/modules/financeiro/application/concluir-sessao/cancelar-recebido-avulsa.ts
++++ b/src/modules/financeiro/application/concluir-sessao/cancelar-recebido-avulsa.ts
+@@ -17,7 +17,7 @@
+   q: Conferencia,
+   linhas: { pagamentoId: string; disposicao: string; referencia: string }[],
+ ) {
+-  if (q.classificacao !== "historico_totalmente_estornado" || !q.pagamentos.length)
++  if (q.classificacao !== "historico_totalmente_estornado" || !q.pagamentos.length || q.pagamentos.some(p=>p.revertidoPorAlocacaoCentavos>0))
+     throw new ConflitoFaturamentoSessao(
+       "Exige pagamentos exclusivos já estornados e conciliação própria. Pagamento ativo ou compartilhado permanece bloqueado.",
+     );
+--- a/src/modules/financeiro/application/recibos/documentos.ts
++++ b/src/modules/financeiro/application/recibos/documentos.ts
+@@ -1,3 +1,4 @@
++import { consultarReversoesDocumento, anexarDemonstrativoReversoes } from "../../infrastructure/estornos-compartilhados/recibos-reversoes";
+ import { createHash } from "node:crypto";
+ import { podeAcessarRecibos } from "../../domain/recibos/acesso";
+ import {
+@@ -113,11 +114,13 @@
+           const f = await fonte(tx, ator, reciboId);
+           const d = await documento(tx, ator, reciboId);
+           const e = await estorno(tx, ator, r.pagamentoId);
++          const reversoes = await consultarReversoesDocumento(tx, ator, r.pagamentoId);
+           await acesso(tx, ator);
+           return {
+             ...f,
+             liberacao: relatarLiberacaoModeloRecibo(d ? { original: d.original } : {}),
+-            podeDeclarar: podeDeclarar && !d && !e,
++            reversoes,
++            podeDeclarar: podeDeclarar && !d && !e && !reversoes.length,
+             estorno: e,
+             documento: d
+               ? {
+@@ -153,6 +156,7 @@
+             throw new ConflitoDocumentoRecibo("JA_DECLARADO");
+           if (await estorno(tx, ator, r.pagamentoId))
+             throw new ConflitoDocumentoRecibo("ESTORNADO");
++          if((await consultarReversoesDocumento(tx,ator,r.pagamentoId)).length) throw new ConflitoDocumentoRecibo("ESTORNADO");
+           const f = await fonte(tx, ator, d.reciboId);
+           if (f.fonteConferida !== d.fonteConferida) throw new ConflitoDocumentoRecibo("FONTE");
+           const original = montarOriginalDocumentoRecibo(f.fonte, d);
+@@ -200,6 +204,7 @@
+         AND "pdfHash"=encode(sha256("pdfOriginal"),'hex') AS integra FROM "DocumentoRecibo" WHERE id=${d.id}::uuid AND "clinicaId"=${ator.clinicaId}::uuid`;
+           if (!integra) throw new ConflitoDocumentoRecibo("INTEGRIDADE");
+           const e = await estorno(tx, ator, r.pagamentoId);
++          const reversoes = await consultarReversoesDocumento(tx, ator, r.pagamentoId);
+           const original = originalReciboSchema.parse(d.original);
+           exigirModeloReciboSuportado(original);
+           const origemConferida = {
+@@ -214,9 +219,10 @@
+             : new Uint8Array(d.pdfOriginal);
+           await acesso(tx, ator);
+           return {
+-            bytes,
++            bytes: await anexarDemonstrativoReversoes(bytes,reversoes),
++            reversoes,
+             referencia: original.origem.referencia,
+-            situacao: modelo.situacao,
++            situacao: reversoes.length ? "com_reversoes_por_alocacao" as const : modelo.situacao,
+             emissaoAutorizada: false as const,
+             coberturaFiscal: false as const,
+           };
+--- a/src/modules/financeiro/infrastructure/estornos-compartilhados/fonte.ts
++++ b/src/modules/financeiro/infrastructure/estornos-compartilhados/fonte.ts
+@@ -43,6 +43,7 @@
+     },
+     orderBy: { id: "asc" },
+   });
++  const reversoes = await tx.$queryRaw<{ alocacaoId:string; valorCentavos:number }[]>`SELECT "alocacaoId","valorCentavos" FROM "ReversaoAlocacaoPagamento" WHERE "clinicaId"=${ator.clinicaId}::uuid AND "pagamentoId" IN (SELECT "pagamentoId" FROM "AlocacaoPagamento" WHERE "cobrancaId" IN (SELECT "cobrancaId" FROM "AlocacaoPagamento" WHERE "pagamentoId"=${pagamentoId}::uuid)) ORDER BY id`;
+   const estornos = await tx.estornoPagamento.findMany({
+     where: { pagamentoId, clinicaId: ator.clinicaId },
+     orderBy: { id: "asc" },
+@@ -99,13 +100,14 @@
+       id: a.id,
+       cobrancaId: a.cobrancaId,
+       valorCentavos: a.valorCentavos,
+-      estornadoCentavos: estornos.length ? a.valorCentavos : 0,
++      estornadoCentavos: estornos.length ? a.valorCentavos : reversoes.filter(r=>r.alocacaoId===a.id).reduce((s,r)=>s+r.valorCentavos,0),
+     })),
+     evidencias: {
+       cobrancas: cobrancas.map((c) => ({ ...c, emissaoTx: c.emissaoTx.toString() })),
+       alocacoesRelacionadas,
+       pagamentosRelacionados,
+       estornosRelacionados,
++      reversoes,
+       itens,
+       estornos,
+       pacotes,

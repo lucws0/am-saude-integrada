@@ -1,0 +1,225 @@
+.pagina-acesso {
+  min-height: 100svh;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: 2rem var(--espaco-pagina);
+  display: flex;
+  flex-direction: column;
+}
+.grade-acesso {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: clamp(2rem, 7vw, 8rem);
+  padding-block: 4rem;
+}
+.introducao-acesso h1 {
+  font-family: var(--fonte-titulo);
+  font-size: clamp(2.5rem, 4.5vw, 4.5rem);
+  letter-spacing: -0.04em;
+  font-weight: 400;
+  line-height: 1.1;
+  margin-block: 1.5rem;
+}
+.introducao-acesso > p:not(.especialidades),
+.orientacao-acesso,
+.ajuda-acesso {
+  color: var(--texto-secundario);
+  line-height: 1.6;
+}
+.linha-acesso {
+  display: block;
+  width: 4rem;
+  border-bottom: 2px solid var(--destaque);
+  margin-top: 2rem;
+}
+.painel-acesso {
+  width: 100%;
+  max-width: 28rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  background: var(--superficie-elevada);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+}
+.painel-acesso h2 {
+  font-family: var(--fonte-titulo);
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: 400;
+  margin-block: 1rem 0.75rem;
+}
+.formulario-acesso {
+  margin-top: 2rem;
+  display: grid;
+  gap: 1.25rem;
+}
+.formulario-acesso label {
+  display: block;
+  font-size: var(--texto-base);
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.formulario-acesso input,
+.formulario-acesso select {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem;
+  border: 1px solid var(--borda-controle);
+  border-radius: var(--raio-pequeno);
+  color: var(--texto);
+  background: var(--superficie-elevada);
+  font: inherit;
+}
+.alternar-senha {
+  display: block;
+  min-height: 2.75rem;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0;
+  background: transparent;
+  border: 0;
+  color: var(--destaque);
+  cursor: pointer;
+  font-size: var(--texto-pequeno);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.alternar-senha:hover {
+  color: var(--destaque-hover);
+}
+.botao-acesso {
+  min-height: 3rem;
+  width: 100%;
+  border: 1px solid var(--destaque);
+  border-radius: var(--raio-pequeno);
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+  padding: 0.8rem 1.25rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.botao-acesso:hover {
+  background: var(--destaque-hover);
+}
+.botao-acesso:active {
+  transform: translateY(1px);
+}
+.botao-acesso:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.erro-acesso {
+  color: var(--perigo);
+  line-height: 1.5;
+  font-size: var(--texto-base);
+  margin: 0;
+}
+.erro-acesso:empty {
+  display: none;
+}
+.ajuda-acesso {
+  font-size: var(--texto-pequeno);
+  border-top: 1px solid var(--borda);
+  padding-top: 1.5rem;
+  margin-top: 1.5rem;
+}
+.pagina-acesso .rodape {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.pagina-acesso .rodape a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+@media (max-width: 767px) {
+  .grade-acesso {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding-block: 2.5rem;
+  }
+  .introducao-acesso h1 {
+    font-size: 2.5rem;
+  }
+  .introducao-acesso .linha-acesso {
+    display: none;
+  }
+  .painel-acesso {
+    max-width: none;
+  }
+}
+@media (max-width: 360px) {
+  .pagina-acesso {
+    padding: 1.25rem;
+  }
+  .painel-acesso {
+    padding: 1.25rem;
+  }
+  .introducao-acesso h1 {
+    font-size: 2.15rem;
+  }
+}
+
+/* A identidade longa e as mensagens de erro continuam legíveis em telas estreitas. */
+.introducao-acesso h1 {
+  overflow-wrap: anywhere;
+}
+.erro-acesso:not(:empty) {
+  padding: 0.75rem;
+  background: var(--perigo-fundo);
+  border-left: 3px solid var(--perigo);
+  border-radius: var(--raio-pequeno);
+}
+@media (max-width: 767px) {
+  .grade-acesso {
+    gap: 1.5rem;
+    padding-block: 2rem;
+  }
+  .introducao-acesso h1 {
+    font-size: 2rem;
+    margin-block: 0.75rem 0;
+  }
+  .pagina-login .introducao-acesso > p:not(.especialidades) {
+    display: none;
+  }
+}
+
+.conteudo-recuperacao {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding-block: 3rem;
+}
+.titulo-recuperacao {
+  font: 400 2rem/1.2 var(--fonte-titulo);
+  margin-block: 1rem;
+}
+.sucesso-acesso:not(:empty) {
+  background: var(--sucesso-fundo);
+  color: var(--sucesso);
+  padding: 1rem;
+  border-left: 3px solid var(--sucesso);
+  border-radius: var(--raio-pequeno);
+  line-height: 1.6;
+}
+.sucesso-acesso:empty {
+  display: none;
+}
+.link-recuperacao {
+  color: var(--destaque);
+  text-align: center;
+  text-underline-offset: 0.2em;
+  min-height: 2.75rem;
+  display: grid;
+  place-items: center;
+}
+
+.formulario-acesso details > div {
+  margin-block: 0.75rem;
+}
+.formulario-acesso summary {
+  cursor: pointer;
+  min-height: 44px;
+}

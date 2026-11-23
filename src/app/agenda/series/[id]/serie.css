@@ -1,0 +1,91 @@
+.pagina-serie .cabecalho nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+.contexto-serie {
+  margin-block: 2rem;
+}
+.ocorrencias-serie {
+  margin-bottom: 1.5rem;
+}
+.ocorrencias-serie summary,
+.preservadas-serie summary,
+.excecao-serie summary {
+  cursor: pointer;
+  min-height: 2.75rem;
+  padding-block: 0.5rem;
+  font-weight: 600;
+}
+.ocorrencias-serie ol,
+.preservadas-serie ol {
+  padding-left: 1.5rem;
+}
+.ocorrencias-serie li,
+.preservadas-serie li {
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--borda);
+}
+.ocorrencias-serie li span,
+.preservadas-serie li span {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 0.25rem;
+}
+.editar-serie .painel-paciente h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+.excecao-serie {
+  margin-top: 1.5rem;
+}
+.previa-alteracao-serie {
+  margin-top: 1.5rem;
+}
+.contagem-serie {
+  display: grid;
+  gap: 0.35rem;
+  margin-block: 1rem;
+}
+.lista-alteracoes-serie {
+  max-height: 32rem;
+  overflow: auto;
+  padding: 0 0.25rem 0 1.5rem;
+  margin-block: 1.25rem;
+}
+.lista-alteracoes-serie:focus-visible {
+  outline: 3px solid var(--texto);
+  outline-offset: 4px;
+}
+.lista-alteracoes-serie li {
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--borda);
+}
+.lista-alteracoes-serie p {
+  margin-top: 0.5rem;
+}
+.comparacao-serie {
+  display: grid;
+  gap: 0.75rem;
+}
+.comparacao-serie span {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--texto-secundario);
+}
+.comparacao-serie strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.acoes-confirmacao-serie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+@media (min-width: 50rem) {
+  .comparacao-serie {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

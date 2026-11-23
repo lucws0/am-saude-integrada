@@ -1,0 +1,341 @@
+.painel-prontuario {
+  margin-top: var(--espaco-6);
+  max-width: 64rem;
+}
+.orientacao-prontuario {
+  background: var(--superficie);
+  border-left: 4px solid var(--destaque);
+  padding: var(--espaco-5);
+  margin-bottom: var(--espaco-5);
+}
+.painel-prontuario p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.filtro-prontuario {
+  display: grid;
+  gap: var(--espaco-4);
+  align-items: end;
+  margin-bottom: var(--espaco-4);
+}
+.filtro-prontuario label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: var(--espaco-2);
+}
+.filtro-prontuario select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--espaco-3);
+  background: var(--superficie-elevada);
+  border: 1px solid var(--borda-controle);
+  border-radius: var(--raio-pequeno);
+}
+.painel-prontuario button {
+  min-height: 44px;
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1px solid var(--borda-controle);
+  border-radius: var(--raio-pequeno);
+  cursor: pointer;
+}
+.painel-prontuario button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.painel-prontuario :is(button, select):focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+.painel-prontuario h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.titulo-prontuario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+  margin-top: var(--espaco-6);
+}
+.lista-prontuarios {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--espaco-3);
+  margin-block: var(--espaco-4);
+}
+.lista-prontuarios li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-4);
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--espaco-5);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-elevada);
+}
+.timeline-prontuario {
+  margin-top: var(--espaco-6);
+  padding: var(--espaco-5);
+  background: var(--superficie-elevada);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+}
+.timeline-prontuario ol {
+  list-style: none;
+  padding: 0;
+  margin-block: var(--espaco-5);
+}
+.timeline-prontuario > .eventos-clinicos > ol > li {
+  display: grid;
+  gap: var(--espaco-2);
+  border-left: 3px solid var(--destaque);
+  padding: var(--espaco-3) var(--espaco-4);
+  margin-bottom: var(--espaco-3);
+}
+.timeline-prontuario time,
+.limite-prontuario {
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+}
+.painel-prontuario .somente-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (min-width: 768px) {
+  .filtro-prontuario {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  }
+}
+.painel-prontuario .primario-prontuario {
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+  border-color: var(--destaque);
+  font-weight: 700;
+}
+.painel-prontuario .primario-prontuario:hover:not(:disabled) {
+  background: var(--destaque-hover);
+}
+.painel-prontuario .sucesso-prontuario,
+.painel-prontuario .erro-prontuario {
+  padding: var(--espaco-4);
+  margin-block: var(--espaco-4);
+  border-left: 4px solid currentColor;
+}
+.painel-prontuario .sucesso-prontuario {
+  color: var(--sucesso);
+  background: var(--sucesso-fundo);
+}
+.painel-prontuario .erro-prontuario {
+  color: var(--perigo);
+  background: var(--perigo-fundo);
+}
+.avaliacoes-fisio {
+  margin-top: var(--espaco-6);
+  padding-top: var(--espaco-5);
+  border-top: 1px solid var(--borda);
+}
+.acoes-avaliacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+  margin-block: var(--espaco-4);
+}
+.editor-avaliacao {
+  border: 1px solid var(--borda);
+  background: var(--fundo);
+  padding: var(--espaco-5);
+  border-radius: var(--raio-pequeno);
+  margin-top: var(--espaco-5);
+}
+.editor-avaliacao h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.editor-avaliacao label,
+.resumo-avaliacao dt {
+  display: block;
+  font-weight: 700;
+  margin-bottom: var(--espaco-2);
+}
+.editor-avaliacao :is(textarea, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--espaco-3);
+  border: 1px solid var(--borda-controle);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-elevada);
+  color: var(--texto);
+}
+.editor-avaliacao textarea {
+  resize: vertical;
+}
+.editor-avaliacao :is(textarea, select):focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+.campo-avaliacao,
+.eva-avaliacao {
+  margin-block: var(--espaco-5);
+}
+.eva-avaliacao {
+  border: 1px solid var(--borda);
+  padding: var(--espaco-4);
+}
+.eva-avaliacao legend {
+  font-weight: 700;
+  padding-inline: var(--espaco-2);
+}
+.eva-avaliacao :is(select, textarea) {
+  margin-bottom: var(--espaco-4);
+}
+.resumo-avaliacao {
+  margin-block: var(--espaco-5);
+}
+.resumo-avaliacao div {
+  padding-block: var(--espaco-3);
+  border-bottom: 1px solid var(--borda);
+}
+.resumo-avaliacao dd,
+.texto-clinico {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+  margin: 0;
+}
+.estado-avaliacao {
+  display: inline-block;
+  padding: var(--espaco-1) var(--espaco-2);
+  border-radius: var(--raio-pequeno);
+  font-size: var(--texto-pequeno);
+}
+.estado-avaliacao--rascunho,
+.conflito-avaliacao {
+  color: var(--aviso);
+  background: var(--aviso-fundo);
+}
+.estado-avaliacao--finalizado {
+  color: var(--sucesso);
+  background: var(--sucesso-fundo);
+}
+.conflito-avaliacao {
+  padding: var(--espaco-4);
+  margin-block: var(--espaco-4);
+  border-left: 4px solid var(--aviso);
+}
+.erro-campo-avaliacao {
+  color: var(--perigo);
+}
+.situacao-edicao {
+  color: var(--texto-secundario);
+}
+.conferencia-avaliacao {
+  display: flex;
+  gap: var(--espaco-3);
+  align-items: start;
+  margin-block: var(--espaco-5);
+}
+.conferencia-avaliacao input {
+  min-width: 22px;
+  min-height: 22px;
+}
+.eventos-clinicos {
+  margin-top: var(--espaco-4);
+  border-block: 1px solid var(--borda);
+  padding-block: var(--espaco-3);
+}
+.eventos-clinicos summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 44px;
+  padding-block: var(--espaco-3);
+}
+.eventos-clinicos summary:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+.limite-campo-avaliacao {
+  font-size: var(--texto-pequeno);
+  color: var(--texto-secundario);
+  margin-top: var(--espaco-1);
+}
+.area-clinica,
+.campos-clinicos {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.acompanhamento-fisio {
+  margin-top: var(--espaco-6);
+  border-top: 1px solid var(--borda);
+  padding-top: var(--espaco-5);
+}
+.editor-avaliacao input:not([type="checkbox"]) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--espaco-3);
+  border: 1px solid var(--borda-controle);
+  border-radius: var(--raio-pequeno);
+  color: var(--texto);
+  background: var(--superficie-elevada);
+}
+.editor-avaliacao input:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+.exercicio-form {
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda);
+  margin-block: var(--espaco-5);
+  min-width: 0;
+}
+.exercicio-form legend {
+  font-weight: 700;
+}
+.exercicios-resumo {
+  padding: 0;
+  list-style: none;
+}
+.exercicios-resumo li {
+  margin-block: var(--espaco-4);
+}
+.exercicios-resumo h4 {
+  font-weight: 700;
+}
+.datas-vigencia {
+  display: grid;
+  gap: var(--espaco-4);
+}
+@media (min-width: 768px) {
+  .datas-vigencia {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.psicologia-profissional,
+.notas-privadas {
+  margin-top: var(--espaco-6);
+  padding-top: var(--espaco-5);
+  border-top: 1px solid var(--borda);
+}
+.notas-privadas {
+  border: 2px solid var(--destaque);
+  padding: var(--espaco-5);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie);
+}
+.aviso-privacidade-nota {
+  border-left: 4px solid var(--destaque);
+  background: var(--superficie-elevada);
+  padding: var(--espaco-4);
+}

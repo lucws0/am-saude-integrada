@@ -1,0 +1,53 @@
+.painel {
+  padding-block: 1rem;
+  border-top: 1px solid var(--borda);
+}
+.painel h2:focus {
+  outline: 2px solid var(--destaque);
+  outline-offset: 4px;
+}
+.painel form {
+  display: grid;
+  gap: 1rem;
+}
+.painel input,
+.painel button {
+  font: inherit;
+  min-height: 44px;
+  padding: 0.65rem;
+  border: 1px solid var(--borda);
+  border-radius: 0.3rem;
+}
+.painel input {
+  width: 100%;
+  background: var(--superficie);
+  color: var(--texto);
+}
+.painel button {
+  cursor: pointer;
+  background: var(--texto);
+  color: var(--fundo);
+}
+.painel button:hover {
+  text-decoration: underline;
+}
+.painel button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.painel :is(input, button):focus-visible {
+  outline: 3px solid var(--destaque);
+  outline-offset: 3px;
+}
+.segredo {
+  margin-inline: 0;
+  overflow-wrap: anywhere;
+  padding-block: 0.5rem;
+}
+.codigos {
+  padding-left: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.codigos li {
+  margin-block: 0.5rem;
+}

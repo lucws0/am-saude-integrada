@@ -1,0 +1,87 @@
+.mensal-painel input:not([type="checkbox"]),
+.mensal-painel select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  padding: 0.65rem;
+  background: var(--superficie, #fff);
+  color: inherit;
+  font: inherit;
+}
+.mensal-painel label {
+  display: grid;
+  gap: 0.4rem;
+  margin-block: 0.6rem;
+}
+.mensal-painel fieldset {
+  min-width: 0;
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+}
+.mensal-painel fieldset:disabled {
+  opacity: 0.7;
+}
+.mensal-painel legend {
+  font-weight: 600;
+  padding-inline: 0.3rem;
+}
+.mensal-painel button {
+  min-height: 44px;
+  margin: 0.4rem 0.5rem 0.4rem 0;
+}
+.mensal-campos {
+  display: grid;
+  gap: 0.5rem 1rem;
+}
+.mensal-painel .mensal-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+.mensal-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 0.15rem;
+}
+.mensal-unidades {
+  padding-left: 1.5rem;
+}
+.mensal-unidades > li {
+  padding: 0.5rem 0.5rem 1rem;
+  border-bottom: 1px solid var(--borda);
+  overflow-wrap: anywhere;
+}
+.mensal-painel details {
+  margin-block: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.mensal-painel summary {
+  cursor: pointer;
+  padding: 0.6rem;
+  min-height: 44px;
+}
+.mensal-painel :focus-visible {
+  outline: 3px solid var(--primaria, #286a63);
+  outline-offset: 3px;
+}
+.mensal-painel .erro-form {
+  color: var(--erro, #9f2626);
+  border-left: 3px solid currentColor;
+  padding: 0.8rem;
+}
+.mensal-painel .rp-bloco {
+  overflow-wrap: anywhere;
+}
+.mensal-painel select {
+  max-width: 100%;
+}
+@media (min-width: 700px) {
+  .mensal-campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

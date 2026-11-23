@@ -1,0 +1,458 @@
+.pagina-pacientes {
+  max-width: 90rem;
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: 2rem var(--espaco-pagina);
+}
+.pagina-pacientes nav {
+  margin-left: auto;
+}
+.pagina-pacientes nav a {
+  color: var(--destaque);
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  text-underline-offset: 0.2em;
+}
+.pagina-pacientes main {
+  padding-block: 2.5rem;
+}
+.pagina-pacientes h1 {
+  font: 400 clamp(2.25rem, 5vw, 3.5rem)/1.15 var(--fonte-titulo);
+  margin-block: 1rem;
+  letter-spacing: -0.03em;
+}
+.intro-pacientes,
+.orientacao-pacientes {
+  color: var(--texto-secundario);
+  line-height: 1.6;
+}
+.acoes-topo-pacientes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-block: 2rem 1.5rem;
+}
+.acoes-topo-pacientes p,
+.contagem-pacientes {
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+}
+.grade-pacientes {
+  display: grid;
+  grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.2fr);
+  gap: 2rem;
+  align-items: start;
+}
+.grade-pacientes h2 {
+  margin: 0 0 1.25rem;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.busca-pacientes label,
+.campo-paciente label {
+  display: block;
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.busca-pacientes input,
+.busca-pacientes select,
+.campo-paciente input,
+.campo-paciente select,
+.campo-paciente textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  background: var(--superficie-elevada);
+  border: 1px solid var(--borda-controle);
+  border-radius: var(--raio-pequeno);
+  padding: 0.7rem 0.75rem;
+  color: var(--texto);
+  font: inherit;
+}
+.apoio-paciente {
+  margin-top: 2rem;
+  border-top: 1px solid var(--borda);
+  padding-top: 1.5rem;
+}
+.apoio-paciente h3 {
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+}
+.titulo-apoio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+.titulo-apoio h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.lista-apoio {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.75rem;
+}
+.lista-apoio > li {
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  padding: 0.9rem;
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lista-apoio > li > span:not(.ui-selo) {
+  color: var(--texto-secundario);
+  line-height: 1.5;
+  font-size: var(--texto-pequeno);
+}
+.lista-apoio .ui-selo {
+  justify-self: start;
+}
+.lista-apoio .acoes-paciente {
+  margin-top: 0.25rem;
+}
+.vazio-apoio {
+  color: var(--texto-secundario);
+  line-height: 1.5;
+  font-size: var(--texto-pequeno);
+}
+.aviso-apoio {
+  background: var(--aviso-fundo);
+  color: var(--aviso);
+  padding: 1rem;
+  border-left: 3px solid var(--aviso);
+  line-height: 1.5;
+}
+.form-apoio {
+  margin-top: 1.5rem;
+}
+.campo-paciente textarea {
+  resize: vertical;
+}
+.painel-paciente .representacao-inicial {
+  border-left: 3px solid var(--aviso);
+  padding-left: 1rem;
+}
+.campo-paciente input[aria-invalid="true"] {
+  border-color: var(--perigo);
+}
+.filtros-pacientes {
+  display: flex;
+  align-items: end;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.filtros-pacientes > div {
+  flex: 1;
+}
+.contagem-pacientes {
+  margin-block: 1.5rem 0.75rem;
+}
+.lista-pacientes {
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+}
+.item-paciente {
+  width: 100%;
+  text-align: left;
+  padding: 1rem;
+  border: 1px solid var(--borda);
+  border-left: 3px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-elevada);
+  color: var(--texto);
+  font: inherit;
+  display: grid;
+  gap: 0.5rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.item-paciente:hover {
+  border-color: var(--destaque);
+}
+.item-paciente[aria-pressed="true"] {
+  border-left-color: var(--destaque);
+  background: var(--superficie);
+}
+.item-paciente > span:not(.ui-selo) {
+  font-size: var(--texto-pequeno);
+  color: var(--texto-secundario);
+}
+.item-paciente .ui-selo {
+  justify-self: start;
+}
+.item-paciente:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+.painel-paciente {
+  border: 1px solid var(--borda);
+  border-top: 3px solid var(--destaque);
+  padding: 1.5rem;
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-elevada);
+  min-width: 0;
+}
+.painel-paciente fieldset {
+  border: 0;
+  margin: 1.5rem 0;
+  padding: 0;
+  min-width: 0;
+}
+.painel-paciente legend {
+  font-weight: 600;
+  padding: 0 0 1rem;
+}
+.campos-pacientes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.campo-amplo {
+  grid-column: 1 / -1;
+}
+.campo-paciente small {
+  display: block;
+  color: var(--texto-secundario);
+  line-height: 1.5;
+  margin-top: 0.4rem;
+}
+.campo-paciente .erro-campo-paciente {
+  color: var(--perigo);
+}
+.dados-paciente {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 0.75rem 1rem;
+  line-height: 1.5;
+  margin-block: 1.5rem 2rem;
+}
+.dados-paciente dt {
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+}
+.dados-paciente dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.acoes-paciente {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+.erro-pacientes,
+.sucesso-pacientes {
+  margin-block: 1rem;
+  padding: 1rem;
+  border-radius: var(--raio-pequeno);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.erro-pacientes {
+  background: var(--perigo-fundo);
+  color: var(--perigo);
+}
+@media (max-width: 420px) {
+  .pagina-pacientes .cabecalho {
+    flex-wrap: wrap;
+  }
+  .pagina-pacientes .marca {
+    flex-shrink: 0;
+  }
+  .pagina-pacientes .cabecalho p {
+    flex: 1;
+  }
+  .pagina-pacientes .cabecalho nav {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
+.sucesso-pacientes {
+  background: var(--sucesso-fundo);
+  color: var(--sucesso);
+}
+.vazio-pacientes {
+  border-block: 1px solid var(--borda);
+  padding-block: 1.5rem;
+  line-height: 1.6;
+  color: var(--texto-secundario);
+}
+.vazio-pacientes h3 {
+  color: var(--texto);
+  font-size: 1rem;
+  margin-top: 0;
+}
+.confirmar-duplicidade {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem;
+  color: var(--aviso);
+  background: var(--aviso-fundo);
+  line-height: 1.5;
+}
+.confirmar-duplicidade input {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+@media (max-width: 767px) {
+  .grade-pacientes {
+    grid-template-columns: 1fr;
+  }
+  .painel-paciente {
+    padding: 1rem;
+  }
+  .campos-pacientes {
+    grid-template-columns: 1fr;
+  }
+  .dados-paciente {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+  .dados-paciente dd {
+    margin-bottom: 0.75rem;
+  }
+  .pagina-pacientes {
+    padding-top: 1.25rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  .titulo-apoio {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+  .titulo-apoio .ui-botao {
+    align-self: flex-start;
+  }
+}
+
+.termo-conteudo {
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+.hash-termo {
+  font-size: var(--texto-pequeno);
+  overflow-wrap: anywhere;
+  color: var(--texto-secundario);
+}
+.lista-apoio details {
+  min-width: 0;
+}
+.lista-apoio summary {
+  cursor: pointer;
+  padding-block: 0.75rem;
+}
+
+.vinc-campos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+.vinc-campos > .acoes-paciente,
+.vinc-campos > p,
+.vinc-campos > .campo-amplo {
+  grid-column: 1 / -1;
+}
+@media (min-width: 60rem) {
+  .vinc-campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.vazio-arquivos {
+  border-left: 3px solid var(--borda);
+  padding: 0.75rem 1rem;
+  color: var(--texto-secundario);
+  line-height: 1.6;
+}
+.vazio-arquivos p + p {
+  margin-top: 0.5rem;
+  font-size: var(--texto-pequeno);
+}
+.filtro-arquivos {
+  margin-block: 1rem;
+}
+.retorno-arquivos {
+  color: var(--sucesso);
+  background: var(--sucesso-fundo);
+  padding: 1rem;
+}
+.linha-historico {
+  list-style: none;
+  margin: 1.5rem 0;
+  padding: 0;
+}
+.linha-historico li {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1rem;
+  border-left: 2px solid var(--borda);
+  border-bottom: 1px solid var(--borda);
+  overflow-wrap: anywhere;
+}
+.linha-historico time,
+.linha-historico span {
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+}
+
+.titulo-arquivos {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+}
+.titulo-arquivos h3 {
+  margin: 0;
+}
+.orientacao-anexo {
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+  line-height: 1.6;
+}
+.resumo-sessoes-paciente {
+  padding: 1rem;
+  margin-block: 1rem;
+  border-left: 3px solid var(--destaque);
+  background: var(--superficie);
+}
+.sessao-historico-paciente {
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+}
+.sessao-historico-paciente span {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 0.25rem;
+}
+.contagens-sessoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-block: 0.75rem;
+  font-weight: 700;
+}
+.resumo-sessoes-paciente p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.sessao-historico-paciente summary {
+  cursor: pointer;
+  min-height: 2.75rem;
+  font-weight: 600;
+}

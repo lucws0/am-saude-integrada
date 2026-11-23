@@ -1,0 +1,104 @@
+.novo-agendamento {
+  margin-top: 2rem;
+}
+.novo-agendamento fieldset {
+  min-width: 0;
+  margin: 0 0 1.5rem;
+}
+.novo-agendamento legend {
+  font-size: 1.15rem;
+  font-weight: 700;
+  padding-inline: 0.5rem;
+}
+.grade-agendamento {
+  display: grid;
+  gap: 1.25rem;
+}
+.grade-agendamento > * {
+  min-width: 0;
+}
+.grade-agendamento input,
+.grade-agendamento select,
+.grade-agendamento textarea {
+  width: 100%;
+  min-width: 0;
+}
+.ajuda-agendamento {
+  color: var(--texto-secundario);
+  font-size: 0.9rem;
+  margin-block: 0.5rem 0;
+}
+.acoes-agendamento {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.erro-agendamento {
+  padding: 1rem;
+  border: 2px solid var(--texto);
+  border-radius: var(--raio-pequeno);
+}
+.novo-agendamento .painel-paciente > .ui-botao,
+.novo-agendamento .painel-paciente > a {
+  margin: 0.75rem 0.75rem 0 0;
+}
+@media (min-width: 50rem) {
+  .grade-agendamento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pagina-pacientes:has(.novo-agendamento) .cabecalho nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+.resumo-agendamento {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  margin-block: 1.5rem;
+}
+.resumo-agendamento dt {
+  font-weight: 700;
+}
+.resumo-agendamento dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.opcao-recorrencia {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  margin-block: 1rem;
+  font-weight: 600;
+}
+.datas-recorrencia {
+  padding-left: 1.5rem;
+  max-height: 24rem;
+  overflow: auto;
+}
+.datas-recorrencia li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--borda);
+}
+.datas-recorrencia span {
+  display: block;
+  margin-top: 0.25rem;
+  overflow-wrap: anywhere;
+}
+.previa-recorrencia {
+  margin-top: 1.5rem;
+}
+.previa-recorrencia h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+.datas-recorrencia:focus-visible {
+  outline: 3px solid var(--texto);
+  outline-offset: 4px;
+}

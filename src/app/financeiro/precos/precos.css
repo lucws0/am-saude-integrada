@@ -1,0 +1,184 @@
+.painel-precos {
+  margin-top: var(--espaco-6);
+  max-width: 76rem;
+}
+.painel-precos p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.painel-precos h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.painel-precos h3 {
+  font-weight: 700;
+}
+.painel-precos label {
+  font-weight: 700;
+}
+.painel-precos :is(input, select, button) {
+  font: inherit;
+  min-height: 44px;
+  border: 1px solid var(--borda-controle);
+  border-radius: var(--raio-pequeno);
+  padding: var(--espaco-3);
+  color: var(--texto);
+  background: var(--superficie-elevada);
+  max-width: 100%;
+}
+.painel-precos :is(input:not([type="checkbox"]), select) {
+  width: 100%;
+  min-width: 0;
+}
+.painel-precos :is(button, input, select):focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+.painel-precos button {
+  cursor: pointer;
+}
+.painel-precos button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.painel-precos fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--espaco-3);
+  min-width: 0;
+}
+.painel-precos .primario-precos {
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+  font-weight: 700;
+}
+.painel-precos .primario-precos:hover:not(:disabled) {
+  background: var(--destaque-hover);
+}
+.orientacao-precos {
+  background: var(--superficie);
+  padding: var(--espaco-5);
+  border-inline-start: 4px solid var(--destaque);
+  margin-bottom: var(--espaco-5);
+}
+.filtro-precos {
+  display: grid;
+  gap: var(--espaco-3);
+  max-width: 36rem;
+  margin-bottom: var(--espaco-5);
+}
+.grade-precos {
+  display: grid;
+  gap: var(--espaco-6);
+  align-items: start;
+}
+.editor-precos,
+.simulacao-precos {
+  padding: var(--espaco-5);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-elevada);
+  min-width: 0;
+}
+.editor-precos h2 {
+  margin-bottom: var(--espaco-3);
+}
+.fuso-precos {
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+  margin-block: var(--espaco-3);
+}
+.conferencia-precos {
+  display: flex;
+  gap: var(--espaco-3);
+  align-items: flex-start;
+}
+.painel-precos .conferencia-precos input {
+  min-height: 1.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  margin-top: var(--espaco-1);
+}
+.acoes-precos,
+.titulo-precos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  align-items: center;
+  justify-content: space-between;
+}
+.lista-regras-preco {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--espaco-4);
+  margin-block: var(--espaco-4);
+}
+.lista-regras-preco li {
+  padding: var(--espaco-5);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-elevada);
+  min-width: 0;
+}
+.valor-preco {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-block: var(--espaco-3);
+}
+.situacao-preco {
+  padding: var(--espaco-1) var(--espaco-2);
+  background: var(--superficie);
+  border-radius: var(--raio-pequeno);
+  font-size: var(--texto-pequeno);
+}
+.simulacao-precos {
+  margin-top: var(--espaco-6);
+}
+.simulacao-precos form {
+  margin-top: var(--espaco-4);
+  max-width: 36rem;
+}
+.resultado-preco {
+  display: grid;
+  gap: var(--espaco-3);
+  background: var(--superficie);
+  padding: var(--espaco-4);
+  margin-top: var(--espaco-4);
+}
+.resultado-preco dt {
+  font-weight: 700;
+}
+.resultado-preco dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.painel-precos .somente-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.painel-precos :is(.erro-prontuario, .sucesso-prontuario) {
+  padding: var(--espaco-4);
+  border-inline-start: 4px solid currentColor;
+  margin-block: var(--espaco-4);
+}
+.painel-precos .erro-prontuario {
+  color: var(--perigo);
+  background: var(--perigo-fundo);
+}
+.painel-precos .sucesso-prontuario {
+  color: var(--sucesso);
+  background: var(--sucesso-fundo);
+}
+@media (min-width: 1024px) {
+  .grade-precos {
+    grid-template-columns: minmax(20rem, 0.95fr) minmax(0, 1.05fr);
+  }
+}
