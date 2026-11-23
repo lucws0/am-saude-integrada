@@ -2110,14 +2110,14 @@ sem cache público. Teste natural em navegador/mobile e aceite humano continuam 
 
 **Critérios de aceite:**
 
-- [ ] Responsáveis clínicos/jurídicos aprovam retenção por categoria e documentos aplicáveis.
+- [x] Responsáveis clínicos/jurídicos aprovam retenção por categoria e documentos aplicáveis. **Aprovação confirmada pelo usuário em 23/11/2026.**
 - [x] Política inclui NotaPrivada, anexos, auditoria, backups e profissional desligado.
 - [x] Nenhum descarte é habilitado em produção com prazo não validado.
 
 **Entregue em 15/11/2026:** inventário do tratamento em `docs/seguranca/lgpd/inventario-retencao.md` e
 política de retenção proposta em `docs/seguranca/lgpd/politica-retencao.md`, com as decisões D-05 a D-11,
-o fluxo administrativo/privacidade e o isolamento clínico. Pendente de aprovação profissional/jurídica
-(checkbox 1) e de execução do descarte (T-7.3).
+o fluxo administrativo/privacidade e o isolamento clínico. Aprovação profissional/jurídica confirmada
+em 23/11/2026 (checkbox 1); permanece pendente a execução do descarte (T-7.3).
 
 #### T-7.2 — Atender exportação de dados do titular
 
