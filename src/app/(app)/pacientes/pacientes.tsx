@@ -104,8 +104,15 @@ export function Pacientes({
   const buscaId = useRef(0);
   useEffect(() => {
     if (!abrirNovo || modo !== "novo") return;
-    const quadro = requestAnimationFrame(() => document.getElementById("pac-nome")?.focus());
-    return () => cancelAnimationFrame(quadro);
+    // O shell foca o h1 na troca de rota; o segundo quadro garante que o campo venha depois.
+    let segundo: number | undefined;
+    const primeiro = requestAnimationFrame(() => {
+      segundo = requestAnimationFrame(() => document.getElementById("pac-nome")?.focus());
+    });
+    return () => {
+      cancelAnimationFrame(primeiro);
+      if (segundo !== undefined) cancelAnimationFrame(segundo);
+    };
   }, [abrirNovo, modo]);
   async function buscar(evento?: FormEvent, depois?: string | null, filtros = { termo, situacao }) {
     evento?.preventDefault();
