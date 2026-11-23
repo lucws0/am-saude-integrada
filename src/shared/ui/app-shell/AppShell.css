@@ -263,6 +263,10 @@
   gap: 0.85rem;
   min-width: 0;
 }
+/* Os atalhos e o avatar têm largura fixa: quem se adapta é a trilha à esquerda. */
+.shell-topo-direita {
+  flex-shrink: 0;
+}
 .shell-abrir-menu {
   display: none;
   align-items: center;
