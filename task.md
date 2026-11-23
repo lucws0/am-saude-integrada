@@ -2208,6 +2208,14 @@ integração ao restore físico, inventário externo completo e retenção de ba
 por isso o critério de backup permanece aberto, sem apresentar exclusão lógica como eliminação
 definitiva.
 
+**23/11 — Retomada e verificação no código atual:** com D-08 aprovada em T-7.1, testes e
+documentação do ensaio foram recuperados para `/tmp/opencode/t7-3/` (fora do Git) e executados
+contra o `main`: **46/46 testes unitários aprovados**, incluindo a ordem
+restore → reaplicação → conferência e o fail-closed da etapa de reaplicação; o ensaio sintético
+`recuperacao-completa` terminou com `sucesso: true`. O critério continua aberto: faltam integração
+ao restore físico, inventário externo completo e tratamento de objetos S3/quarentena. A exclusão
+lógica segue registrada como arquivo administrativo, não como eliminação definitiva.
+
 #### T-7.4 — Reforçar segurança de aplicação e infraestrutura
 
 **Descrição:** Revisar ameaças, headers, XSS/CSRF, injeção, abuso, sessões, cache, dependências e acesso operacional.
