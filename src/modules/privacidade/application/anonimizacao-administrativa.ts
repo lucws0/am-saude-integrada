@@ -61,13 +61,15 @@ async function atualizarCadastro(
 }
 
 async function atualizarContatos(tx: Tx, pacienteId: string) {
+  // CHECK(telefone IS NOT NULL OR email IS NOT NULL) e CHECK(NOT emergencia OR telefone IS NOT NULL):
+  // o telefone recebe o mesmo marcador fixo, sem valor original nem chave de reversão.
   return tx.$executeRaw`
     UPDATE "ContatoPaciente" SET
       nome=${MARCADOR_NOME}, parentesco=${IDENTIDADE_ANONIMIZADA},
-      telefone=NULL, email=NULL, "atualizadoEm"=clock_timestamp()
+      telefone=${IDENTIDADE_ANONIMIZADA}, email=NULL, "atualizadoEm"=clock_timestamp()
     WHERE "pacienteId"=${pacienteId}::uuid
       AND (nome<>${MARCADOR_NOME} OR parentesco<>${IDENTIDADE_ANONIMIZADA}
-        OR telefone IS NOT NULL OR email IS NOT NULL)`;
+        OR telefone<>${IDENTIDADE_ANONIMIZADA} OR email IS NOT NULL)`;
 }
 
 async function atualizarRepresentacao(tx: Tx, pacienteId: string) {

@@ -2262,7 +2262,7 @@ trigger), bloqueio de edição/reativação de cadastros anonimizados, filtro e 
 “Anonimizado” na interface, e etapa obrigatória `anonimizacao` no ensaio de
 recuperação antes da conferência final. Anexos continuam com o descarte S3 existente;
 triggers, registros clínicos finalizados, consentimentos, eventos imutáveis e
-obrigações financeiras não foram alterados. Validação: **82/82 testes** (8 arquivos),
+obrigações financeiras não foram alterados. Validação: **90/90 testes** (9 arquivos),
 `npm run typecheck` EXIT=0, `npm run build` EXIT=0 e ensaio sintético `sucesso: true`
 com 8 etapas. Evidências em `/tmp/opencode/qa/t7-3-*`; plano revisado em
 `/tmp/opencode/t7-3/docs/privacidade/anonimizacao-plano.md`. Nenhum banco, bucket,
@@ -2270,6 +2270,21 @@ chave, dado real, migration ou worker foi tocado. Limitação documentada: um re
 para snapshot anterior à anonimização não tem como localizar os alvos sem trilha de
 UUIDs — esse cenário deve ser recusado e repetido manualmente em slot autorizado.
 T-7.3 permanece aberto.
+
+**23/11 — Integração da anonimização em PostgreSQL sintético (PGlite):** com
+autorização ampla, o SQL real do módulo foi executado contra as 76 migrations do
+projeto em um banco efêmero e descartável, com as triggers reais ativas. A prova
+encontrou um `CHECK` em `ContatoPaciente` que proibia zerar telefone e e-mail
+simultaneamente; o módulo passou a gravar o marcador fixo `anonimizado` no telefone,
+sem valor original nem chave de reversão. Os 7 testes de integração confirmaram
+`tituacao`/`arquivamento`, `preservar_representacao`, auditoria `verificar` da
+identidade, idempotência e reaplicação pós-restore com limpeza de linhas
+reintroduzidas. Validação final: **90/90 testes** (9 arquivos), `npm run typecheck`
+e `npm run build` EXIT=0. Evidências:
+`/tmp/opencode/qa/t7-3-anonimizacao-pglite.log` e
+`/tmp/opencode/qa/t7-3-anonimizacao-pglite-evidencia.json`. Nenhum dado real,
+bucket, banco operacional, migration, trigger ou credencial foi tocado; T-7.3
+continua aberto até restore físico, inventário externo operacional e aceite.
 
 **23/11 — QA de produção prévia após a publicação:** 13 rotas verificadas em
 navegador real nos perfis desktop, tablet e mobile, com zero erros de console/página
