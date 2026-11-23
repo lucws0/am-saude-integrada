@@ -474,6 +474,9 @@ body:has(.app-shell) :is(.pagina-acesso, .pagina-pacientes, .pagina-dashboard, .
   .shell-topo {
     gap: 0.5rem;
   }
+  .shell-topo-direita {
+    gap: 0.35rem;
+  }
   .shell-abrir-menu span {
     position: absolute;
     width: 1px;
