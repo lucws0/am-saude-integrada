@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Botao, Selo } from "@/shared/ui/componentes";
+import { Botao, EstadoTela, Selo } from "@/shared/ui/componentes";
 import { FalhaRequisicao, mutacaoJson } from "@/shared/http/cliente";
 import { formatarCentavos } from "@/modules/financeiro/domain/precos";
 import type { ListaSessoesConciliacaoLegado as Lista } from "@/modules/financeiro/application/sessoes-conciliacao-legado";
@@ -250,25 +250,25 @@ export function ConciliacaoLegado({
       )}
       <p role="status">{ocupado ? "Conferindo informações…" : aviso}</p>
       {negado ? (
-        <div className="legado-aviso">
-          <h3>Acesso à conciliação indisponível</h3>
-          <p>
-            Os dados foram ocultados. Em outra aba, restabeleça o acesso com a conta original para
-            retomar a conferência{pendente ? " e resolver o mesmo pedido" : ""}.
-          </p>
-          <Botao
-            disabled={ocupado}
-            onClick={() =>
-              void executar(async () => {
-                await acessoOriginal();
-                setNegado(false);
-                aoRestabelecer();
-              })
-            }
-          >
-            Verificar acesso e retomar
-          </Botao>
-        </div>
+        <EstadoTela
+          tipo="negado"
+          titulo="Acesso à conciliação indisponível"
+          descricao={`Os dados foram ocultados. Em outra aba, restabeleça o acesso com a conta original para retomar a conferência${pendente ? " e resolver o mesmo pedido" : ""}.`}
+          acao={
+            <Botao
+              disabled={ocupado}
+              onClick={() =>
+                void executar(async () => {
+                  await acessoOriginal();
+                  setNegado(false);
+                  aoRestabelecer();
+                })
+              }
+            >
+              Verificar acesso e retomar
+            </Botao>
+          }
+        />
       ) : concluido ? (
         <p>Confira o diagnóstico atualizado antes de iniciar outra conciliação.</p>
       ) : (

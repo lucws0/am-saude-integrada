@@ -1,8 +1,14 @@
+import { EstadoTela } from "@/shared/ui/componentes";
+
 export default function Carregando() {
   return (
     <main id="conteudo" tabIndex={-1}>
-      <h1>Condições de cobrança avulsa</h1>
-      <p role="status">Consultando condições e diagnóstico global…</p>
+      <EstadoTela
+        tipo="carregando"
+        titulo="Condições de cobrança avulsa"
+        descricao="Consultando condições e diagnóstico global…"
+        nivelTitulo={1}
+      />
     </main>
   );
 }

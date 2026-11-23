@@ -1,7 +1,14 @@
+import { EstadoTela } from "@/shared/ui/componentes";
+
 export default function Carregando() {
   return (
     <main id="conteudo" tabIndex={-1}>
-      <p role="status">Carregando conferência mensal…</p>
+      <EstadoTela
+        tipo="carregando"
+        titulo="Conferência mensal"
+        descricao="Carregando conferência mensal…"
+        nivelTitulo={1}
+      />
     </main>
   );
 }

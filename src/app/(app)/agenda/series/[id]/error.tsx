@@ -1,16 +1,25 @@
 "use client";
-import { Botao } from "@/shared/ui/componentes";
-export default function Erro({ reset }: { reset: () => void }) {
+import { Botao, EstadoTela } from "@/shared/ui/componentes";
+
+export default function Erro({ retry }: { retry: () => void }) {
   return (
-    <main id="conteudo" className="pagina-pacientes">
-      <h1>Não foi possível abrir a série</h1>
-      <p role="alert">
-        Confira seu acesso e tente novamente. Seus agendamentos continuam registrados.
-      </p>
-      <Botao onClick={reset}>Tentar novamente</Botao>
-      <p>
-        <a href="/agenda">Voltar à agenda</a>
-      </p>
+    <main id="conteudo" tabIndex={-1}>
+      <EstadoTela
+        tipo="erro"
+        titulo="Não foi possível abrir a série"
+        descricao="Confira seu acesso e tente novamente. Seus agendamentos continuam registrados."
+        nivelTitulo={1}
+        acao={
+          <>
+            <Botao aparencia="secundario" onClick={retry}>
+              Tentar novamente
+            </Botao>
+            <a className="ui-botao ui-botao--discreto" href="/agenda">
+              Voltar à agenda
+            </a>
+          </>
+        }
+      />
     </main>
   );
 }

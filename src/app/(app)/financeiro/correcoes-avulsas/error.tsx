@@ -1,11 +1,16 @@
 "use client";
-import { Botao } from "@/shared/ui/componentes";
-export default function Erro({ reset }: { reset: () => void }) {
+import { EstadoTela } from "@/shared/ui/componentes";
+
+export default function Erro({ retry }: { retry: () => void }) {
   return (
-    <main className="grade-acesso">
-      <h1>Conferência indisponível</h1>
-      <p role="alert">Não foi possível carregar os dados. Tente novamente.</p>
-      <Botao onClick={reset}>Tentar novamente</Botao>
+    <main id="conteudo" tabIndex={-1}>
+      <EstadoTela
+        tipo="erro"
+        titulo="Conferência indisponível"
+        descricao="Não foi possível carregar os dados. Tente novamente."
+        aoRecuperar={retry}
+        nivelTitulo={1}
+      />
     </main>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Botao, Selo } from "@/shared/ui/componentes";
+import { Botao, EstadoTela, Selo } from "@/shared/ui/componentes";
 import { FalhaRequisicao } from "@/shared/http/cliente";
 import { formatarCentavos } from "@/modules/financeiro/domain/precos";
 import type {
@@ -199,13 +199,11 @@ export function PainelLegado({
         />
       )}
       {negado ? (
-        <section className="legado-aviso">
-          <h2>Acesso ao diagnóstico indisponível</h2>
-          <p>
-            O conteúdo foi removido desta tela. Restabeleça seu acesso administrativo e abra
-            novamente a página.
-          </p>
-        </section>
+        <EstadoTela
+          tipo="negado"
+          titulo="Acesso ao diagnóstico indisponível"
+          descricao="O conteúdo foi removido desta tela. Restabeleça seu acesso administrativo e abra novamente a página."
+        />
       ) : (
         <>
           <div className="acoes-legado">

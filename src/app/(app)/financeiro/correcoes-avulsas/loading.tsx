@@ -1,7 +1,14 @@
+import { EstadoTela } from "@/shared/ui/componentes";
+
 export default function Carregando() {
   return (
-    <main className="grade-acesso">
-      <p role="status">Carregando a conferência avulsa…</p>
+    <main id="conteudo" tabIndex={-1}>
+      <EstadoTela
+        tipo="carregando"
+        titulo="Conferência de sessões avulsas"
+        descricao="Carregando a conferência avulsa…"
+        nivelTitulo={1}
+      />
     </main>
   );
 }

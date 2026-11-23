@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Botao } from "@/shared/ui/componentes";
+import { Botao, EstadoTela } from "@/shared/ui/componentes";
 import { FalhaRequisicao, mutacaoJson } from "@/shared/http/cliente";
 import { FormulariosCaixa } from "./formularios";
 import {
@@ -227,27 +227,34 @@ export function PainelCaixa({
         </p>
       )}
       {negado && (
-        <section className="caixa-bloco">
-          <h2>Acesso à conta original necessário</h2>
-          <p>
-            Os dados financeiros foram ocultados. Entre com a conta original em outra aba e restaure
-            o acesso aqui.
-          </p>
-          {pendente && (
-            <p>A solicitação anterior está preservada para reenvio pela conta original.</p>
-          )}
-          <Botao
-            disabled={ocupado}
-            onClick={() =>
-              void executar(async () => {
-                await carregar(data);
-                if (pedido.current) setRevisao(pedido.current);
-              })
-            }
-          >
-            Restaurar acesso
-          </Botao>
-        </section>
+        <EstadoTela
+          tipo="negado"
+          titulo="Acesso à conta original necessário"
+          descricao={
+            <>
+              Os dados financeiros foram ocultados. Entre com a conta original em outra aba e
+              restaure o acesso aqui.
+              {pendente && (
+                <span className="ui-estado-nota">
+                  A solicitação anterior está preservada para reenvio pela conta original.
+                </span>
+              )}
+            </>
+          }
+          acao={
+            <Botao
+              disabled={ocupado}
+              onClick={() =>
+                void executar(async () => {
+                  await carregar(data);
+                  if (pedido.current) setRevisao(pedido.current);
+                })
+              }
+            >
+              Restaurar acesso
+            </Botao>
+          }
+        />
       )}
       {!negado && (
         <>

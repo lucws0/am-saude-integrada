@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Botao } from "@/shared/ui/componentes";
+import { Botao, EstadoTela } from "@/shared/ui/componentes";
 import { FalhaRequisicao } from "@/shared/http/cliente";
 import { moeda } from "../financeiro/repasses/contratos";
 import { metodos } from "../financeiro/repasses/liquidacoes/contratos";
@@ -238,16 +238,16 @@ export function MeusRepasses({
         </p>
       )}
       {negado ? (
-        <section className="rp-bloco">
-          <h2>Acesso à conta original necessário</h2>
-          <p>
-            Seus valores foram ocultados. Entre com a conta original em outra aba para restaurar o
-            acesso. Se o vínculo mudou, abra uma nova consulta em Minha conta.
-          </p>
-          <Botao disabled={ocupado} onClick={() => void executar(carregar)}>
-            Restaurar acesso
-          </Botao>
-        </section>
+        <EstadoTela
+          tipo="negado"
+          titulo="Acesso à conta original necessário"
+          descricao="Seus valores foram ocultados. Entre com a conta original em outra aba para restaurar o acesso. Se o vínculo mudou, abra uma nova consulta em Minha conta."
+          acao={
+            <Botao disabled={ocupado} onClick={() => void executar(carregar)}>
+              Restaurar acesso
+            </Botao>
+          }
+        />
       ) : (
         <>
           <div className="rp-acoes">

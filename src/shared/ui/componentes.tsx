@@ -32,9 +32,19 @@ export function Selo({ tom = "neutro", children }: { tom?: Tom; children: ReactN
 export function EstadoTela({
   tipo,
   aoRecuperar,
+  titulo,
+  descricao,
+  rotuloAcao,
+  nivelTitulo = 2,
+  acao,
 }: {
-  tipo: "carregando" | "vazio" | "erro" | "negado";
-  aoRecuperar: () => void;
+  tipo: "carregando" | "vazio" | "erro" | "negado" | "sucesso";
+  aoRecuperar?: () => void;
+  titulo?: string;
+  descricao?: ReactNode;
+  rotuloAcao?: string;
+  nivelTitulo?: 1 | 2;
+  acao?: ReactNode;
 }) {
   const textos = {
     carregando: ["Carregando informações…", "Aguarde enquanto organizamos esta tela."],
@@ -50,26 +60,39 @@ export function EstadoTela({
       "Você não tem acesso a estas informações",
       "Volte à agenda ou converse com o responsável da clínica sobre seu acesso.",
     ],
+    sucesso: ["Operação concluída", "A solicitação foi concluída com sucesso."],
   } as const;
-  const [titulo, descricao] = textos[tipo];
+  const rotulos = {
+    vazio: "Limpar filtros",
+    erro: "Tentar novamente",
+    negado: "Voltar à agenda",
+    sucesso: "Continuar",
+  } as const;
+  const [tituloPadrao, descricaoPadrao] = textos[tipo];
+  const Titulo = nivelTitulo === 1 ? "h1" : "h2";
+  const acaoFinal =
+    acao ??
+    (aoRecuperar && tipo !== "carregando" ? (
+      <Botao aparencia="secundario" onClick={aoRecuperar}>
+        {rotuloAcao ?? rotulos[tipo as keyof typeof rotulos]}
+      </Botao>
+    ) : null);
   return (
-    <section className="ui-estado" aria-busy={tipo === "carregando"}>
+    <section className={`ui-estado ui-estado--${tipo}`} aria-busy={tipo === "carregando"}>
       <p className="ui-estado-marca" aria-hidden="true">
-        {tipo === "erro" ? "!" : tipo === "negado" ? "—" : "○"}
+        {tipo === "erro" ? "!" : tipo === "negado" ? "—" : tipo === "sucesso" ? "✓" : "○"}
       </p>
-      <h2>{titulo}</h2>
-      <p role={tipo === "erro" ? "alert" : "status"}>{descricao}</p>
+      <Titulo>{titulo ?? tituloPadrao}</Titulo>
+      <p role={tipo === "erro" ? "alert" : "status"}>{descricao ?? descricaoPadrao}</p>
       {tipo === "carregando" ? (
-        <div className="ui-esqueleto" aria-hidden="true" />
-      ) : (
-        <Botao aparencia="secundario" onClick={aoRecuperar}>
-          {tipo === "erro"
-            ? "Tentar novamente"
-            : tipo === "vazio"
-              ? "Limpar filtros"
-              : "Voltar à agenda"}
-        </Botao>
-      )}
+        <div className="ui-esqueleto-grupo" aria-hidden="true">
+          <span className="ui-esqueleto ui-esqueleto--titulo" />
+          <span className="ui-esqueleto" />
+          <span className="ui-esqueleto ui-esqueleto--curto" />
+        </div>
+      ) : acaoFinal ? (
+        <div className="ui-estado-acao">{acaoFinal}</div>
+      ) : null}
     </section>
   );
 }

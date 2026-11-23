@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Botao } from "@/shared/ui/componentes";
+import { Botao, EstadoTela } from "@/shared/ui/componentes";
 import { FalhaRequisicao, mutacaoJson } from "@/shared/http/cliente";
 import { instanteLocal } from "@/modules/agenda/domain/recorrencia/semanal";
 import { chavePedido, moeda } from "../contratos";
@@ -342,19 +342,26 @@ export function PainelLiquidacoes({ usuarioId, fuso }: { usuarioId: string; fuso
         </p>
       )}
       {negado ? (
-        <section className="rp-bloco">
-          <h2>Acesso à conta original necessário</h2>
-          <p>
-            Os dados financeiros foram ocultados. Entre com a conta original em outra aba e restaure
-            o acesso aqui.
-          </p>
-          {pendente && (
-            <p>A solicitação anterior está preservada para reenvio pela conta original.</p>
-          )}
-          <Botao disabled={ocupado} onClick={() => void restaurar()}>
-            Restaurar acesso
-          </Botao>
-        </section>
+        <EstadoTela
+          tipo="negado"
+          titulo="Acesso à conta original necessário"
+          descricao={
+            <>
+              Os dados financeiros foram ocultados. Entre com a conta original em outra aba e
+              restaure o acesso aqui.
+              {pendente && (
+                <span className="ui-estado-nota">
+                  A solicitação anterior está preservada para reenvio pela conta original.
+                </span>
+              )}
+            </>
+          }
+          acao={
+            <Botao disabled={ocupado} onClick={() => void restaurar()}>
+              Restaurar acesso
+            </Botao>
+          }
+        />
       ) : revisao ? (
         <section className="rp-revisao" aria-labelledby="revisao-liquidacao">
           <h2 id="revisao-liquidacao" ref={tituloRevisao} tabIndex={-1}>

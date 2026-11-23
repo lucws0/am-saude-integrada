@@ -1,10 +1,20 @@
 import Link from "next/link";
+import { EstadoTela } from "@/shared/ui/componentes";
+
 export default function NaoEncontrado() {
   return (
-    <main className="grade-acesso">
-      <h1>Conferência não disponível</h1>
-      <p>Este registro ou acesso não está disponível para sua conta.</p>
-      <Link href="/acesso">Voltar à minha conta</Link>
+    <main id="conteudo" tabIndex={-1}>
+      <EstadoTela
+        tipo="negado"
+        titulo="Conferência não disponível"
+        descricao="Este registro ou acesso não está disponível para sua conta."
+        nivelTitulo={1}
+        acao={
+          <Link className="ui-botao ui-botao--secundario" href="/acesso">
+            Voltar à minha conta
+          </Link>
+        }
+      />
     </main>
   );
 }
