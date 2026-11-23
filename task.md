@@ -2231,8 +2231,22 @@ eliminação e registra comando `descarte_objetos` auditado, com pendência em c
 storage e deduplicação por `hashConjunto`. A reaplicação também remove objetos reintroduzidos.
 Validação: **64/64 testes aprovados** (incluindo 4 de ligação pós-commit com banco falso),
 ensaio `sucesso: true`, `npm run typecheck` e `npm run build` EXIT=0. Nenhum bucket, banco,
-worker ou dado real foi tocado. O checkbox continua aberto — faltam restore físico e
-inventário externo das trilhas.
+worker ou dado real foi tocado.
+
+**23/11 — Inventário externo ampliado e runbook de restore:** o utilitário em
+`/tmp/opencode/t7-3/scripts/operacao/inventario-trilhas.ts` e o leitor comum
+`trilhas.ts` passaram a cobrir **contatos e eliminação** usando o módulo normalizado
+`src/shared/operacao/inventario-trilhas/index.ts`, com contagem por `finalidade`.
+O inventário detecta ausência, excesso, conteúdo/finalidade divergentes, symlink e
+permissões públicas. A etapa `reaplicacao` do ensaio sintético agora confere esse
+checkpoint: cenário `sucesso` aprovado e `checkpoint-divergente` falhando fechado
+antes da conferência final. Documentação em
+`/tmp/opencode/t7-3/docs/homologacao/inventario-trilhas.md` e
+`/tmp/opencode/t7-3/docs/operacao/restore-fisico-runbook.md`. Validação ampliada:
+**70/70 testes** (7 arquivos) e ensaio de restore com inventário EXIT=0. Nenhum
+banco, bucket, chave ou dado real foi tocado. O checkbox continua aberto — faltam
+restore físico em slot autorizado, armazenamento operacional das trilhas e
+anonimização real.
 
 #### T-7.4 — Reforçar segurança de aplicação e infraestrutura
 
