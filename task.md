@@ -2277,7 +2277,7 @@ projeto em um banco efêmero e descartável, com as triggers reais ativas. A pro
 encontrou um `CHECK` em `ContatoPaciente` que proibia zerar telefone e e-mail
 simultaneamente; o módulo passou a gravar o marcador fixo `anonimizado` no telefone,
 sem valor original nem chave de reversão. Os 7 testes de integração confirmaram
-`tituacao`/`arquivamento`, `preservar_representacao`, auditoria `verificar` da
+`situacao`/`arquivamento`, `preservar_representacao`, auditoria `verificar` da
 identidade, idempotência e reaplicação pós-restore com limpeza de linhas
 reintroduzidas. Validação final: **90/90 testes** (9 arquivos), `npm run typecheck`
 e `npm run build` EXIT=0. Evidências:
