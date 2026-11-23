@@ -2248,6 +2248,22 @@ banco, bucket, chave ou dado real foi tocado. O checkbox continua aberto — fal
 restore físico em slot autorizado, armazenamento operacional das trilhas e
 anonimização real.
 
+**23/11 — Plano de anonimização real (sem implementação):** levantamento estático
+do `main` confirmou que `tipo: "anonimizacao"` hoje é apenas sinônimo de
+`exclusao`: o executor não distingue os tipos e não substitui identificadores.
+Foram mapeados 42 modelos no escopo; há campos que podem ser tornados
+irreversíveis sem migration (`Paciente`, contatos, plano, matrícula e referência da
+solicitação pela via auditada), mas triggers impedem editar `Consentimento`,
+responsáveis, registros clínicos finalizados e eventos imutáveis. Portanto,
+anonimização clínica completa exigiria mudança de triggers e redação de texto
+livre — fora de escopo sem autorização. A recomendação é começar pela
+**anonimização administrativa irreversível**, com marcador `situacao='anonimizado'`
+reaplicado após restore, sem trilha que preserve o UUID original. Plano completo
+e evidência em `/tmp/opencode/t7-3/docs/privacidade/anonimizacao-plano.md` e
+`/tmp/opencode/qa/t7-3-anonimizacao-inventario.out`. Nenhuma migration, trigger,
+dado ou configuração foi alterada; aguarda-se decisão da direção entre as opções
+A (administrativa), B (clínica completa) ou C (manter rótulo atual).
+
 #### T-7.4 — Reforçar segurança de aplicação e infraestrutura
 
 **Descrição:** Revisar ameaças, headers, XSS/CSRF, injeção, abuso, sessões, cache, dependências e acesso operacional.
