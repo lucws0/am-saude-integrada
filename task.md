@@ -2295,6 +2295,24 @@ executado sobre o template vazio, listou 26 campos pendentes e recusou seguir
 (`/tmp/opencode/qa/t7-3-homologacao-inputs-template.out`). Nenhuma execução
 operacional foi iniciada; T-7.3 permanece aberto.
 
+**23/11 — Homologação isolada executada com dados sintéticos:** como o operador
+pediu que eu preenchesse os insumos, o template foi preenchido automaticamente e o
+exercício rodou em PostgreSQL 19.0 real, descartável e isolado, sem root e sem
+credencial real. O validador retornou `valido: true` com zero problemas; 76
+migrations foram aplicadas; 2 trilhas foram conferidas (`1` contato, `1`
+eliminação); a anonimização limpou cadastro, contato, representação, matrícula e
+identidade; o restore foi feito em banco distinto e vazio; linhas reintroduzidas
+simuladamente foram limpas pela reaplicação (`pacientes:1, contatos:1,
+responsaveis:1, excecoes:1, matriculas:1, identidades:1`). Resultado `sucesso:
+true`; hashes: dump `1eaf3eab…e06de4b`, manifesto de objetos `2a14815d…f5f72e`,
+inventário de trilhas `3d384300…ed9504d`. A instância foi encerrada ao final.
+Evidências: `/tmp/opencode/qa/t7-3-homologacao-local-evidencia.json` e
+`/tmp/opencode/qa/t7-3-homologacao-local-stdout.log`. Como `pg_dump`/`pg_restore`
+não existem localmente, o restore usou `CREATE DATABASE ... TEMPLATE`, o que não
+substitui a prova com dump no host autorizado. Nenhum dado real, bucket, cofre,
+worker, endpoint, migration, trigger ou credencial foi tocado. T-7.3 continua
+aberto até destino externo, prova no ambiente autorizado e aceite humano.
+
 **23/11 — QA de produção prévia após a publicação:** 13 rotas verificadas em
 navegador real nos perfis desktop, tablet e mobile, com zero erros de console/página
 não esperados e zero strings de demonstração no HTML; 9 rotas autenticadas
