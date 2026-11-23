@@ -7,7 +7,10 @@ let hashSimulado: Promise<string> | undefined;
 export { senhaValida } from "./politica-senha";
 import { senhaValida } from "./politica-senha";
 export async function gerarHashSenha(senha: string) {
-  if (!senhaValida(senha)) throw new Error("A senha deve ter entre 12 e 128 caracteres.");
+  if (!senhaValida(senha))
+    throw new Error(
+      "A senha deve ter de 8 a 128 caracteres, com ao menos uma letra maiúscula e um símbolo.",
+    );
   return hash(senha, parametros);
 }
 export async function conferirSenha(senha: string, hashSalvo: string | null) {

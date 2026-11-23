@@ -86,7 +86,7 @@ try {
     const [senha, confirmacao] = values["senha-stdin"]
       ? await senhasEntrada()
       : [
-          await lerSenha("Senha (12–128 caracteres, sem eco): "),
+          await lerSenha("Senha (8–128 caracteres, com maiúscula e símbolo, sem eco): "),
           await lerSenha("Confirme a senha: "),
         ];
     if (senha !== confirmacao) throw new Error("As senhas devem ser iguais.");

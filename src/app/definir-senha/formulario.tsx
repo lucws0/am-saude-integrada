@@ -82,14 +82,14 @@ export function DefinirSenha() {
           id="nova-senha"
           name="senha"
           type={mostrar ? "text" : "password"}
-          minLength={12}
+          minLength={8}
           maxLength={128}
           autoComplete="new-password"
           aria-describedby="ajuda-senha erro-definicao"
           required
         />
         <p id="ajuda-senha" className="orientacao-acesso">
-          Use entre 12 e 128 caracteres. Uma frase longa pode ajudar.
+          Use de 8 a 128 caracteres, com ao menos uma letra maiúscula e um símbolo.
         </p>
       </div>
       <div>
@@ -99,7 +99,7 @@ export function DefinirSenha() {
           aria-describedby="erro-definicao"
           name="confirmacao"
           type={mostrar ? "text" : "password"}
-          minLength={12}
+          minLength={8}
           maxLength={128}
           autoComplete="new-password"
           required
