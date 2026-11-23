@@ -7,6 +7,8 @@ import { obterBanco } from "../../../shared/database/client";
 import { ErroHttp, headersPrivados, lerMutacao } from "../../../shared/auth/mutacao";
 import { exigirAdminPrivacidade } from "./acesso";
 import { criarGestaoSolicitacoes } from "../application/solicitacoes";
+import { descartarObjetos } from "../application/descarte-objetos";
+import { criarStorageS3 } from "../../../shared/storage/s3";
 import { ConflitoPrivacidade } from "../domain/solicitacoes";
 const json = (valor: unknown, status = 200) =>
   Response.json(valor, { status, headers: headersPrivados });
@@ -37,7 +39,13 @@ async function preparar(req: Request) {
   return {
     ator,
     revalidar,
-    gestao: criarGestaoSolicitacoes(banco, undefined, process.env, revalidar),
+    gestao: criarGestaoSolicitacoes(
+      banco,
+      undefined,
+      process.env,
+      revalidar,
+      async (tombstone) => descartarObjetos(tombstone, await criarStorageS3()),
+    ),
   };
 }
 async function corpo(req: Request, usuarioId: string) {

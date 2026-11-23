@@ -9,6 +9,13 @@ import {
   importarTrilhaEliminacao,
   lerOrigemEliminacao,
 } from "./trilha-eliminacao";
+import {
+  hashConjuntoDescarte,
+  tombstoneDescarteObjetosSchema,
+  type PendenciaDescarteObjetos,
+  type RelatorioDescarteObjetos,
+  type TombstoneDescarteObjetos,
+} from "./descarte-objetos";
 import type { Prisma, PrismaClient } from "../../../shared/database/generated/prisma/client";
 import type { Solicitante } from "../../../shared/auth/policies/servidor";
 import { AcessoNegado } from "../../../shared/auth/policies/erros";
@@ -193,13 +200,59 @@ async function reaplicarEliminacao(tx: Tx, s: Sol, comandoOrigemId: string, cate
     comandoOrigemId,
     previstos: registro.eliminados,
     removidos: removidos.count,
+    // A reaplicação também precisa remover objetos reintroduzidos pelo restore.
+    anexosRemovidosIds: registro.anexosRemovidosIds,
   };
+}
+/** Auditoria do descarte de objetos em comando próprio, após o commit da eliminação. */
+async function registrarDescarteObjetos(
+  banco: PrismaClient,
+  ator: Solicitante,
+  tombstone: TombstoneDescarteObjetos,
+  relatorio: RelatorioDescarteObjetos | PendenciaDescarteObjetos,
+) {
+  await banco.$transaction(async (tx) => {
+    const [s] = await tx.$queryRaw<
+      Sol[]
+    >`SELECT * FROM "SolicitacaoTitular" WHERE id=${tombstone.solicitacaoId}::uuid AND "clinicaId"=${ator.clinicaId}::uuid`;
+    if (!s) throw new AcessoNegado();
+    await registrar(
+      tx,
+      ator,
+      s,
+      randomUUID(),
+      randomUUID(),
+      createHash("sha256").update(JSON.stringify(relatorio)).digest("hex"),
+      "descarte_objetos",
+      relatorio,
+    );
+  });
+}
+/** Só eliminação e reaplicação têm objetos a descartar; importação de trilha não executa. */
+function tombstoneDoResultado(resultado: unknown, clinicaId: string) {
+  if (!resultado || typeof resultado !== "object") return undefined;
+  const r = resultado as Record<string, unknown>;
+  if (
+    (r.operacao !== "eliminado" && r.operacao !== "eliminacao_reaplicada") ||
+    typeof r.id !== "string" ||
+    !Array.isArray(r.anexosRemovidosIds) ||
+    r.anexosRemovidosIds.length === 0 ||
+    r.descarteObjetos !== undefined
+  )
+    return undefined;
+  const t = tombstoneDescarteObjetosSchema.safeParse({
+    clinicaId,
+    solicitacaoId: r.id,
+    anexosRemovidosIds: r.anexosRemovidosIds,
+  });
+  return t.success ? t.data : undefined;
 }
 export function criarGestaoSolicitacoes(
   banco: PrismaClient,
   chaves: () => ChaveiroClinico = carregarChaveiro,
   env: Readonly<Record<string, string | undefined>> = process.env,
   revalidar: () => Promise<void> = async () => {},
+  descarteObjetos?: (entrada: TombstoneDescarteObjetos) => Promise<RelatorioDescarteObjetos>,
 ) {
   return {
     listar: (ator: Solicitante) =>
@@ -244,8 +297,8 @@ export function criarGestaoSolicitacoes(
           dryRun: avaliarDryRun(c.analises, c.bloqueios),
         };
       }),
-    executar: (ator: Solicitante, entrada: unknown) =>
-      banco.$transaction(
+    executar: async (ator: Solicitante, entrada: unknown) => {
+      const resposta = await banco.$transaction(
         async (tx) => {
           await exigirAdminPrivacidade(tx, ator);
           const d = comandoSchema.parse(entrada),
@@ -501,7 +554,37 @@ export function criarGestaoSolicitacoes(
           return { resultado, reutilizado: false };
         },
         { timeout: 20000 },
-      ),
+      );
+      // I/O de storage fora da transação: a eliminação e o tombstone já estão confirmados.
+      const tombstone = tombstoneDoResultado(resposta.resultado, ator.clinicaId);
+      if (!tombstone || !descarteObjetos) return resposta;
+      const hashConjunto = hashConjuntoDescarte(tombstone.anexosRemovidosIds);
+      const [jaAuditado] = await banco.$queryRaw<{ id: string }[]>`
+        SELECT id FROM "ComandoTitular"
+        WHERE "solicitacaoId"=${tombstone.solicitacaoId}::uuid AND acao='descarte_objetos'
+          AND resultado->>'hashConjunto'=${hashConjunto} LIMIT 1`;
+      if (jaAuditado) return resposta;
+      let relatorio: RelatorioDescarteObjetos | PendenciaDescarteObjetos;
+      try {
+        relatorio = await descarteObjetos(tombstone);
+      } catch {
+        // A eliminação já foi confirmada; a falha vira pendência auditada e a reaplicação
+        // remove os objetos órfãos sem reverter a decisão clínica.
+        relatorio = {
+          formato: 1,
+          escopo: "objetos_privados",
+          solicitacaoId: tombstone.solicitacaoId,
+          previstos: tombstone.anexosRemovidosIds.length,
+          pendente: true,
+        };
+      }
+      await revalidar();
+      await registrarDescarteObjetos(banco, ator, tombstone, relatorio);
+      return {
+        ...resposta,
+        resultado: { ...(resposta.resultado as Record<string, unknown>), descarteObjetos: relatorio },
+      };
+    },
     baixar: (ator: Solicitante, entrada: unknown) =>
       banco.$transaction(
         async (tx) => {

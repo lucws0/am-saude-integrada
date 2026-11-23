@@ -2223,10 +2223,16 @@ Foi construído, em `/tmp/opencode/t7-3/` (fora do Git), um adapter que deriva a
 falha fechado sem expor credenciais e é idempotente na reaplicação após restauração.
 Evidência: **60/60 testes unitários aprovados** (46 recuperados do T-7.3 + 14 novos) e ensaio
 sintético `sucesso: true`; detalhes em `/tmp/opencode/t7-3/docs/operacao/descarte-objetos.md`.
-O adapter não foi integrado ao código de produção: isso exigiria autorização para acrescentar
-`remover` ao storage, ligá-lo ao executor e auditar o resultado, sem ativar worker nem usar
-dados reais. O checkbox continua aberto — faltam também restore físico e inventário externo
-das trilhas.
+**23/11 — Integração autorizada:** com autorização explícita, o descarte passou a integrar o
+código de produção. `StoragePrivado.remover` usa `DeleteObjectCommand` com a mesma validação
+de chave; o novo módulo `src/modules/privacidade/application/descarte-objetos.ts` valida o
+tombstone e devolve relatório sanitizado; `executar` remove os objetos após o commit da
+eliminação e registra comando `descarte_objetos` auditado, com pendência em caso de falha de
+storage e deduplicação por `hashConjunto`. A reaplicação também remove objetos reintroduzidos.
+Validação: **64/64 testes aprovados** (incluindo 4 de ligação pós-commit com banco falso),
+ensaio `sucesso: true`, `npm run typecheck` e `npm run build` EXIT=0. Nenhum bucket, banco,
+worker ou dado real foi tocado. O checkbox continua aberto — faltam restore físico e
+inventário externo das trilhas.
 
 #### T-7.4 — Reforçar segurança de aplicação e infraestrutura
 

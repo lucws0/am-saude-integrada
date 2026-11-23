@@ -1,4 +1,5 @@
 import {
+  DeleteObjectCommand,
   GetBucketAclCommand,
   GetBucketPolicyStatusCommand,
   GetPublicAccessBlockCommand,
@@ -11,6 +12,8 @@ import { lerLimitado } from "./validacao";
 export interface StoragePrivado {
   gravar(chave: string, dados: Buffer): Promise<void>;
   ler(chave: string): Promise<Buffer>;
+  /** Idempotente: S3 não distingue chave ausente de exclusão concluída. */
+  remover(chave: string): Promise<void>;
 }
 export class StorageIndisponivel extends Error {
   constructor() {
@@ -115,6 +118,16 @@ export async function criarStorageS3(
             }),
             { abortSignal: AbortSignal.timeout(30_000) },
           );
+        } catch {
+          throw new StorageIndisponivel();
+        }
+      },
+      async remover(chave) {
+        try {
+          validar(chave);
+          await cliente.send(new DeleteObjectCommand({ Bucket: bucket, Key: chave }), {
+            abortSignal: AbortSignal.timeout(30_000),
+          });
         } catch {
           throw new StorageIndisponivel();
         }
