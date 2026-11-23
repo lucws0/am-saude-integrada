@@ -15,6 +15,8 @@ import {
   criarPacienteSchema,
   editarPacienteSchema,
   arquivarPacienteSchema,
+  NOME_ANONIMIZADO,
+  ehAnonimizado,
   ConflitoPaciente,
   PacienteNaoEncontrado,
 } from "../domain/paciente";
@@ -123,7 +125,11 @@ export function criarGestaoPacientes(banco: PrismaClient) {
         const b = buscaPacienteSchema.parse(entrada),
           termo = normalizarNome(b.termo);
         const where = leitura(escopo, {
-          ...(b.situacao === "todos" ? {} : { situacao: b.situacao }),
+          ...(b.situacao === "todos"
+            ? {}
+            : b.situacao === "anonimizado"
+              ? { situacao: "arquivado", nomeBusca: NOME_ANONIMIZADO }
+              : { situacao: b.situacao }),
           ...(b.depois ? { id: { gt: b.depois } } : {}),
           ...(termo
             ? cpfValido(b.termo)
@@ -194,9 +200,10 @@ export function criarGestaoPacientes(banco: PrismaClient) {
           }) as Prisma.PacienteWhereInput;
           const atual = await tx.paciente.findFirst({
             where: base,
-            select: { versao: true, nascimento: true },
+            select: { versao: true, nascimento: true, nomeBusca: true },
           });
           if (!atual) throw new PacienteNaoEncontrado();
+          if (ehAnonimizado(atual)) throw new ConflitoPaciente("PACIENTE_ANONIMIZADO");
           if (atual.versao !== versao) throw new ConflitoPaciente("VERSAO_DESATUALIZADA");
           const data = await preparar(tx, escopo.clinicaId, dados, id);
           if (atual.nascimento.getTime() !== data.nascimento.getTime())
@@ -223,8 +230,12 @@ export function criarGestaoPacientes(banco: PrismaClient) {
         const base = filtroAlteracaoPrisma(escopo, "pacienteAdministrativo", {
           id,
         }) as Prisma.PacienteWhereInput;
-        if (!(await tx.paciente.findFirst({ where: base, select: { id: true } })))
-          throw new PacienteNaoEncontrado();
+        const atual = await tx.paciente.findFirst({
+          where: base,
+          select: { id: true, nomeBusca: true },
+        });
+        if (!atual) throw new PacienteNaoEncontrado();
+        if (ehAnonimizado(atual)) throw new ConflitoPaciente("PACIENTE_ANONIMIZADO");
         if (!dados.arquivar) {
           const p = await tx.paciente.findFirstOrThrow({
             where: base,

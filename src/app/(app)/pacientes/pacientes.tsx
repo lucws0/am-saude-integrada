@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { ListaPacientes, PacienteDetalhe } from "@/modules/pacientes/application/pacientes";
-import { criarPacienteSchema, cpfValido } from "@/modules/pacientes/domain/paciente";
+import { criarPacienteSchema, cpfValido, ehAnonimizado } from "@/modules/pacientes/domain/paciente";
 import { Botao, Dialogo, Selo } from "@/shared/ui/componentes";
 import { useNotificacoes } from "@/shared/ui/notificacoes/Notificacoes";
 import { FalhaRequisicao, mutacaoJson } from "@/shared/http/cliente";
@@ -164,6 +164,7 @@ export function Pacientes({
     }
   }
   function editar(novo = false) {
+    if (paciente && ehAnonimizado(paciente)) return;
     ++consultaId.current;
     setAbrindo(false);
     setErro("");
@@ -239,7 +240,7 @@ export function Pacientes({
     }
   }
   async function arquivar() {
-    if (!paciente) return;
+    if (!paciente || ehAnonimizado(paciente)) return;
     setOcupado(true);
     setErro("");
     try {
@@ -369,6 +370,7 @@ export function Pacientes({
                 >
                   <option value="ativo">Ativos</option>
                   <option value="arquivado">Arquivados</option>
+                  <option value="anonimizado">Anonimizados</option>
                   <option value="todos">Todos</option>
                 </select>
               </div>
@@ -408,8 +410,10 @@ export function Pacientes({
                   <strong>{p.nomeSocial || p.nome}</strong>
                   {p.nomeSocial && <span>{p.nome}</span>}
                   <span>Nascimento · {dataBr(p.nascimento)}</span>
-                  <Selo tom={p.situacao === "ativo" ? "sucesso" : "neutro"}>
-                    {p.situacao === "ativo" ? "Ativo" : "Arquivado"}
+                  <Selo
+                    tom={ehAnonimizado(p) ? "aviso" : p.situacao === "ativo" ? "sucesso" : "neutro"}
+                  >
+                    {ehAnonimizado(p) ? "Anonimizado" : p.situacao === "ativo" ? "Ativo" : "Arquivado"}
                   </Selo>
                 </button>
               </li>
@@ -567,9 +571,27 @@ export function Pacientes({
           )}
           {modo === "detalhe" && paciente && (
             <>
-              <Selo tom={paciente.situacao === "ativo" ? "sucesso" : "neutro"}>
-                {paciente.situacao === "ativo" ? "Cadastro ativo" : "Cadastro arquivado"}
+              <Selo
+                tom={
+                  ehAnonimizado(paciente)
+                    ? "aviso"
+                    : paciente.situacao === "ativo"
+                      ? "sucesso"
+                      : "neutro"
+                }
+              >
+                {ehAnonimizado(paciente)
+                  ? "Identificadores anonimizados"
+                  : paciente.situacao === "ativo"
+                    ? "Cadastro ativo"
+                    : "Cadastro arquivado"}
               </Selo>
+              {ehAnonimizado(paciente) && (
+                <p className="orientacao-pacientes">
+                  Identificadores administrativos substituídos de forma irreversível. O conteúdo
+                  clínico permanece sob guarda e o cadastro não pode ser editado ou reativado.
+                </p>
+              )}
               <dl className="dados-paciente">
                 <dt>Nome completo</dt>
                 <dd>{paciente.nome}</dd>
@@ -607,7 +629,7 @@ export function Pacientes({
                     .join(" · ") || "Não informado"}
                 </dd>
               </dl>
-              {podeEditar && (
+              {podeEditar && !ehAnonimizado(paciente) && (
                 <div className="acoes-paciente">
                   <Botao
                     aparencia="secundario"
@@ -628,7 +650,7 @@ export function Pacientes({
               <Vinculos
                 key={`vinculos-${paciente.id}-${paciente.versao}`}
                 pacienteId={paciente.id}
-                podeEditar={podeEditar && !editandoComplementos}
+                podeEditar={podeEditar && !ehAnonimizado(paciente) && !editandoComplementos}
                 aoEditar={setEditandoVinculos}
                 aoAtualizar={async () => {
                   await abrir(paciente.id);
@@ -638,7 +660,7 @@ export function Pacientes({
               <Complementos
                 key={`apoio-${paciente.id}-${paciente.versao}`}
                 pacienteId={paciente.id}
-                podeEditar={podeEditar && !editandoVinculos}
+                podeEditar={podeEditar && !ehAnonimizado(paciente) && !editandoVinculos}
                 podeAutorizarExcecao={podeAutorizarExcecao}
                 aoEditar={setEditandoComplementos}
                 aoAtualizar={async () => {

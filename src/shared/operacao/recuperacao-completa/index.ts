@@ -69,6 +69,10 @@ export interface Adapters {
   reaplicacao: {
     reaplicar(): Promise<void>;
   };
+  /** Reaplica a anonimização administrativa antes da conferência final. */
+  anonimizacao: {
+    reaplicar(): Promise<void>;
+  };
 }
 type Etapa =
   | "manifesto"
@@ -77,6 +81,7 @@ type Etapa =
   | "banco-restore"
   | "objetos-restore"
   | "reaplicacao"
+  | "anonimizacao"
   | "conferencia";
 export interface Relatorio {
   escopo: "ensaio-sintetico";
@@ -122,6 +127,7 @@ export async function recuperarCompleto(entrada: unknown, adapters: Adapters): P
       for (const c of copias) await adapters.objetos.restaurar(c.o, Buffer.from(c.bytes));
     });
     await executar("reaplicacao", () => adapters.reaplicacao.reaplicar());
+    await executar("anonimizacao", () => adapters.anonimizacao.reaplicar());
     await executar("conferencia", async () => {
       await adapters.banco.conferirDestino();
       for (const c of copias)

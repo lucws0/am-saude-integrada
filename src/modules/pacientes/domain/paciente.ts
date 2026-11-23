@@ -9,6 +9,15 @@ export const normalizarNome = (s: string) =>
     .toLocaleLowerCase("pt-BR")
     .replace(/\s+/g, " ")
     .trim();
+/**
+ * Marcador irreversível da anonimização administrativa. O `CHECK` de `Paciente.situacao`
+ * só aceita `ativo`/`arquivado`; o marcador vive no nome normalizado, que é substituído
+ * por um valor fixo sem chave nem mapa de volta.
+ */
+export const NOME_ANONIMIZADO = "ANONIMIZADO";
+export const ehAnonimizado = (p: { nome?: string | null; nomeBusca?: string | null }) =>
+  p.nome === NOME_ANONIMIZADO || p.nomeBusca === NOME_ANONIMIZADO;
+
 export function cpfValido(valor: string) {
   if (!/^(\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})$/.test(valor)) return false;
   const d = valor.replace(/\D/g, "");
@@ -123,19 +132,25 @@ export const arquivarPacienteSchema = z.strictObject({
 });
 export const buscaPacienteSchema = z.strictObject({
   termo: z.string().trim().max(100).default(""),
-  situacao: z.enum(["ativo", "arquivado", "todos"]).default("ativo"),
+  situacao: z.enum(["ativo", "arquivado", "anonimizado", "todos"]).default("ativo"),
   depois: z.uuid().optional(),
 });
 export class ConflitoPaciente extends Error {
   constructor(
     public codigo:
-      "CPF_DUPLICADO" | "DUPLICIDADE_POSSIVEL" | "VERSAO_DESATUALIZADA" | "VINCULO_SOBREPOSTO",
+      | "PACIENTE_ANONIMIZADO"
+      | "CPF_DUPLICADO"
+      | "DUPLICIDADE_POSSIVEL"
+      | "VERSAO_DESATUALIZADA"
+      | "VINCULO_SOBREPOSTO",
   ) {
     super(
-      codigo === "VINCULO_SOBREPOSTO"
-        ? "Já existe vínculo deste profissional em parte do intervalo. Confira o histórico."
-        : codigo === "CPF_DUPLICADO"
-          ? "Este CPF já está cadastrado. Localize o cadastro existente, inclusive nos arquivados."
+      codigo === "PACIENTE_ANONIMIZADO"
+        ? "Este cadastro foi anonimizado e não pode mais ser editado ou reativado."
+        : codigo === "VINCULO_SOBREPOSTO"
+          ? "Já existe vínculo deste profissional em parte do intervalo. Confira o histórico."
+          : codigo === "CPF_DUPLICADO"
+            ? "Este CPF já está cadastrado. Localize o cadastro existente, inclusive nos arquivados."
           : codigo === "DUPLICIDADE_POSSIVEL"
             ? "Existe cadastro com o mesmo nome e nascimento. Revise a busca antes de confirmar outro cadastro."
             : "Este cadastro foi alterado por outra pessoa. Reabra o paciente antes de salvar novamente.",

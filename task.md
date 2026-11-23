@@ -2248,21 +2248,28 @@ banco, bucket, chave ou dado real foi tocado. O checkbox continua aberto — fal
 restore físico em slot autorizado, armazenamento operacional das trilhas e
 anonimização real.
 
-**23/11 — Plano de anonimização real (sem implementação):** levantamento estático
-do `main` confirmou que `tipo: "anonimizacao"` hoje é apenas sinônimo de
-`exclusao`: o executor não distingue os tipos e não substitui identificadores.
-Foram mapeados 42 modelos no escopo; há campos que podem ser tornados
-irreversíveis sem migration (`Paciente`, contatos, plano, matrícula e referência da
-solicitação pela via auditada), mas triggers impedem editar `Consentimento`,
-responsáveis, registros clínicos finalizados e eventos imutáveis. Portanto,
-anonimização clínica completa exigiria mudança de triggers e redação de texto
-livre — fora de escopo sem autorização. A recomendação é começar pela
-**anonimização administrativa irreversível**, com marcador `situacao='anonimizado'`
-reaplicado após restore, sem trilha que preserve o UUID original. Plano completo
-e evidência em `/tmp/opencode/t7-3/docs/privacidade/anonimizacao-plano.md` e
-`/tmp/opencode/qa/t7-3-anonimizacao-inventario.out`. Nenhuma migration, trigger,
-dado ou configuração foi alterada; aguarda-se decisão da direção entre as opções
-A (administrativa), B (clínica completa) ou C (manter rótulo atual).
+**23/11 — Anonimização administrativa irreversível (opção A autorizada):**
+levantamento estático do `main` confirmou que `tipo: "anonimizacao"` era apenas
+sinônimo de `exclusao`: o executor não distinguia os tipos e não substituía
+identificadores. Foram mapeados 42 modelos no escopo. Durante a implementação foi
+encontrado um `CHECK` em `Paciente` que só aceita `situacao IN ('ativo','arquivado')`
+e exige `arquivadoEm`/`arquivadoPorId` no arquivamento; portanto o marcador durável
+aprovado no plano (`situacao='anonimizado'`) foi substituído por `nome`/`nomeBusca`
+fixos (`ANONIMIZADO`), sem migration. Foram implementados: `anonimizarCategoria`
+(cadastro, contatos, representação, financeiro e preservação clínica), limpeza da
+identidade da solicitação pela via auditada (comando `verificar`, exigido pela
+trigger), bloqueio de edição/reativação de cadastros anonimizados, filtro e rótulo
+“Anonimizado” na interface, e etapa obrigatória `anonimizacao` no ensaio de
+recuperação antes da conferência final. Anexos continuam com o descarte S3 existente;
+triggers, registros clínicos finalizados, consentimentos, eventos imutáveis e
+obrigações financeiras não foram alterados. Validação: **82/82 testes** (8 arquivos),
+`npm run typecheck` EXIT=0, `npm run build` EXIT=0 e ensaio sintético `sucesso: true`
+com 8 etapas. Evidências em `/tmp/opencode/qa/t7-3-*`; plano revisado em
+`/tmp/opencode/t7-3/docs/privacidade/anonimizacao-plano.md`. Nenhum banco, bucket,
+chave, dado real, migration ou worker foi tocado. Limitação documentada: um restore
+para snapshot anterior à anonimização não tem como localizar os alvos sem trilha de
+UUIDs — esse cenário deve ser recusado e repetido manualmente em slot autorizado.
+T-7.3 permanece aberto.
 
 #### T-7.4 — Reforçar segurança de aplicação e infraestrutura
 

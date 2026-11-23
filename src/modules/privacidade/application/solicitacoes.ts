@@ -16,6 +16,11 @@ import {
   type RelatorioDescarteObjetos,
   type TombstoneDescarteObjetos,
 } from "./descarte-objetos";
+import {
+  anonimizarCategoria,
+  anonimizarIdentidade,
+  IDENTIDADE_ANONIMIZADA,
+} from "./anonimizacao-administrativa";
 import type { Prisma, PrismaClient } from "../../../shared/database/generated/prisma/client";
 import type { Solicitante } from "../../../shared/auth/policies/servidor";
 import { AcessoNegado } from "../../../shared/auth/policies/erros";
@@ -118,6 +123,18 @@ async function executarCategoria(
   categoria: string,
   aprovado: boolean,
 ): Promise<Record<string, unknown>> {
+  // Anonimização administrativa: identificadores estruturados são substituídos por
+  // marcadores fixos. `anexos` continua com o descarte existente (objetos S3/quarentena).
+  if (s.tipo === "anonimizacao" && categoria !== "anexos") {
+    const anonimizado = await anonimizarCategoria(
+      tx,
+      s.clinicaId,
+      s.pacienteId,
+      categoria,
+      ator.id,
+    );
+    if (anonimizado) return anonimizado;
+  }
   switch (categoria) {
     case "cadastro": {
       // Retenção administrativa suportada: arquiva o cadastro, preservando a cadeia clínica/imutável.
@@ -534,8 +551,18 @@ export function criarGestaoSolicitacoes(
                     : d.acao === "reaplicar_eliminacao"
                       ? await reaplicarEliminacao(tx, s, d.comandoOrigemId, d.categoria)
                       : await executarCategoria(tx, ator, s, d.categoria, d.acao === "executar");
+            let identidade: { jaAnonimizado: boolean; versao?: number } | undefined;
+            // A identidade é limpa somente depois que o cadastro foi anonimizado com
+            // sucesso. O comando é `verificar`, exigido pela trigger de auditoria.
+            if (s.tipo === "anonimizacao" && d.acao === "executar" && d.categoria === "cadastro") {
+              identidade = await anonimizarIdentidade(tx, s.id, ator);
+              s = await obter(tx, ator, s.id);
+            }
             extra = {
               ...resultado,
+              ...(identidade
+                ? { identidade: { ...identidade, marcador: IDENTIDADE_ANONIMIZADA } }
+                : {}),
               categoria: d.categoria,
               ...(d.acao === "executar" ||
               d.acao === "importar_trilha_contatos" ||
