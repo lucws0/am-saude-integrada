@@ -15,15 +15,6 @@ export default async function PaginaRelatorios() {
   const inicial = await carregarContextoRelatorios(await exigirIdentidade());
   return (
     <div className="pagina-pacientes pagina-dashboard">
-      <header className="cabecalho">
-        <span className="marca" aria-hidden="true">
-          am
-        </span>
-        <p>AM Saúde Integrada</p>
-        <nav aria-label="Navegação">
-          <Link href="/acesso">Minha conta</Link>
-        </nav>
-      </header>
       <main id="conteudo" tabIndex={-1}>
         <p className="especialidades">Exportação administrativa</p>
         <h1>Relatórios</h1>
@@ -39,7 +30,6 @@ export default async function PaginaRelatorios() {
         )}
         <PainelRelatorios key={inicial.usuarioId} inicial={inicial} />
       </main>
-      <footer className="rodape">AM Saúde Integrada · Relatórios</footer>
     </div>
   );
 }

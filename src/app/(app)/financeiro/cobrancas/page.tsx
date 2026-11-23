@@ -15,12 +15,8 @@ export default async function Pagina() {
   const inicial = await carregarCobrancas(await exigirIdentidade());
   return (
     <div className="pagina-pacientes pagina-cobrancas">
-      <header className="cabecalho">
-        <span className="marca" aria-hidden="true">
-          am
-        </span>
-        <p>AM Saúde Integrada</p>
-        <nav aria-label="Navegação financeira">
+      <main id="conteudo" tabIndex={-1}>
+        <nav className="acoes-pagina" aria-label="Atalhos da página">
           <Link data-sair-cobrancas href="/acesso">
             Minha conta
           </Link>
@@ -34,8 +30,6 @@ export default async function Pagina() {
             Preços e repasses
           </Link>
         </nav>
-      </header>
-      <main id="conteudo" tabIndex={-1}>
         <p className="especialidades">Gestão financeira</p>
         <h1>Cobranças</h1>
         <p className="intro-pacientes">
@@ -44,7 +38,6 @@ export default async function Pagina() {
         </p>
         <PainelCobrancas inicial={inicial} />
       </main>
-      <footer className="rodape">AM Saúde Integrada · Financeiro</footer>
     </div>
   );
 }

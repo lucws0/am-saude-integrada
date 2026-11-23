@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { exigirIdentidade } from "@/shared/auth/pagina";
 import { exigirRepasseProprio } from "@/modules/financeiro/infrastructure/repasse-proprio-pagina";
 import { MeusRepasses } from "./meus-repasses";
@@ -16,17 +15,6 @@ export default async function Pagina() {
     { profissionalId, fusoHorario } = await exigirRepasseProprio(ator);
   return (
     <div className="pagina-pacientes pagina-repasses">
-      <header className="cabecalho">
-        <span className="marca" aria-hidden="true">
-          am
-        </span>
-        <p>AM Saúde Integrada</p>
-        <nav aria-label="Navegação profissional">
-          <Link href="/acesso">Minha conta</Link>
-          <Link href="/agenda">Agenda</Link>
-          <Link href="/prontuario">Prontuários</Link>
-        </nav>
-      </header>
       <main id="conteudo" tabIndex={-1}>
         <p className="especialidades">Área do profissional · Consulta financeira</p>
         <h1>Meus repasses</h1>
@@ -40,7 +28,6 @@ export default async function Pagina() {
           fuso={fusoHorario}
         />
       </main>
-      <footer className="rodape">AM Saúde Integrada · Área do profissional</footer>
     </div>
   );
 }

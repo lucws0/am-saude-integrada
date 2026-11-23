@@ -15,21 +15,18 @@ export default async function Pagina() {
     { fusoHorario } = await exigirAcessoRepasses(ator);
   return (
     <div className="pagina-pacientes pagina-repasses">
-      <header className="cabecalho">
-        <span className="marca" aria-hidden="true">
-          am
-        </span>
-        <p>AM Saúde Integrada</p>
-        <nav aria-label="Navegação financeira">
-          <Link href="/acesso">Minha conta</Link>
-          <Link href="/financeiro/cobrancas">Cobranças</Link>
-          <Link href="/financeiro/caixa">Caixa e despesas</Link>
-          <Link href="/financeiro/repasses/mensalidades">Repasses mensais</Link>
-          <Link href="/financeiro/repasses/pacotes">Rateio de pacotes</Link>
-          <Link href="/financeiro/repasses/liquidacoes">Liquidar repasses</Link>
-        </nav>
-      </header>
       <main id="conteudo" tabIndex={-1}>
+        <nav className="acoes-pagina" aria-label="Atalhos da página">
+          <Link href="/financeiro/repasses/mensalidades">
+            Repasses mensais
+          </Link>
+          <Link href="/financeiro/repasses/pacotes">
+            Rateio de pacotes
+          </Link>
+          <Link href="/financeiro/repasses/liquidacoes">
+            Liquidar repasses
+          </Link>
+        </nav>
         <p className="especialidades">Financeiro · Comissão profissional</p>
         <h1>Apuração de repasses</h1>
         <p className="intro-pacientes">
@@ -38,7 +35,6 @@ export default async function Pagina() {
         </p>
         <PainelRepasses usuarioId={ator.id} fuso={fusoHorario} />
       </main>
-      <footer className="rodape">AM Saúde Integrada · Gestão financeira</footer>
     </div>
   );
 }

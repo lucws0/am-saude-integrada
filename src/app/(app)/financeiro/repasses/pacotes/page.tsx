@@ -18,18 +18,12 @@ export default async function Pagina() {
   const admin = await podeAdministrarPacotes(ator);
   return (
     <div className="pagina-pacientes pagina-repasses">
-      <header className="cabecalho">
-        <span className="marca" aria-hidden="true">
-          am
-        </span>
-        <p>AM Saúde Integrada</p>
-        <nav aria-label="Navegação financeira">
-          <Link href="/financeiro/repasses">Repasses</Link>
-          <Link href="/financeiro/cobrancas">Cobranças</Link>
-          <Link href="/financeiro/repasses/liquidacoes">Liquidar repasses</Link>
-        </nav>
-      </header>
       <main id="conteudo" tabIndex={-1}>
+        <nav className="acoes-pagina" aria-label="Atalhos da página">
+          <Link href="/financeiro/repasses/liquidacoes">
+            Liquidar repasses
+          </Link>
+        </nav>
         <p className="especialidades">Financeiro · Rateio de pacotes</p>
         <h1>Conferir e apurar pacote</h1>
         <p className="intro-pacientes">
@@ -38,7 +32,6 @@ export default async function Pagina() {
         </p>
         <PainelPacotes usuarioId={ator.id} admin={admin} />
       </main>
-      <footer className="rodape">AM Saúde Integrada · Gestão financeira</footer>
     </div>
   );
 }

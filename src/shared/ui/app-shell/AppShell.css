@@ -342,10 +342,33 @@
   min-width: 0;
 }
 
-/* As páginas mantêm seu próprio main#conteudo; apenas o cabeçalho e o rodapé repetidos saem. */
-body:has(.app-shell) .cabecalho,
-body:has(.app-shell) .rodape {
-  display: none;
+/* Atalhos próprios da página, preservados quando o cabeçalho repetido sai do markup. */
+.acoes-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+  margin-bottom: var(--espaco-5);
+}
+.acoes-pagina a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-redondo);
+  background: var(--superficie-elevada);
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+  text-decoration: none;
+}
+.acoes-pagina a:hover {
+  border-color: var(--destaque);
+  color: var(--texto);
+}
+.acoes-pagina a:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
 }
 body:has(.app-shell) :is(.pagina-acesso, .pagina-pacientes, .pagina-dashboard, .pagina-equipe, .ressarcimentos, .pagina-automacao-avulsas) {
   min-height: 0;

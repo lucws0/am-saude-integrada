@@ -205,9 +205,6 @@
   .pagina-equipe {
     padding: 1.25rem;
   }
-  .pagina-equipe .cabecalho {
-    flex-wrap: wrap;
-  }
   .pagina-equipe nav {
     flex-basis: 100%;
     margin-left: 0;

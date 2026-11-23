@@ -19,11 +19,12 @@ export default async function PaginaFila() {
   const inicial = await carregarContextoRelatorios(ator);
   return (
     <div className="pagina-pacientes pagina-dashboard">
-      <header className="cabecalho">
-        <p>AM Saúde Integrada</p>
-        <Link href="/relatorios">Voltar aos relatórios</Link>
-      </header>
       <main id="conteudo" tabIndex={-1}>
+        <nav className="acoes-pagina" aria-label="Atalhos da página">
+          <Link href="/relatorios">
+            Voltar aos relatórios
+          </Link>
+        </nav>
         <h1>Relatórios em segundo plano</h1>
         <p>
           Solicite uma cópia e acompanhe o preparo. Os dados refletem o momento da geração. O

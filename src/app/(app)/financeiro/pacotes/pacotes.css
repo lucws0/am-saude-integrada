@@ -178,14 +178,6 @@
   outline: 3px solid var(--foco);
   outline-offset: 4px;
 }
-.pagina-pacotes .cabecalho {
-  flex-wrap: wrap;
-}
-.pagina-pacotes .cabecalho nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espaco-4);
-}
 @media (min-width: 640px) {
   .pacotes-campos {
     grid-template-columns: repeat(2, minmax(0, 1fr));

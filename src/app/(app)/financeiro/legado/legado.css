@@ -1,8 +1,3 @@
-.pagina-legado .cabecalho nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espaco-4);
-}
 .painel-legado {
   --legado-numero: 1.5rem;
   --legado-subtitulo: 1.125rem;

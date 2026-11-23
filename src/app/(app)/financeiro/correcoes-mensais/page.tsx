@@ -58,17 +58,6 @@ export default async function Pagina({
     }).format(new Date(s));
   return (
     <div className="pagina-pacientes pagina-conferencia">
-      <header className="cabecalho">
-        <span className="marca" aria-hidden="true">
-          am
-        </span>
-        <p>AM Saúde Integrada</p>
-        <nav aria-label="Navegação financeira">
-          <Link href="/acesso">Minha conta</Link>
-          <Link href="/financeiro/mensalidades">Mensalidades</Link>
-          <Link href="/financeiro/cobrancas">Cobranças</Link>
-        </nav>
-      </header>
       <main id="conteudo" tabIndex={-1}>
         <p className="especialidades">Conferência administrativa</p>
         <h1>Correções mensais</h1>
@@ -300,7 +289,6 @@ export default async function Pagina({
           )}
         </div>
       </main>
-      <footer className="rodape">AM Saúde Integrada · Conferência mensal</footer>
     </div>
   );
 }

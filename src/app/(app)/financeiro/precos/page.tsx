@@ -15,18 +15,12 @@ export default async function Pagina() {
   const inicial = await carregarPrecos(await exigirIdentidade());
   return (
     <div className="pagina-pacientes">
-      <header className="cabecalho">
-        <span className="marca" aria-hidden="true">
-          am
-        </span>
-        <p>AM Saúde Integrada</p>
-        <nav aria-label="Navegação da conta">
+      <main id="conteudo" tabIndex={-1}>
+        <nav className="acoes-pagina" aria-label="Atalhos da página">
           <Link id="voltar-financeiro" href="/acesso">
             Minha conta
           </Link>
         </nav>
-      </header>
-      <main id="conteudo" tabIndex={-1}>
         <p className="especialidades">Configuração financeira</p>
         <h1>Preços e repasses</h1>
         <p className="intro-pacientes">
@@ -35,7 +29,6 @@ export default async function Pagina() {
         </p>
         <PainelPrecos inicial={inicial} />
       </main>
-      <footer className="rodape">AM Saúde Integrada · Configuração financeira</footer>
     </div>
   );
 }

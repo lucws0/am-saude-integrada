@@ -16,12 +16,8 @@ export default async function Pagina() {
   const inicial = await carregarMensalidades(await exigirIdentidade());
   return (
     <div className="pagina-pacientes pagina-pacotes">
-      <header className="cabecalho">
-        <span className="marca" aria-hidden="true">
-          am
-        </span>
-        <p>AM Saúde Integrada</p>
-        <nav aria-label="Navegação financeira">
+      <main id="conteudo" tabIndex={-1}>
+        <nav className="acoes-pagina" aria-label="Atalhos da página">
           <Link data-sair-mensalidades href="/acesso">
             Minha conta
           </Link>
@@ -32,8 +28,6 @@ export default async function Pagina() {
             Cobranças
           </Link>
         </nav>
-      </header>
-      <main id="conteudo" tabIndex={-1}>
         <p className="especialidades">Psicoterapia por mês</p>
         <h1>Mensalidades</h1>
         <p className="intro-pacientes">
@@ -41,7 +35,6 @@ export default async function Pagina() {
         </p>
         <PainelMensalidades inicial={inicial} />
       </main>
-      <footer className="rodape">AM Saúde Integrada · Mensalidades</footer>
     </div>
   );
 }

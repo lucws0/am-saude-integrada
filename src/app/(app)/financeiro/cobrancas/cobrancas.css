@@ -106,12 +106,6 @@
     grid-template-columns: minmax(20rem, 1fr) minmax(0, 1.1fr);
   }
 }
-.pagina-cobrancas .cabecalho nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espaco-4);
-  align-items: center;
-}
 .painel-cobrancas .ui-botao--primario {
   background: var(--destaque);
   color: var(--sobre-destaque);

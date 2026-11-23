@@ -20,17 +20,6 @@ export default async function Pagina({
   const dados = await carregarConferenciaAvulsa(await exigirIdentidade(), await searchParams);
   return (
     <div className="pagina-acesso pagina-conferencia">
-      <header className="cabecalho">
-        <span className="marca" aria-hidden="true">
-          am
-        </span>
-        <p>AM Saúde Integrada</p>
-        <nav aria-label="Navegação financeira">
-          <Link href="/acesso">Minha conta</Link>
-          <Link href="/agenda">Agenda</Link>
-          <Link href="/financeiro/cobrancas">Cobranças</Link>
-        </nav>
-      </header>
       <main id="conteudo" tabIndex={-1} className="grade-acesso">
         <div className="conferencia-mensal correcao-avulsa">
           <div>
@@ -108,7 +97,6 @@ export default async function Pagina({
           )}
         </div>
       </main>
-      <footer className="rodape">AM Saúde Integrada · Conferência avulsa</footer>
     </div>
   );
 }

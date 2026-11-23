@@ -15,12 +15,8 @@ export default async function Pagina() {
   const inicial = await carregarPacotes(await exigirIdentidade());
   return (
     <div className="pagina-pacientes pagina-pacotes">
-      <header className="cabecalho">
-        <span className="marca" aria-hidden="true">
-          am
-        </span>
-        <p>AM Saúde Integrada</p>
-        <nav aria-label="Navegação financeira">
+      <main id="conteudo" tabIndex={-1}>
+        <nav className="acoes-pagina" aria-label="Atalhos da página">
           <Link data-sair-pacotes href="/acesso">
             Minha conta
           </Link>
@@ -31,8 +27,6 @@ export default async function Pagina() {
             Cobranças
           </Link>
         </nav>
-      </header>
-      <main id="conteudo" tabIndex={-1}>
         <p className="especialidades">Sessões contratadas</p>
         <h1>Pacotes</h1>
         <p className="intro-pacientes">
@@ -40,7 +34,6 @@ export default async function Pagina() {
         </p>
         <PainelPacotes inicial={inicial} />
       </main>
-      <footer className="rodape">AM Saúde Integrada · Pacotes</footer>
     </div>
   );
 }

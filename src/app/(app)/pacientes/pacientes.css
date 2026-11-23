@@ -266,18 +266,8 @@
   color: var(--perigo);
 }
 @media (max-width: 420px) {
-  .pagina-pacientes .cabecalho {
-    flex-wrap: wrap;
-  }
   .pagina-pacientes .marca {
     flex-shrink: 0;
-  }
-  .pagina-pacientes .cabecalho p {
-    flex: 1;
-  }
-  .pagina-pacientes .cabecalho nav {
-    flex-basis: 100%;
-    margin-left: 0;
   }
 }
 .sucesso-pacientes {

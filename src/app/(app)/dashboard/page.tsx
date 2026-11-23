@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { exigirIdentidade } from "@/shared/auth/pagina";
 import { carregarContextoDashboard } from "@/modules/relatorios/infrastructure/pagina";
 import { PainelDashboard } from "./dashboard";
@@ -16,15 +15,6 @@ export default async function PaginaDashboard() {
   const contexto = await carregarContextoDashboard(ator);
   return (
     <div className="pagina-pacientes pagina-dashboard">
-      <header className="cabecalho">
-        <span className="marca" aria-hidden="true">
-          am
-        </span>
-        <p>AM Saúde Integrada</p>
-        <nav aria-label="Navegação">
-          <Link href="/acesso">Minha conta</Link>
-        </nav>
-      </header>
       <main id="conteudo" tabIndex={-1}>
         <p className="especialidades">Acompanhamento da clínica</p>
         <h1>Indicadores</h1>
@@ -34,7 +24,6 @@ export default async function PaginaDashboard() {
         </p>
         <PainelDashboard key={contexto.usuarioId} inicial={contexto} />
       </main>
-      <footer className="rodape">AM Saúde Integrada · Indicadores</footer>
     </div>
   );
 }

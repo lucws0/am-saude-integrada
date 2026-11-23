@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { exigirIdentidade } from "@/shared/auth/pagina";
 import { exigirPaginaPrivacidade } from "@/modules/privacidade/infrastructure/pagina";
 import { PainelSolicitacoes } from "./painel";
@@ -15,16 +14,6 @@ export default async function Pagina() {
   await exigirPaginaPrivacidade(ator);
   return (
     <div className="pagina-pacientes">
-      <header className="cabecalho">
-        <span className="marca" aria-hidden="true">
-          am
-        </span>
-        <p>AM Saúde Integrada</p>
-        <nav aria-label="Navegação administrativa">
-          <Link href="/acesso">Minha conta</Link>
-          <Link href="/pacientes">Pacientes</Link>
-        </nav>
-      </header>
       <main id="conteudo" tabIndex={-1}>
         <p className="especialidades">Administração · Privacidade</p>
         <h1>Solicitações do titular</h1>

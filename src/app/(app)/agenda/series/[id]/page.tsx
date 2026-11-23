@@ -26,18 +26,12 @@ export default async function Pagina({
   );
   return (
     <div className="pagina-pacientes pagina-serie">
-      <header className="cabecalho">
-        <span className="marca" aria-hidden="true">
-          am
-        </span>
-        <p>AM Saúde Integrada</p>
-        <nav aria-label="Navegação da conta">
-          <Link href="/acesso">Minha conta</Link>
-          <Link href="/agenda">Agenda</Link>
-          <Link href="/agenda/nova">Agendar sessão</Link>
-        </nav>
-      </header>
       <main id="conteudo" tabIndex={-1}>
+        <nav className="acoes-pagina" aria-label="Atalhos da página">
+          <Link href="/agenda/nova">
+            Agendar sessão
+          </Link>
+        </nav>
         <p className="especialidades">Agenda · Série semanal</p>
         <h1>Revisar série semanal</h1>
         <p className="intro-pacientes">
@@ -52,7 +46,6 @@ export default async function Pagina({
           temAbertas={temAbertas}
         />
       </main>
-      <footer className="rodape">AM Saúde Integrada · Agenda</footer>
     </div>
   );
 }

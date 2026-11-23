@@ -15,18 +15,12 @@ export default async function Pagina() {
   const { inicial, admin, profissionalId, fusoHorario } = await carregarNovoAgendamento(ator);
   return (
     <div className="pagina-pacientes">
-      <header className="cabecalho">
-        <span className="marca" aria-hidden="true">
-          am
-        </span>
-        <p>AM Saúde Integrada</p>
-        <nav aria-label="Navegação da conta">
-          <Link href="/acesso">Minha conta</Link>
-          <Link href="/agenda">Agenda</Link>
-          <Link href="/agenda/configuracao">Serviços e horários</Link>
-        </nav>
-      </header>
       <main id="conteudo" tabIndex={-1}>
+        <nav className="acoes-pagina" aria-label="Atalhos da página">
+          <Link href="/agenda/configuracao">
+            Serviços e horários
+          </Link>
+        </nav>
         <p className="especialidades">Agenda · Novo agendamento</p>
         <h1>Agendar sessão</h1>
         <p className="intro-pacientes">
@@ -40,7 +34,6 @@ export default async function Pagina() {
           fusoClinica={fusoHorario}
         />
       </main>
-      <footer className="rodape">AM Saúde Integrada · Agendamento</footer>
     </div>
   );
 }

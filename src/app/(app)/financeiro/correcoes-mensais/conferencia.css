@@ -2,14 +2,6 @@
   display: grid;
   gap: var(--espaco-5);
 }
-.pagina-conferencia .cabecalho {
-  flex-wrap: wrap;
-}
-.pagina-conferencia .cabecalho nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espaco-4);
-}
 .conferencia-mensal h3 {
   margin-top: var(--espaco-5);
   margin-bottom: var(--espaco-2);

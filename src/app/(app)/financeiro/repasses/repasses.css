@@ -1,13 +1,3 @@
-.pagina-repasses .cabecalho {
-  flex-wrap: wrap;
-  gap: var(--espaco-4);
-}
-.pagina-repasses .cabecalho nav {
-  display: flex;
-  gap: var(--espaco-5);
-  flex-wrap: wrap;
-  margin-inline-start: auto;
-}
 .painel-repasses {
   max-width: 76rem;
   margin-top: var(--espaco-5);
@@ -180,9 +170,6 @@
   .rp-lista li {
     flex-direction: column;
     align-items: start;
-  }
-  .pagina-repasses .cabecalho nav {
-    margin-inline-start: 0;
   }
 }
 .pagina-repasses h1 {

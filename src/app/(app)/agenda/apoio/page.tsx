@@ -15,18 +15,12 @@ export default async function Pagina() {
   const inicial = await carregarApoioAgenda(await exigirIdentidade());
   return (
     <div className="pagina-pacientes">
-      <header className="cabecalho">
-        <span className="marca" aria-hidden="true">
-          am
-        </span>
-        <p>AM Saúde Integrada</p>
-        <nav aria-label="Navegação da conta">
-          <Link href="/acesso">Minha conta</Link>
-          <Link href="/agenda">Agenda</Link>
-          <Link href="/agenda/nova">Agendar sessão</Link>
-        </nav>
-      </header>
       <main id="conteudo" tabIndex={-1}>
+        <nav className="acoes-pagina" aria-label="Atalhos da página">
+          <Link href="/agenda/nova">
+            Agendar sessão
+          </Link>
+        </nav>
         <p className="especialidades">Organização dos atendimentos</p>
         <h1>Bloqueios e lista de espera</h1>
         <p className="intro-pacientes">
@@ -34,7 +28,6 @@ export default async function Pagina() {
         </p>
         <ApoioAgenda inicial={inicial} />
       </main>
-      <footer className="rodape">AM Saúde Integrada · Agenda</footer>
     </div>
   );
 }

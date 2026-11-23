@@ -15,19 +15,15 @@ export default async function Pagina() {
   const inicial = await carregarRecebimentos(await exigirIdentidade());
   return (
     <div className="pagina-pacientes pagina-recebimentos">
-      <header className="cabecalho">
-        <span className="marca" aria-hidden="true">
-          am
-        </span>
-        <p>AM Saúde Integrada</p>
-        <nav aria-label="Navegação financeira">
-          <Link href="/financeiro/recibos">Prévias de recibos</Link>
+      <main id="conteudo" tabIndex={-1}>
+        <nav className="acoes-pagina" aria-label="Atalhos da página">
+          <Link href="/financeiro/recibos">
+            Prévias de recibos
+          </Link>
           <Link id="sair-recebimentos" href="/acesso">
             Minha conta
           </Link>
         </nav>
-      </header>
-      <main id="conteudo" tabIndex={-1}>
         <p className="especialidades">Controle de recebimentos</p>
         <h1>Recebimentos</h1>
         <p className="intro-pacientes">
@@ -36,7 +32,6 @@ export default async function Pagina() {
         </p>
         <PainelRecebimentos inicial={inicial} />
       </main>
-      <footer className="rodape">AM Saúde Integrada · Recebimentos</footer>
     </div>
   );
 }
