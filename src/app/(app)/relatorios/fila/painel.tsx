@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useNotificacoes } from "@/shared/ui/notificacoes/Notificacoes";
 import {
   exportarRelatorioSchema,
   type TipoRelatorio,
@@ -41,6 +42,7 @@ export function PainelFila({
     tipos: TipoRelatorio[];
   };
 }) {
+  const { notificar } = useNotificacoes();
   const [entrada, setEntrada] = useState({
     inicio: inicial.inicio,
     fim: inicial.fim,
@@ -49,7 +51,6 @@ export function PainelFila({
   });
   const [itens, setItens] = useState<Item[] | null>(null),
     [erro, setErro] = useState(""),
-    [mensagem, setMensagem] = useState(""),
     [ocupado, setOcupado] = useState(false),
     [bloqueado, setBloqueado] = useState(false);
   const trava = useRef(false),
@@ -61,7 +62,6 @@ export function PainelFila({
     trava.current = true;
     setOcupado(true);
     setErro("");
-    setMensagem("");
     const abort = new AbortController();
     controle.current = abort;
     try {
@@ -125,7 +125,7 @@ export function PainelFila({
         if (!abort.signal.aborted) {
           setItens((atual) => [novo, ...(atual ?? []).filter((x) => x.id !== novo.id)]);
           pedido.current = null;
-          setMensagem(
+          notificar(
             "Solicitação registrada. Você pode sair desta página e voltar para acompanhar.",
           );
         }
@@ -140,7 +140,7 @@ export function PainelFila({
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        setMensagem("Download solicitado. Confira o arquivo no seu dispositivo.");
+        notificar("Download solicitado. Confira o arquivo no seu dispositivo.");
       }
     } catch (e) {
       if (!abort.signal.aborted) setErro(e instanceof Error ? e.message : "Operação indisponível.");
@@ -220,7 +220,6 @@ export function PainelFila({
       </button>
       {ocupado && <p role="status">Aguarde a conclusão da solicitação…</p>}
       {erro && <p role="alert">{erro}</p>}
-      {mensagem && <p role="status">{mensagem}</p>}
       {itens?.length === 0 && (
         <p>Nenhuma solicitação disponível. Use o formulário acima para preparar um relatório.</p>
       )}

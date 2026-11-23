@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Botao, EstadoTela } from "@/shared/ui/componentes";
+import { useNotificacoes } from "@/shared/ui/notificacoes/Notificacoes";
 import { FalhaRequisicao } from "@/shared/http/cliente";
 import { moeda } from "../financeiro/repasses/contratos";
 import { metodos } from "../financeiro/repasses/liquidacoes/contratos";
@@ -27,6 +28,7 @@ export function MeusRepasses({
   profissionalId: string;
   fuso: string;
 }) {
+  const { notificar } = useNotificacoes();
   const [saldo, setSaldo] = useState<Saldo | null>(null),
     [historico, setHistorico] = useState<Historico | null>(null),
     [erroSaldo, setErroSaldo] = useState(""),
@@ -223,7 +225,7 @@ export function MeusRepasses({
         return;
       }
       setHistorico({ profissionalId, itens: [...historico.itens, ...h.itens], proximo: h.proximo });
-      setMensagem("Mais pagamentos carregados.");
+      notificar("Mais pagamentos carregados.");
       foco.current = h.itens[0] ? `meu-repasse-${h.itens[0].id}` : "historico-proprio";
     });
   }

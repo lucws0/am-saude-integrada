@@ -2,6 +2,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { mutacaoJson, FalhaRequisicao } from "@/shared/http/cliente";
+import { useNotificacoes } from "@/shared/ui/notificacoes/Notificacoes";
 import {
   PERFIS_DISPONIVEIS,
   CODIGOS_PERFIL,
@@ -11,15 +12,14 @@ import {
 
 type Lista = { usuarios: UsuarioResumo[]; proximo: string | null };
 export function Equipe({ inicial, meuId }: { inicial: Lista; meuId: string }) {
-  const [feedback, setFeedback] = useState("");
+  const { notificar } = useNotificacoes();
   const [usuarios, setUsuarios] = useState(inicial.usuarios);
   const [proximo, setProximo] = useState(inicial.proximo);
   const [carregando, setCarregando] = useState(false);
-  const [erro, setErro] = useState("");
   const [selecionado, setSelecionado] = useState<string | null>(null);
   const router = useRouter();
   function atualizar(usuario: UsuarioResumo, mensagem: string) {
-    setFeedback(mensagem);
+    notificar(mensagem);
     const antigo = usuarios.find((u) => u.id === usuario.id);
     setUsuarios((atuais) =>
       atuais.some((u) => u.id === usuario.id)
@@ -38,7 +38,6 @@ export function Equipe({ inicial, meuId }: { inicial: Lista; meuId: string }) {
   }
   function abrirEditor(id: string | null) {
     setSelecionado(id);
-    setFeedback("");
     requestAnimationFrame(() => {
       const editor = document.getElementById("editor-equipe");
       editor?.focus({ preventScroll: true });
@@ -48,7 +47,6 @@ export function Equipe({ inicial, meuId }: { inicial: Lista; meuId: string }) {
   }
   async function carregarMais() {
     setCarregando(true);
-    setErro("");
     try {
       const resposta = await fetch(`/api/usuarios?depois=${encodeURIComponent(proximo ?? "")}`, {
         cache: "no-store",
@@ -61,7 +59,7 @@ export function Equipe({ inicial, meuId }: { inicial: Lista; meuId: string }) {
       ]);
       setProximo(dados.proximo);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : "Tente novamente.");
+      notificar(e instanceof Error ? e.message : "Tente novamente.", "erro");
     } finally {
       setCarregando(false);
     }
@@ -114,9 +112,6 @@ export function Equipe({ inicial, meuId }: { inicial: Lista; meuId: string }) {
               {carregando ? "Carregando…" : "Carregar mais pessoas"}
             </button>
           )}
-          <p className="erro-acesso" role="alert">
-            {erro}
-          </p>
         </section>
         <section
           className="editor-equipe"
@@ -129,9 +124,6 @@ export function Equipe({ inicial, meuId }: { inicial: Lista; meuId: string }) {
             usuario={usuario}
             onSalvar={atualizar}
           />
-          <p role="status" className="sucesso-acesso">
-            {feedback}
-          </p>
         </section>
       </div>
     </div>

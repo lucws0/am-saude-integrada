@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useNotificacoes } from "@/shared/ui/notificacoes/Notificacoes";
 import {
   exportarRelatorioSchema,
   type TipoRelatorio,
@@ -21,6 +22,7 @@ export function PainelRelatorios({
     tipos: TipoRelatorio[];
   };
 }) {
+  const { notificar } = useNotificacoes();
   const [entrada, setEntrada] = useState({
     inicio: inicial.inicio,
     fim: inicial.fim,
@@ -94,8 +96,9 @@ export function PainelRelatorios({
       } finally {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
+      notificar("Relatório gerado e download solicitado.");
       setSucesso(
-        "Relatório gerado e download solicitado. A auditoria confirma a geração; confira a conclusão do download no seu navegador.",
+        "A auditoria confirma a geração; confira a conclusão do download no seu navegador.",
       );
     } catch {
       if (!requisicao.signal.aborted)

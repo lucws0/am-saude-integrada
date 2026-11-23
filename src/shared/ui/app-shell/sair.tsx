@@ -3,17 +3,17 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { Icone } from "@/shared/ui/icones";
+import { useNotificacoes } from "@/shared/ui/notificacoes/Notificacoes";
 
 type Props = { className?: string };
 
 export function Sair({ className = "botao-acesso" }: Props) {
   const router = useRouter();
+  const { notificar } = useNotificacoes();
   const [enviando, setEnviando] = useState(false);
-  const [erro, setErro] = useState("");
 
   async function sair() {
     setEnviando(true);
-    setErro("");
     try {
       // O cliente v4 não testa response.ok no signOut; conferir o JSON devolvido pelo servidor.
       const resposta = await signOut({ redirect: false, callbackUrl: "/login" });
@@ -22,16 +22,13 @@ export function Sair({ className = "botao-acesso" }: Props) {
       router.replace("/login");
       router.refresh();
     } catch {
-      setErro("Não foi possível encerrar a sessão. Tente novamente.");
+      notificar("Não foi possível encerrar a sessão. Tente novamente.", "erro");
       setEnviando(false);
     }
   }
 
   return (
     <div className="shell-sair-area">
-      <p role="alert" className="erro-acesso shell-sair-erro">
-        {erro}
-      </p>
       <button className={className} onClick={sair} disabled={enviando} type="button">
         <Icone nome="sair" tamanho={18} />
         {enviando ? "Saindo…" : "Sair da conta"}

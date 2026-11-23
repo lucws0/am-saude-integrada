@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Botao, EstadoTela, Selo } from "@/shared/ui/componentes";
+import { useNotificacoes } from "@/shared/ui/notificacoes/Notificacoes";
 import { FalhaRequisicao } from "@/shared/http/cliente";
 import { formatarCentavos } from "@/modules/financeiro/domain/precos";
 import type {
@@ -49,6 +50,7 @@ export function PainelLegado({
   inicial: InicialLegadoFaturamento;
   usuarioId: string;
 }) {
+  const { notificar } = useNotificacoes();
   const hidratado = useSyncExternalStore(
     assinar,
     () => true,
@@ -142,7 +144,7 @@ export function PainelLegado({
         foco.current = "itens-legado";
         setDados(atual);
         setFiltro(proximoFiltro);
-        setAviso("Diagnóstico atualizado. A consulta não autoriza ativação da política.");
+        notificar("Diagnóstico atualizado. A consulta não autoriza ativação da política.", "aviso");
       }
       setDesatualizado(false);
     } catch (e) {

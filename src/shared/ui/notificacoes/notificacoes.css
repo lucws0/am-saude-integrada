@@ -1,0 +1,118 @@
+.notificacoes {
+  position: fixed;
+  z-index: 60;
+  top: calc(var(--shell-topbar-altura, 64px) + var(--espaco-3, 0.75rem));
+  right: clamp(1rem, 2.5vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2, 0.5rem);
+  width: min(24rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+.notificacoes-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2, 0.5rem);
+}
+.notificacao {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.7rem 0.75rem;
+  border: 1px solid var(--borda);
+  border-left-width: 4px;
+  border-radius: var(--raio-medio);
+  background: var(--superficie-elevada);
+  box-shadow: var(--sombra-superficie);
+  color: var(--texto);
+  font-size: var(--texto-pequeno);
+  line-height: 1.45;
+  pointer-events: auto;
+  animation: notificacao-entrar var(--duracao-curta, 140ms) ease-out;
+}
+.notificacao p {
+  flex: 1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.notificacao-marca {
+  display: grid;
+  flex: 0 0 1.35rem;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: var(--raio-redondo);
+  font-weight: 700;
+}
+.notificacao-fechar {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -0.6rem -0.5rem -0.6rem 0;
+  border: 0;
+  border-radius: var(--raio-pequeno);
+  background: transparent;
+  color: var(--texto-secundario);
+  font: inherit;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.notificacao-fechar:hover {
+  background: var(--superficie);
+  color: var(--texto);
+}
+.notificacao-fechar:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+.notificacao--sucesso {
+  border-left-color: var(--sucesso);
+  background: var(--sucesso-fundo);
+}
+.notificacao--sucesso .notificacao-marca {
+  background: var(--sucesso);
+  color: #fff;
+}
+.notificacao--aviso {
+  border-left-color: var(--aviso);
+  background: var(--aviso-fundo);
+}
+.notificacao--aviso .notificacao-marca {
+  background: var(--aviso);
+  color: #fff;
+}
+.notificacao--erro {
+  border-left-color: var(--perigo);
+  background: var(--perigo-fundo);
+}
+.notificacao--erro .notificacao-marca {
+  background: var(--perigo);
+  color: #fff;
+}
+@keyframes notificacao-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(-0.35rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 560px) {
+  .notificacoes {
+    top: auto;
+    right: 1rem;
+    bottom: 1rem;
+    left: 1rem;
+    width: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notificacao {
+    animation: none;
+  }
+}

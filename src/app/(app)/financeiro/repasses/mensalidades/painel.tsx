@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { Botao } from "@/shared/ui/componentes";
+import { useNotificacoes } from "@/shared/ui/notificacoes/Notificacoes";
 import { mutacaoJson, FalhaRequisicao } from "@/shared/http/cliente";
 import { interpretarCentavos } from "@/modules/financeiro/domain/precos";
 import {
@@ -43,6 +44,7 @@ export function PainelMensal({
   admin: boolean;
   fuso: string;
 }) {
+  const { notificar } = useNotificacoes();
   const [entrada, setEntrada] = useState(""),
     [id, setId] = useState(""),
     [painel, setPainel] = useState<Painel | null>(null);
@@ -147,7 +149,7 @@ export function PainelMensal({
     pedido.current = null;
     setPendente(false);
     await carregar(id);
-    setAviso("Registro concluído. As fontes e posições foram atualizadas.");
+    notificar("Registro concluído. As fontes e posições foram atualizadas.");
   }
   function mudarCondicoes() {
     setPrevCond(null);

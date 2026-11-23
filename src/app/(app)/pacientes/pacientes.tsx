@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { ListaPacientes, PacienteDetalhe } from "@/modules/pacientes/application/pacientes";
 import { criarPacienteSchema, cpfValido } from "@/modules/pacientes/domain/paciente";
 import { Botao, Dialogo, Selo } from "@/shared/ui/componentes";
+import { useNotificacoes } from "@/shared/ui/notificacoes/Notificacoes";
 import { FalhaRequisicao, mutacaoJson } from "@/shared/http/cliente";
 import { dataCivil, dataValida, menorDeIdade } from "@/modules/pacientes/domain/datas";
 import { ArquivosHistorico } from "./arquivos-historico";
@@ -89,9 +90,9 @@ export function Pacientes({
     dataValida(form.nascimento) &&
     form.nascimento <= hoje &&
     menorDeIdade(form.nascimento, hoje);
+  const { notificar } = useNotificacoes();
   const [erro, setErro] = useState(""),
-    [erroLista, setErroLista] = useState(""),
-    [mensagem, setMensagem] = useState("");
+    [erroLista, setErroLista] = useState("");
   const [ocupado, setOcupado] = useState(false),
     [buscando, setBuscando] = useState(false),
     [abrindo, setAbrindo] = useState(false);
@@ -147,7 +148,6 @@ export function Pacientes({
     setModo(null);
     setPaciente(null);
     setErro("");
-    setMensagem("");
     try {
       const resposta = await fetch(`/api/pacientes/${id}`, { cache: "no-store" });
       const dados = await resposta.json();
@@ -167,7 +167,6 @@ export function Pacientes({
     ++consultaId.current;
     setAbrindo(false);
     setErro("");
-    setMensagem("");
     setErros({});
     setDuplicado(false);
     setConfirmarDuplicidade(false);
@@ -194,7 +193,6 @@ export function Pacientes({
   async function salvar(evento: FormEvent) {
     evento.preventDefault();
     setErro("");
-    setMensagem("");
     setErros({});
     const dados = {
       ...form,
@@ -231,7 +229,7 @@ export function Pacientes({
       );
       setPaciente(r.paciente);
       setModo("detalhe");
-      setMensagem(modo === "novo" ? "Paciente cadastrado." : "Cadastro atualizado.");
+      notificar(modo === "novo" ? "Paciente cadastrado." : "Cadastro atualizado.");
       await buscar(undefined, null, aplicado);
       requestAnimationFrame(() => titulo.current?.focus());
     } catch (e) {
@@ -252,7 +250,7 @@ export function Pacientes({
         { versao: paciente.versao, arquivar },
       );
       setPaciente(r.paciente);
-      setMensagem(
+      notificar(
         arquivar ? "Paciente arquivado. O histórico foi preservado." : "Cadastro reativado.",
       );
       setDialogo(false);
@@ -452,11 +450,6 @@ export function Pacientes({
                   ? paciente.nomeSocial || paciente.nome
                   : "Dados do paciente"}
           </h2>
-          {mensagem && (
-            <p className="sucesso-pacientes" role="status">
-              {mensagem}
-            </p>
-          )}
           {erro && (
             <p
               className="erro-pacientes"
@@ -639,7 +632,7 @@ export function Pacientes({
                 aoEditar={setEditandoVinculos}
                 aoAtualizar={async () => {
                   await abrir(paciente.id);
-                  setMensagem("Vínculos e decisões atualizados.");
+                  notificar("Vínculos e decisões atualizados.");
                 }}
               />
               <Complementos
@@ -650,7 +643,7 @@ export function Pacientes({
                 aoEditar={setEditandoComplementos}
                 aoAtualizar={async () => {
                   await abrir(paciente.id);
-                  setMensagem("Dados de apoio atualizados.");
+                  notificar("Dados de apoio atualizados.");
                 }}
               />
               <ArquivosHistorico

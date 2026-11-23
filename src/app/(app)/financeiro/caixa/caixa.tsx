@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Botao, EstadoTela } from "@/shared/ui/componentes";
+import { useNotificacoes } from "@/shared/ui/notificacoes/Notificacoes";
 import { FalhaRequisicao, mutacaoJson } from "@/shared/http/cliente";
 import { FormulariosCaixa } from "./formularios";
 import {
@@ -35,6 +36,7 @@ export function PainelCaixa({
   dataInicial: string;
   fuso: string;
 }) {
+  const { notificar } = useNotificacoes();
   const [data, setData] = useState(dataInicial),
     [dados, setDados] = useState<Dados | null>(null),
     [ocupado, setOcupado] = useState(true),
@@ -265,7 +267,7 @@ export function PainelCaixa({
               void executar(async () => {
                 await carregar(data);
                 setGeracao((v) => v + 1);
-                setMensagem("Dados atualizados.");
+                notificar("Dados atualizados.");
               });
             }}
           >
@@ -477,7 +479,7 @@ export function PainelCaixa({
                               proximo: h.proximo,
                             },
                           });
-                          setMensagem("Mais ajustes carregados.");
+                          notificar("Mais ajustes carregados.");
                         })
                       }
                     >
@@ -504,7 +506,7 @@ export function PainelCaixa({
                           proximo: l.proximo,
                         },
                       });
-                      setMensagem("Mais despesas carregadas.");
+                      notificar("Mais despesas carregadas.");
                     })
                   }
                 >

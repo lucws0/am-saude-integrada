@@ -13,6 +13,7 @@ import {
 import { dataCivil } from "@/modules/pacientes/domain/datas";
 import { mutacaoJson } from "@/shared/http/cliente";
 import { Botao, Selo } from "@/shared/ui/componentes";
+import { useNotificacoes } from "@/shared/ui/notificacoes/Notificacoes";
 type Tipo = "servico" | "sala" | "profissional";
 type Item = PaginaConfiguracao["itens"][number];
 type Janela = { dia: number; inicio: string; fim: string };
@@ -27,11 +28,11 @@ const dias = [
 ];
 const titulos = { servico: "Serviços", sala: "Salas", profissional: "Disponibilidade" };
 export function Configuracao({ inicial }: { inicial: PaginaConfiguracao }) {
+  const { notificar } = useNotificacoes();
   const [pagina, setPagina] = useState(inicial),
     [tipo, setTipo] = useState<Tipo>("servico"),
     [ocupado, setOcupado] = useState(false),
-    [erro, setErro] = useState(""),
-    [mensagem, setMensagem] = useState("");
+    [erro, setErro] = useState("");
   const [editor, setEditor] = useState<"servico" | "sala" | "semana" | "excecao" | null>(null),
     [id, setId] = useState<string | undefined>(),
     [versao, setVersao] = useState(0);
@@ -95,7 +96,6 @@ export function Configuracao({ inicial }: { inicial: PaginaConfiguracao }) {
     setId(item?.id);
     setVersao(item?.versao ?? 0);
     setErro("");
-    setMensagem("");
     setForm({
       nome: item?.nome ?? "",
       especialidade: item && "especialidade" in item ? item.especialidade : "psicologia",
@@ -127,7 +127,6 @@ export function Configuracao({ inicial }: { inicial: PaginaConfiguracao }) {
     e.preventDefault();
     setOcupado(true);
     setErro("");
-    setMensagem("");
     try {
       const entrada =
         editor === "servico" || editor === "sala"
@@ -162,7 +161,7 @@ export function Configuracao({ inicial }: { inicial: PaginaConfiguracao }) {
       setEditor(null);
       if (editor === "servico" || editor === "sala") await listar(tipo);
       else await consultar(profissional!);
-      setMensagem("Configuração salva. Sessões existentes permanecem com seus dados originais.");
+      notificar("Configuração salva. Sessões existentes permanecem com seus dados originais.");
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Não foi possível salvar.");
       focar();
@@ -197,11 +196,6 @@ export function Configuracao({ inicial }: { inicial: PaginaConfiguracao }) {
       {erro && (
         <p id="config-erro" tabIndex={-1} role="alert" className="aviso-apoio">
           {erro}
-        </p>
-      )}
-      {mensagem && (
-        <p role="status" className="retorno-arquivos">
-          {mensagem}
         </p>
       )}
       <div className="grade-pacientes">

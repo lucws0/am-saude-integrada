@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Botao, EstadoTela } from "@/shared/ui/componentes";
+import { useNotificacoes } from "@/shared/ui/notificacoes/Notificacoes";
 import { FalhaRequisicao, mutacaoJson } from "@/shared/http/cliente";
 import { instanteLocal } from "@/modules/agenda/domain/recorrencia/semanal";
 import { chavePedido, moeda } from "../contratos";
@@ -36,6 +37,7 @@ async function get<T>(parametros: Record<string, string>): Promise<T> {
   return j;
 }
 export function PainelLiquidacoes({ usuarioId, fuso }: { usuarioId: string; fuso: string }) {
+  const { notificar } = useNotificacoes();
   const [rascunho, setRascunho] = useState(rascunhoVazio);
   const [lista, setLista] = useState<Profissionais | null>(null),
     [dados, setDados] = useState<Dados | null>(null),
@@ -328,7 +330,7 @@ export function PainelLiquidacoes({ usuarioId, fuso }: { usuarioId: string; fuso
         setRevisao(p);
         await carregarSelecao(p.dados.profissional);
       }
-      setMensagem("Acesso à conta original restaurado.");
+      notificar("Acesso à conta original restaurado.");
     });
   }
   return (
@@ -440,7 +442,7 @@ export function PainelLiquidacoes({ usuarioId, fuso }: { usuarioId: string; fuso
               onClick={() =>
                 void executar(async () => {
                   await carregarLista();
-                  setMensagem("Profissionais atualizados.");
+                  notificar("Profissionais atualizados.");
                 })
               }
             >
@@ -487,7 +489,7 @@ export function PainelLiquidacoes({ usuarioId, fuso }: { usuarioId: string; fuso
                     });
                     await conta();
                     setLista({ itens: [...lista.itens, ...l.itens], proximo: l.proximo });
-                    setMensagem("Mais profissionais carregados.");
+                    notificar("Mais profissionais carregados.");
                     if (l.itens[0]) focoDepois.current = `profissional-${l.itens[0].id}`;
                   })
                 }
@@ -504,7 +506,7 @@ export function PainelLiquidacoes({ usuarioId, fuso }: { usuarioId: string; fuso
                   setDados(null);
                   await carregarSelecao(selecionado);
                   focoDepois.current = "saldo-liquidacao";
-                  setMensagem("Saldo atualizado.");
+                  notificar("Saldo atualizado.");
                 })
               }
             >
@@ -658,7 +660,7 @@ export function PainelLiquidacoes({ usuarioId, fuso }: { usuarioId: string; fuso
                             proximo: h.proximo,
                           },
                         });
-                        setMensagem("Mais liquidações carregadas.");
+                        notificar("Mais liquidações carregadas.");
                         focoDepois.current = h.itens[0]
                           ? `liquidacao-${h.itens[0].id}`
                           : "historico-liquidacoes";

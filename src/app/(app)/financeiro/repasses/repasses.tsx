@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Botao, EstadoTela } from "@/shared/ui/componentes";
+import { useNotificacoes } from "@/shared/ui/notificacoes/Notificacoes";
 import { FalhaRequisicao, mutacaoJson } from "@/shared/http/cliente";
 import { ValoresRepasse, HistoricoRepasse } from "./valores";
 import {
@@ -28,6 +29,7 @@ async function get<T>(url: string, parametros: Record<string, string>): Promise<
   return j;
 }
 export function PainelRepasses({ usuarioId, fuso }: { usuarioId: string; fuso: string }) {
+  const { notificar } = useNotificacoes();
   const [lista, setLista] = useState<Lista | null>(null),
     [dados, setDados] = useState<Dados | null>(null),
     [selecionada, setSelecionada] = useState<string | null>(null),
@@ -270,7 +272,7 @@ export function PainelRepasses({ usuarioId, fuso }: { usuarioId: string; fuso: s
         setRevisao(p);
         await carregarSelecao(p.corpo.cobrancaId);
       }
-      setMensagem("Acesso à conta original restaurado.");
+      notificar("Acesso à conta original restaurado.");
     });
   }
   return (
@@ -376,7 +378,7 @@ export function PainelRepasses({ usuarioId, fuso }: { usuarioId: string; fuso: s
                   onClick={() =>
                     void executar(async () => {
                       await carregarLista();
-                      setMensagem("Lista de cobranças atualizada.");
+                      notificar("Lista de cobranças atualizada.");
                     })
                   }
                 >
@@ -424,7 +426,7 @@ export function PainelRepasses({ usuarioId, fuso }: { usuarioId: string; fuso: s
                         });
                         await conta();
                         setLista({ itens: [...lista.itens, ...l.itens], proximo: l.proximo });
-                        setMensagem("Mais cobranças carregadas.");
+                        notificar("Mais cobranças carregadas.");
                         if (l.itens[0]) focoDepois.current = `cobranca-${l.itens[0].id}`;
                       })
                     }
@@ -441,7 +443,7 @@ export function PainelRepasses({ usuarioId, fuso }: { usuarioId: string; fuso: s
                       void executar(async () => {
                         await carregarSelecao(selecionada);
                         focoDepois.current = "conferencia-repasses";
-                        setMensagem("Conferência atualizada.");
+                        notificar("Conferência atualizada.");
                       })
                     }
                   >
@@ -513,7 +515,7 @@ export function PainelRepasses({ usuarioId, fuso }: { usuarioId: string; fuso: s
                             proximo: h.proximo,
                           },
                         });
-                        setMensagem("Mais registros do histórico carregados.");
+                        notificar("Mais registros do histórico carregados.");
                         focoDepois.current = h.itens[0]
                           ? `apuracao-${h.itens[0].id}`
                           : "historico-repasses";
