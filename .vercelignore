@@ -1,0 +1,4 @@
+.local
+.vercel
+node_modules
+*.log
