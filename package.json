@@ -15,7 +15,8 @@
     "start": "node --env-file-if-exists=.env.local scripts/iniciar-aplicacao.mjs",
     "typecheck": "npm run db:generate && next typegen && tsc --noEmit",
     "db:generate": "prisma generate",
-    "db:seed": "npm run db:generate && prisma db seed"
+    "db:seed": "npm run db:generate && prisma db seed",
+    "provisionar:admin": "npm run db:generate && tsx scripts/provisionar-admin.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1161.0",
