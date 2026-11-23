@@ -2304,10 +2304,19 @@ eliminação); a anonimização limpou cadastro, contato, representação, matr�
 identidade; o restore foi feito em banco distinto e vazio; linhas reintroduzidas
 simuladamente foram limpas pela reaplicação (`pacientes:1, contatos:1,
 responsaveis:1, excecoes:1, matriculas:1, identidades:1`). Resultado `sucesso:
-true`; hashes: dump `1eaf3eab…e06de4b`, manifesto de objetos `2a14815d…f5f72e`,
-inventário de trilhas `3d384300…ed9504d`. A instância foi encerrada ao final.
-Evidências: `/tmp/opencode/qa/t7-3-homologacao-local-evidencia.json` e
-`/tmp/opencode/qa/t7-3-homologacao-local-stdout.log`. Como `pg_dump`/`pg_restore`
+true`; hashes da última execução: dump `068001a0…0ecb1c`, manifesto de objetos
+`e156886f…cb33a49`, inventário de trilhas `22e356aa…b684a6a`. A instância foi
+encerrada ao final. Evidências:
+`/tmp/opencode/qa/t7-3-homologacao-local-evidencia.json` e
+`/tmp/opencode/qa/t7-3-homologacao-local-stdout.log`. O operador pediu então que
+eu montasse o ambiente de homologação; foi criado o stand-in local descartável em
+`/tmp/opencode/t7-3/ambiente/`, com armazenamento de objetos/quarentena, chaves
+históricas sintéticas e PostgreSQL controlado por
+`scripts/operacao/ambiente-postgres.sh`. A restauração por versão com chave
+histórica foi conferida e a chave atual foi recusada
+(`/tmp/opencode/t7-3/ambiente/evidencias/t7-3-objetos-cofre.json`). O executor
+fail-closed para homologação externa também ficou preparado, mas não foi rodado
+contra host externo. Como `pg_dump`/`pg_restore`
 não existem localmente, o restore usou `CREATE DATABASE ... TEMPLATE`, o que não
 substitui a prova com dump no host autorizado. Nenhum dado real, bucket, cofre,
 worker, endpoint, migration, trigger ou credencial foi tocado. T-7.3 continua
