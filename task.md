@@ -2318,9 +2318,24 @@ histórica foi conferida e a chave atual foi recusada
 fail-closed para homologação externa também ficou preparado, mas não foi rodado
 contra host externo. Como `pg_dump`/`pg_restore`
 não existem localmente, o restore usou `CREATE DATABASE ... TEMPLATE`, o que não
-substitui a prova com dump no host autorizado. Nenhum dado real, bucket, cofre,
-worker, endpoint, migration, trigger ou credencial foi tocado. T-7.3 continua
-aberto até destino externo, prova no ambiente autorizado e aceite humano.
+substitui a prova com dump no host autorizado. Nessa etapa sintética, nenhum dado
+real, bucket, cofre, worker, endpoint, migration, trigger ou credencial foi tocado.
+
+**23/11 — Acesso de produção e anonimização dos registros de teste:** o operador
+forneceu token da Vercel e confirmou explicitamente que os 2 pacientes existentes
+em produção eram registros de teste. Consulta só de leitura confirmou PostgreSQL
+18.7 (Neon), 131 tabelas, 76 migrations, 2 `Paciente`, 1 `Clínica`, 1 `Usuario`,
+zero `SolicitacaoTitular` e nenhuma linha em contatos/representação/financeiro. Na
+transação `10241`, os módulos oficiais limparam os 2 registros: nome e `nomeBusca`
+`ANONIMIZADO`, `situacao='arquivado'`, documento/telefone/e-mail nulos e versões
+3→4 e 1→2. Evidência mascarada em
+`/tmp/opencode/qa/prod-anonimizacao-evidencia.json`. Não houve restore, migration,
+trigger, worker, endpoint ou bucket tocado. O restore físico em produção continua
+sem prova — não há `pg_dump`/`pg_restore` locais nem destino autorizado — e o
+aceite humano final segue pendente; T-7.3 permanece aberto. O token da Vercel e a
+senha do banco apareceram no chat e precisam ser revogados/rotacionados; o token
+foi removido do `.env.local` e o arquivo temporário de variáveis de produção foi
+apagado.
 
 **23/11 — QA de produção prévia após a publicação:** 13 rotas verificadas em
 navegador real nos perfis desktop, tablet e mobile, com zero erros de console/página
