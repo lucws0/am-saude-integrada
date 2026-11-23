@@ -1,0 +1,176 @@
+.acesso-inicio {
+  background: var(--fundo);
+}
+.acesso-inicio-miolo {
+  width: 100%;
+  max-width: var(--shell-conteudo-max);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 3vw, 2rem) 4rem;
+  display: grid;
+  gap: clamp(2rem, 4vw, 3rem);
+}
+.acesso-boas-vindas {
+  max-width: 46rem;
+}
+.acesso-sobre-titulo {
+  margin: 0 0 0.6rem;
+  color: var(--destaque);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.acesso-boas-vindas h1 {
+  margin: 0 0 0.75rem;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.acesso-boas-vindas > p:last-child {
+  margin: 0;
+  color: var(--texto-secundario);
+  line-height: 1.6;
+}
+.acesso-secao-cabecalho {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--borda);
+}
+.acesso-secao-cabecalho h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.375rem;
+  font-weight: 400;
+}
+.acesso-secao-cabecalho p {
+  margin: 0;
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+}
+.acesso-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0.85rem;
+}
+.acesso-cartao {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 1rem;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 5.5rem;
+  padding: 1rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--superficie-elevada);
+  color: var(--texto);
+  text-decoration: none;
+  box-shadow: var(--sombra-superficie);
+  transition:
+    border-color var(--duracao-interacao) ease,
+    transform var(--duracao-interacao) ease;
+}
+.acesso-cartao:hover {
+  border-color: var(--destaque);
+  transform: translateY(-2px);
+}
+.acesso-cartao-icone {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie);
+  color: var(--destaque);
+}
+.acesso-cartao-texto {
+  min-width: 0;
+}
+.acesso-cartao-texto strong,
+.acesso-cartao-texto small {
+  display: block;
+}
+.acesso-cartao-texto strong {
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+.acesso-cartao-texto small {
+  margin-top: 0.3rem;
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+  line-height: 1.4;
+}
+.acesso-cartao-seta {
+  color: var(--destaque);
+}
+.acesso-vazio {
+  margin: 0;
+  padding: 1.25rem;
+  border: 1px dashed var(--borda-controle);
+  border-radius: var(--raio-medio);
+  background: var(--superficie);
+  color: var(--texto-secundario);
+}
+.acesso-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 0.5rem;
+}
+.acesso-linha {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) 1rem;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.75rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-elevada);
+  color: var(--texto);
+  text-decoration: none;
+}
+.acesso-linha:hover {
+  border-color: var(--destaque);
+  background: var(--superficie);
+}
+.acesso-linha > svg:first-child {
+  color: var(--destaque);
+}
+.acesso-linha > svg:last-child {
+  color: var(--texto-secundario);
+}
+.acesso-linha strong,
+.acesso-linha small {
+  display: block;
+}
+.acesso-linha strong {
+  font-size: var(--texto-base);
+}
+.acesso-linha small {
+  margin-top: 0.15rem;
+  color: var(--texto-secundario);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 560px) {
+  .acesso-inicio-miolo {
+    padding-inline: 1rem;
+  }
+  .acesso-secao-cabecalho {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .acesso-cartao {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
+  .acesso-cartao-seta {
+    display: none;
+  }
+}

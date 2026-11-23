@@ -42,4 +42,10 @@
   --fundo-overlay: #102c25a6;
   --duracao-curta: 140ms;
   --espaco-pagina: clamp(1.5rem, 6vw, 5rem);
+  --shell-lateral-largura: 260px;
+  --shell-topbar-altura: 64px;
+  --shell-conteudo-max: 1440px;
+  --foco-lateral: var(--lateral-texto);
+  --sombra-superficie: 0 0.75rem 2rem color-mix(in srgb, var(--texto) 10%, transparent);
+  --duracao-interacao: 140ms;
 }

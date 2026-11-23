@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
+import { Icone } from "@/shared/ui/icones";
 
 export function FormularioLogin() {
   const router = useRouter();
@@ -14,6 +15,7 @@ export function FormularioLogin() {
     if (erro) erroRef.current?.focus();
   }, [erro]);
   const [mostrarSenha, setMostrarSenha] = useState(false);
+
   async function entrar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     if (enviando) return;
@@ -39,9 +41,10 @@ export function FormularioLogin() {
       setEnviando(false);
     }
   }
+
   return (
     <form method="post" onSubmit={entrar} className="formulario-acesso" aria-busy={enviando}>
-      <div>
+      <div className="login-campo">
         <label htmlFor="email">E-mail</label>
         <input
           id="email"
@@ -52,10 +55,13 @@ export function FormularioLogin() {
           maxLength={254}
           autoCapitalize="none"
           spellCheck={false}
+          autoFocus
+          disabled={enviando}
           aria-describedby={erro ? "erro-login-mensagem" : undefined}
         />
       </div>
-      <div>
+
+      <div className="login-campo">
         <label htmlFor="senha">Senha</label>
         <input
           id="senha"
@@ -64,28 +70,33 @@ export function FormularioLogin() {
           autoComplete="current-password"
           required
           maxLength={128}
+          disabled={enviando}
           aria-describedby={erro ? "erro-login-mensagem" : undefined}
         />
         <button
-          className="alternar-senha"
+          className="alternar-senha login-alternar-senha"
           type="button"
           aria-pressed={mostrarSenha}
           aria-controls="senha"
-          onClick={() => setMostrarSenha(!mostrarSenha)}
+          aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+          disabled={enviando}
+          onClick={() => setMostrarSenha((valor) => !valor)}
         >
+          <Icone nome={mostrarSenha ? "olho-fechado" : "olho"} tamanho={16} />
           {mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
         </button>
       </div>
-      <details>
+
+      <details className="login-segundo-fator">
         <summary>Segundo fator, se ativado na sua conta</summary>
-        <div>
+        <div className="login-campo">
           <label htmlFor="tipoMfa">Usar</label>
           <select id="tipoMfa" name="tipoMfa" defaultValue="totp" disabled={enviando}>
             <option value="totp">Código do autenticador</option>
             <option value="recuperacao">Código de recuperação</option>
           </select>
         </div>
-        <div>
+        <div className="login-campo">
           <label htmlFor="codigoMfa">Código do segundo fator</label>
           <input
             id="codigoMfa"
@@ -99,22 +110,32 @@ export function FormularioLogin() {
           />
         </div>
       </details>
-      <p
-        id="erro-login"
-        role="alert"
-        aria-label="Erro ao entrar"
-        className="erro-acesso"
-        ref={erroRef}
-        tabIndex={-1}
-      >
-        <span id="erro-login-mensagem">{erro}</span>
-      </p>
-      <button className="botao-acesso" type="submit" disabled={enviando}>
+
+      {erro && (
+        <p
+          id="erro-login"
+          role="alert"
+          aria-label="Erro ao entrar"
+          className="erro-acesso login-erro"
+          ref={erroRef}
+          tabIndex={-1}
+        >
+          <Icone nome="aviso" tamanho={18} />
+          <span id="erro-login-mensagem">{erro}</span>
+        </p>
+      )}
+
+      <button className="botao-acesso login-botao-entrar" type="submit" disabled={enviando}>
         {enviando ? "Entrando…" : "Entrar na clínica"}
+        {!enviando && <Icone nome="seta-direita" tamanho={18} />}
       </button>
-      <Link href="/recuperar-acesso" className="link-recuperacao">
+
+      <Link href="/recuperar-acesso" className="link-recuperacao login-recuperacao">
         Esqueci minha senha
       </Link>
+      <p className="login-limite-tentativas">
+        Após várias tentativas sem sucesso, aguarde alguns minutos antes de tentar novamente.
+      </p>
     </form>
   );
 }
