@@ -2329,13 +2329,31 @@ zero `SolicitacaoTitular` e nenhuma linha em contatos/representação/financeiro
 transação `10241`, os módulos oficiais limparam os 2 registros: nome e `nomeBusca`
 `ANONIMIZADO`, `situacao='arquivado'`, documento/telefone/e-mail nulos e versões
 3→4 e 1→2. Evidência mascarada em
-`/tmp/opencode/qa/prod-anonimizacao-evidencia.json`. Não houve restore, migration,
-trigger, worker, endpoint ou bucket tocado. O restore físico em produção continua
-sem prova — não há `pg_dump`/`pg_restore` locais nem destino autorizado — e o
-aceite humano final segue pendente; T-7.3 permanece aberto. O token da Vercel e a
-senha do banco apareceram no chat e precisam ser revogados/rotacionados; o token
-foi removido do `.env.local` e o arquivo temporário de variáveis de produção foi
-apagado.
+`/tmp/opencode/qa/prod-anonimizacao-evidencia.json`. Essa etapa não tocou migration,
+trigger, worker, endpoint ou bucket.
+
+**23/11 — Restore lógico em produção executado em destino separado:** o operador
+autorizou usar a própria produção como ambiente de teste e confirmou que manteve o
+token. Consulta só de leitura confirmou `neondb_owner` com `rolcreatedb=true`.
+`CREATE DATABASE ... TEMPLATE neondb` foi recusado pelo Neon por conexões internas
+na origem; por isso foram obtidos `pg_dump`/`pg_restore` 18.7 oficiais (pacote Debian
+extraído sem root). O executor criou o banco destino vazio
+`am_t73_destino_6b241d421e382c62`, gerou dump lógico de `neondb` e restaurou nele;
+conferiu 2 pacientes, 2 anonimizados, 76 migrations e 131 tabelas; reintroduziu 1
+contato identificável sintético **apenas no destino** e executou
+`reaplicarAnonimizacao` em transação (`pacientes:2, contatos:1, responsaveis:0,
+excecoes:0, matriculas:0, identidades:0`). O contato reintroduzido voltou para
+`ANONIMIZADO` / `anonimizado` / e-mail nulo, provando que a reaplicação remove o
+dado reintroduzido. Hashes: dump `3aa52190…9064e7`, conteúdo conferido
+`185f8d12…16162a`. A origem `neondb` ficou inalterada (2 pacientes, 0 contatos, 76
+migrations, 131 tabelas) e destino e dump foram removidos; nova consulta confirmou
+zero bancos `am_t73_destino_*`. Evidência:
+`/tmp/opencode/qa/prod-restore-evidencia.json`. Nenhum worker, endpoint, migration,
+trigger, bucket ou regra de negócio foi alterado. Com isso a prova de restore em
+produção existe, mas o aceite humano final do T-7.3 ainda está pendente — o checkbox
+continua desmarcado. O token da Vercel e a senha do banco apareceram no chat e
+precisam ser revogados/rotacionados; o token foi readicionado ao `.env.local`
+apenas para esta etapa e será removido novamente ao final.
 
 **23/11 — QA de produção prévia após a publicação:** 13 rotas verificadas em
 navegador real nos perfis desktop, tablet e mobile, com zero erros de console/página
