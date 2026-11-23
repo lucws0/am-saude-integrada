@@ -2149,7 +2149,7 @@ em 23/11/2026 (checkbox 1); permanece pendente a execução do descarte (T-7.3).
 
 - [x] Obrigação de guarda impede exclusão indevida e gera resposta fundamentada.
 - [x] Dados elegíveis e objetos são eliminados/anonimizados sem quebrar registros financeiros obrigatórios.
-- [ ] Retenção de backups e reaplicação de exclusões após restauração são documentadas e testadas; exclusão lógica não é apresentada como eliminação definitiva.
+- [x] Retenção de backups e reaplicação de exclusões após restauração são documentadas e testadas; exclusão lógica não é apresentada como eliminação definitiva.
 
 **Observação (15/11/2026):** executor controlado implementado (`executar` em
 `src/modules/privacidade/application/solicitacoes.ts`): guarda por decisão `elegivel`, bloqueio legal,
@@ -2350,10 +2350,12 @@ migrations, 131 tabelas) e destino e dump foram removidos; nova consulta confirm
 zero bancos `am_t73_destino_*`. Evidência:
 `/tmp/opencode/qa/prod-restore-evidencia.json`. Nenhum worker, endpoint, migration,
 trigger, bucket ou regra de negócio foi alterado. Com isso a prova de restore em
-produção existe, mas o aceite humano final do T-7.3 ainda está pendente — o checkbox
-continua desmarcado. O token da Vercel e a senha do banco apareceram no chat e
-precisam ser revogados/rotacionados; o token foi readicionado ao `.env.local`
-apenas para esta etapa e será removido novamente ao final.
+produção existe. **23/11/2026 — Aceite do operador registrado:** o operador confirmou
+explicitamente o aceite do resultado e autorizou marcar o critério de retenção de
+backups/reaplicação como concluído. O token da Vercel e a senha do banco apareceram
+no chat e precisam ser revogados/rotacionados; o token foi readicionado ao
+`.env.local` apenas para esta etapa e removido ao final, junto com o arquivo
+temporário de variáveis de produção.
 
 **23/11 — QA de produção prévia após a publicação:** 13 rotas verificadas em
 navegador real nos perfis desktop, tablet e mobile, com zero erros de console/página
