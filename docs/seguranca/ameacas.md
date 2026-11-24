@@ -33,7 +33,7 @@
 |---|---|---|
 | S3 bloqueia sinais públicos | `src/shared/storage/s3.ts`: rejeita ACL pública, exige `PublicAccessBlock` e `PolicyStatus.IsPublic !== false` em produção; SSE `AES256` no PUT em produção; prefixo `privado/<clinica>/<anexo>`; sem presigned URL | OK no código |
 | Download/anexo revalida autorização | `src/shared/storage/anexos.ts`: nega antes de stream; revalida antes/depois de I/O; download `private, no-store`, `nosniff`, `CSP sandbox` | OK no código |
-| Keyrings clínicos/MFA/relatórios | `src/shared/crypto/campos.ts`, cofre MFA, envs `CLINICAL_KEYRING`/`RELATORIOS_KEYRING` configurados; `AM_MFA_KEYRING` ausente no env de produção puxado | **Achado médio**: confirmar intenção/uso do cofre MFA e segregação operacional |
+| Keyrings clínicos/MFA/relatórios | `src/shared/crypto/campos.ts`, cofre MFA, envs `CLINICAL_KEYRING`/`RELATORIOS_KEYRING` configurados no env de produção; cofre MFA lê `MFA_KEYRING` (`src/modules/identidade/infrastructure/mfa/configuracao.ts`) — presença não confirmada nesta inspeção por nome | **Achado médio**: confirmar presença/uso do cofre MFA e segregação operacional |
 | Verificação IAM/KMS/secret store no provedor | Não executada (sem acesso ao IAM/KMS/Vault/provider nesta etapa) | **Pendente autorizado** |
 
 ### 2.3 Autenticação, cache e abuso
@@ -51,7 +51,7 @@
 2. **413 funções públicas executáveis por PUBLIC (alto/médio, legado).** Nenhuma é `SECURITY DEFINER`, mas a exposição é desnecessária. O gate estático atual só cobre objetos novos após `20261115000000`. Exige plano de endurecimento autorizado (inventário, revogação controlada, teste de regressão) — potencialmente envolve migrations/SQL operacional.
 3. **T-4.6 — trilha de tentativas clínicas negadas (alto, aberto no `task.md:2381`).** Negações clínicas retornam erro genérico e abortam transação; auditoria atual registra operações autorizadas dentro da transação. Falta trilha durável fora da transação abortada, integrada à avaliação de abuso do invariante 9, sem falso sucesso/texto/indicação de existência de NotaPrivada. Implementação pode exigir mudança de schema/persistência; **não implementada nesta etapa**.
 4. **Verificação IAM/KMS/secret store pendente (alto, pendente autorizado).** O código de S3/keyring tem controles, mas falta evidência de IAM least-privilege, KMS/CMK policy, segregação de segredo e rotação em provedor autorizado.
-5. **`AM_MFA_KEYRING` ausente no env de produção puxado (médio, confirmar).** Pode ser escolha válida se o cofre MFA não estiver ativo nesse ambiente; precisa confirmação operacional para não confundir com lacuna de configuração.
+5. **Cofre MFA `MFA_KEYRING` não confirmado na inspeção (médio, confirmar).** O código lê `MFA_KEYRING` (não `AM_MFA_KEYRING`); a inspeção read-only não confirmou sua presença por nome. Confirmar intenção/uso no ambiente autorizado.
 
 ## 4. O que mudou nesta etapa (23/11/2026)
 

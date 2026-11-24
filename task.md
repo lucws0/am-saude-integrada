@@ -2380,7 +2380,7 @@ ou utilizada.
 
 **Achado da T-4.6:** consolidar trilha específica de tentativas clínicas negadas, sem registrar falso sucesso, texto ou indicação de existência de NotaPrivada. A trilha deve persistir fora da transação abortada e integrar a avaliação de abuso do invariante 9.
 
-**23/11/2026 — Verificação autorizada read-only:** gate de privilégios portado para o `main` e aprovado (2/2). Inspeção read-only no Neon produção confirmou 0 grants PUBLIC em tabelas, mas identificou role de app excessivamente privilegiada (`neondb_owner`, `BYPASSRLS`, membro `neon_superuser`) e 413 funções `public` executáveis por `PUBLIC`. `AM_MFA_KEYRING` ausente no env de produção puxado (confirmar intenção). Não houve alteração de DB/storage/chave/configuração. T-4.6 permanece aberto; IAM/KMS/secret store seguem pendentes de verificação no provedor autorizado.
+**23/11/2026 — Verificação autorizada read-only:** gate de privilégios portado para o `main` e aprovado (2/2). Inspeção read-only no Neon produção confirmou 0 grants PUBLIC em tabelas, mas identificou role de app excessivamente privilegiada (`neondb_owner`, `BYPASSRLS`, membro `neon_superuser`) e 413 funções `public` executáveis por `PUBLIC`. Cofre MFA (`MFA_KEYRING`) não confirmado por nome na inspeção (confirmar intenção). Não houve alteração de DB/storage/chave/configuração. T-4.6 permanece aberto; IAM/KMS/secret store seguem pendentes de verificação no provedor autorizado.
 
 #### T-7.5 — Preparar backups, rotação e restauração
 
