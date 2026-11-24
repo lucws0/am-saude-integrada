@@ -17,7 +17,7 @@
 | Verificação | Resultado | Avaliação |
 |---|---|---|
 | Grants a `PUBLIC` em tabelas `public` | 0 | OK |
-| Funções em `public` executáveis por `PUBLIC` | **413 de 422** (`SECURITY DEFINER=false` em todas as 413) | **Achado alto**: superfície desnecessária; gate atual não cobre legado |
+| Funções em `public` executáveis por `PUBLIC` | **413 → 212** em 23/11/2026 (201 revogadas em transação; 212 restantes pertencem a `cloud_admin`, extensões/infra Neon, sem permissão para revogar com a role atual; 0 `SECURITY DEFINER`) | **Achado alto parcialmente mitigado**: superfície da app reduzida; legado de extensões e gate permanecem pendentes |
 | Role de conexão da aplicação | `neondb_owner` (login, `rolcreatedb=true`, `rolcreaterole=true`, `rolreplication=true`, `rolbypassrls=true`, `rolsuper=false`, membro de `neon_superuser`) | **Achado alto**: não é least-privilege |
 | Ownership de tabelas `public` | 131/131 pertencem a `neondb_owner` | Coerente com role owner, mas reforça excesso de privilégio |
 | RLS em tabelas `public` | 0 tabelas com RLS/force RLS | Isolamento depende da aplicação; aceitável só com evidência compensatória |
@@ -48,7 +48,7 @@
 ## 3. Achados abertos (bloqueiam ou exigem decisão)
 
 1. **DB sem privilégio mínimo no runtime (alto, bloqueia 2379).** App usa `neondb_owner` com `rolbypassrls`, `rolcreatedb`, `rolcreaterole`, `rolreplication` e membership `neon_superuser`. É necessária uma estratégia autorizada: role de app separada da role de migration/admin, grants mínimos, default privileges e verificação pós-mudança. Qualquer mudança de role/grant em produção exige janela/aprovação; não foi feita.
-2. **413 funções públicas executáveis por PUBLIC (alto/médio, legado).** Nenhuma é `SECURITY DEFINER`, mas a exposição é desnecessária. O gate estático atual só cobre objetos novos após `20261115000000`. Exige plano de endurecimento autorizado (inventário, revogação controlada, teste de regressão) — potencialmente envolve migrations/SQL operacional.
+2. **212 funções públicas executáveis por PUBLIC remanescentes (médio, legado/infra).** 201 funções da app foram revogadas em 23/11/2026; 212 restantes pertencem a `cloud_admin` (extensões/infra Neon) e não puderam ser revogadas pela role atual. Nenhuma é `SECURITY DEFINER`. O gate estático atual só cobre objetos novos após `20261115000000`. Exige plano autorizado com a Neon/infra para as funções de extensão.
 3. **T-4.6 — trilha de tentativas clínicas negadas (alto, aberto no `task.md:2381`).** Negações clínicas retornam erro genérico e abortam transação; auditoria atual registra operações autorizadas dentro da transação. Falta trilha durável fora da transação abortada, integrada à avaliação de abuso do invariante 9, sem falso sucesso/texto/indicação de existência de NotaPrivada. Implementação pode exigir mudança de schema/persistência; **não implementada nesta etapa**.
 4. **Verificação IAM/KMS/secret store pendente (alto, pendente autorizado).** O código de S3/keyring tem controles, mas falta evidência de IAM least-privilege, KMS/CMK policy, segregação de segredo e rotação em provedor autorizado.
 5. **Cofre MFA `MFA_KEYRING` não confirmado na inspeção (médio, confirmar).** O código lê `MFA_KEYRING` (não `AM_MFA_KEYRING`); a inspeção read-only não confirmou sua presença por nome. Confirmar intenção/uso no ambiente autorizado.
@@ -56,8 +56,9 @@
 ## 4. O que mudou nesta etapa (23/11/2026)
 
 - Portado `tests/unit/seguranca-privilegios.test.ts` (de `a894456`) para o `main`; gate executado: 2/2.
-- Portada e atualizada esta revisão de ameaças com evidência read-only autorizada do Neon.
-- Nenhum endpoint, worker, migration, trigger, regra de negócio, role/grant, bucket, chave ou configuração de produção foi alterado.
+- Verificação read-only autorizada no Neon produção e hardening parcial autorizado: `REVOKE EXECUTE ... FROM PUBLIC` aplicado em 201 funções `public` da app (transação commitada, verificada; 413→212 executáveis por PUBLIC; 212 restantes são `cloud_admin`/extensões).
+- Portada e atualizada esta revisão de ameaças com evidência.
+- Nenhum endpoint, worker, migration, trigger, regra de negócio, bucket ou chave de aplicação foi alterado. A mudança de grants foi DDL operacional autorizada pelo operador.
 
 ## 5. Critério 2379 — decisão honesta
 
