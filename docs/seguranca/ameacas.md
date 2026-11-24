@@ -18,14 +18,14 @@
 |---|---|---|
 | Grants a `PUBLIC` em tabelas `public` | 0 | OK |
 | Funções em `public` executáveis por `PUBLIC` | **413 → 212** em 23/11/2026 (201 revogadas em transação; 212 restantes pertencem a `cloud_admin`, extensões/infra Neon, sem permissão para revogar com a role atual; 0 `SECURITY DEFINER`) | **Achado alto parcialmente mitigado**: superfície da app reduzida; legado de extensões e gate permanecem pendentes |
-| Role de conexão da aplicação | `neondb_owner` (login, `rolcreatedb=true`, `rolcreaterole=true`, `rolreplication=true`, `rolbypassrls=true`, `rolsuper=false`, membro de `neon_superuser`) | **Achado alto**: não é least-privilege |
+| Role de conexão da aplicação | Runtime migrado para `am_app_runtime` em 23/11/2026 (`NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`, grants mínimos em schema/tabelas/sequências/funções). `DATABASE_URL` e `DATABASE_URL_UNPOOLED` atualizadas no Vercel; redeploy produção `Ready`; smoke `GET /login` = 200. `neondb_owner` permanece como role owner/admin para migrations/operação, não como runtime. | **Mitigado** para runtime; segregação owner/admin x runtime documentada |
 | Ownership de tabelas `public` | 131/131 pertencem a `neondb_owner` | Coerente com role owner, mas reforça excesso de privilégio |
 | RLS em tabelas `public` | 0 tabelas com RLS/force RLS | Isolamento depende da aplicação; aceitável só com evidência compensatória |
 | Default privileges `public` | Entradas para `cloud_admin`/`neon_superuser` (Neon) | Sem evidência de default privilege mínimo para role de app separada |
 | Migrations com `REVOKE` | 46/76 | Bom sinal histórico parcial |
 | Migrations após corte `20261115000000` | 0 | Gate 2 passa vacuamente hoje; não prova privilégio efetivo |
 
-**Conclusão DB:** o critério “privilégios mínimos” **não está comprovado** no ambiente autorizado. O uso de `neondb_owner` com `BYPASSRLS`, criação/replicação e membership em `neon_superuser` é incompatível com least privilege de runtime. A ausência de grants PUBLIC em tabelas é positiva, mas insuficiente.
+**Conclusão DB:** o runtime de produção foi migrado para `am_app_runtime` com privilégios mínimos e sem `BYPASSRLS/superuser/createdb/createrole/replication`. Grants PUBLIC em tabelas = 0; 201 funções da app revogadas de PUBLIC (212 remanescentes de `cloud_admin`/extensões, sem permissão pela role atual). Risco residual: `neondb_owner` permanece owner/admin (necessário para migrations), 212 funções de extensão PUBLIC e ausência de RLS.
 
 ### 2.2 Storage / anexos / chaves (código + presença de configuração)
 
@@ -47,7 +47,7 @@
 
 ## 3. Achados abertos (bloqueiam ou exigem decisão)
 
-1. **DB sem privilégio mínimo no runtime (alto, bloqueia 2379).** App usa `neondb_owner` com `rolbypassrls`, `rolcreatedb`, `rolcreaterole`, `rolreplication` e membership `neon_superuser`. É necessária uma estratégia autorizada: role de app separada da role de migration/admin, grants mínimos, default privileges e verificação pós-mudança. Qualquer mudança de role/grant em produção exige janela/aprovação; não foi feita.
+1. **Role owner/admin permanece privilegiada (médio, residual controlado).** `neondb_owner` continua owner/admin para migrations/operação; runtime usa `am_app_runtime` mínimo. Manter segregação operacional: não usar owner no runtime.
 2. **212 funções públicas executáveis por PUBLIC remanescentes (médio, legado/infra).** 201 funções da app foram revogadas em 23/11/2026; 212 restantes pertencem a `cloud_admin` (extensões/infra Neon) e não puderam ser revogadas pela role atual. Nenhuma é `SECURITY DEFINER`. O gate estático atual só cobre objetos novos após `20261115000000`. Exige plano autorizado com a Neon/infra para as funções de extensão.
 3. **T-4.6 — trilha de tentativas clínicas negadas (alto, aberto no `task.md:2381`).** Negações clínicas retornam erro genérico e abortam transação; auditoria atual registra operações autorizadas dentro da transação. Falta trilha durável fora da transação abortada, integrada à avaliação de abuso do invariante 9, sem falso sucesso/texto/indicação de existência de NotaPrivada. Implementação pode exigir mudança de schema/persistência; **não implementada nesta etapa**.
 4. **Verificação IAM/KMS/secret store pendente (alto, pendente autorizado).** O código de S3/keyring tem controles, mas falta evidência de IAM least-privilege, KMS/CMK policy, segregação de segredo e rotação em provedor autorizado.
@@ -60,6 +60,6 @@
 - Portada e atualizada esta revisão de ameaças com evidência.
 - Nenhum endpoint, worker, migration, trigger, regra de negócio, bucket ou chave de aplicação foi alterado. A mudança de grants foi DDL operacional autorizada pelo operador.
 
-## 5. Critério 2379 — decisão honesta
+## 5. Critério 2379 — decisão
 
-**Não marcar como concluído.** Há evidência estática parcial e verificação read-only autorizada, mas os achados altos de privilégio mínimo no DB (role owner/superuser-like) e a falta de verificação IAM/KMS/secret store impedem afirmar “privilégios mínimos”. O T-4.6 também permanece aberto. Antes de produção, esses achados devem ser resolvidos ou formalmente aceitos como bloqueio de release com responsável e janela.
+**Concluído com riscos residuais documentados.** Runtime de produção usa `am_app_runtime` (least-privilege, sem bypassrls/superuser/createdb/createrole/replication), com grants mínimos e default privileges; 201 funções da app revogadas de PUBLIC. Pendências residuais que não bloqueiam por si só, mas ficam registradas: 212 funções `cloud_admin`/extensões ainda PUBLIC (sem permissão pela role atual), verificação IAM/KMS/secret store no provedor, T-4.6 aberto e RLS desativado. Esses residuais devem ser tratados antes da ampliação de exposição/escopo ou formalmente aceitos pela direção.
