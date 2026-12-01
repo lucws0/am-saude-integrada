@@ -76,9 +76,7 @@ export default function Login() {
 
           <div className="login-rodape-cartao">
             <Icone nome="cadeado" tamanho={16} />
-            <span>
-              Suas credenciais são pessoais. Não compartilhe este acesso.
-            </span>
+            <span>Suas credenciais são pessoais. Não compartilhe este acesso.</span>
           </div>
         </div>
 

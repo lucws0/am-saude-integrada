@@ -20,9 +20,7 @@ export default async function Pagina() {
     <div className="pagina-pacientes pagina-repasses">
       <main id="conteudo" tabIndex={-1}>
         <nav className="acoes-pagina" aria-label="Atalhos da página">
-          <Link href="/financeiro/repasses/liquidacoes">
-            Liquidar repasses
-          </Link>
+          <Link href="/financeiro/repasses/liquidacoes">Liquidar repasses</Link>
         </nav>
         <p className="especialidades">Financeiro · Comissão mensal</p>
         <h1>Repasses de mensalidades</h1>

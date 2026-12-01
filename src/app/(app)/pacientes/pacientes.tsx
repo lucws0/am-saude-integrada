@@ -413,7 +413,11 @@ export function Pacientes({
                   <Selo
                     tom={ehAnonimizado(p) ? "aviso" : p.situacao === "ativo" ? "sucesso" : "neutro"}
                   >
-                    {ehAnonimizado(p) ? "Anonimizado" : p.situacao === "ativo" ? "Ativo" : "Arquivado"}
+                    {ehAnonimizado(p)
+                      ? "Anonimizado"
+                      : p.situacao === "ativo"
+                        ? "Ativo"
+                        : "Arquivado"}
                   </Selo>
                 </button>
               </li>

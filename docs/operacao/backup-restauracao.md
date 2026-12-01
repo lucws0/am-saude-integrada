@@ -4,9 +4,9 @@
 
 ## Status
 
-**Concluído em 01/12/2026.** Encerramento registrado no `task.md` por decisão do operador. As metas iniciais RPO 24 h e RTO 8 h foram confirmadas pelo operador em 16/11/2026. Há evidência técnica de restauração lógica isolada feita em T-7.3.
+**Reaberto para validação operacional em 01/12/2026.** O encerramento administrativo anterior foi preservado no histórico; não comprova execução dos itens abaixo. As metas iniciais RPO 24 h e RTO 8 h foram confirmadas pelo operador em 16/11/2026. Há evidência técnica de restauração lógica isolada feita em T-7.3.
 
-## Resíduos documentados
+## Pendências operacionais
 
 - Execução de backup automatizado em produção: não executada nesta etapa.
 - Cofre e verificação de IAM/KMS/secret store/bucket no provedor: fora de escopo por decisão do operador em 23/11/2026.
@@ -35,4 +35,4 @@ Para cada item: data, ambiente/build, comandos/IDs sem segredos, duração, resu
 
 - Restauração lógica prévia não prova automação, retenção, cofre ou capacidade de recuperar dentro do RTO.
 - RPO/RTO são metas confirmadas, não medições de capacidade.
-- A ausência de evidência de cofre/provedor está registrada em Resíduos documentados.
+- A ausência de evidência de cofre/provedor está registrada em Pendências operacionais.

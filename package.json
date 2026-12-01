@@ -10,6 +10,10 @@
     "node": "24.x"
   },
   "scripts": {
+    "lint": "eslint . --max-warnings=0",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run typecheck && npm run format:check",
+    "test:unit": "vitest run --project unit",
     "dev": "next dev --webpack --hostname 127.0.0.1",
     "build": "npm run db:generate && next build && node scripts/preparar-standalone.mjs",
     "start": "node --env-file-if-exists=.env.local scripts/iniciar-aplicacao.mjs",

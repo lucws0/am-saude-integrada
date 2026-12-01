@@ -3,7 +3,6 @@ import { z } from "zod";
 import { Prisma, type PrismaClient } from "../../../shared/database/generated/prisma/client";
 import { autorizar, type Solicitante } from "../../../shared/auth/policies/servidor";
 import { predicadoSql } from "../../../shared/auth/policies/sql";
-import { AcessoNegado } from "../../../shared/auth/policies/erros";
 import { negarAcessoClinico } from "../../../shared/audit/eventos";
 import { registrarEvento } from "../../../shared/audit/eventos";
 import { cifrarPersistente } from "../../../shared/crypto/persistencia";
@@ -110,7 +109,8 @@ async function carregar(
       acaoTentada: acao,
       registroId: id,
     });
-  if (acao === "alterar") await pacienteAtivo(tx, ator, rows[0].pacienteId, recurso, "alterar", rows[0].id);
+  if (acao === "alterar")
+    await pacienteAtivo(tx, ator, rows[0].pacienteId, recurso, "alterar", rows[0].id);
   return { r: rows[0], escopo };
 }
 async function raiz(
@@ -134,7 +134,8 @@ async function raiz(
       acaoTentada: acao,
       registroId: id,
     });
-  if (acao === "criar") await pacienteAtivo(tx, ator, rows[0].pacienteId, recurso, "criar", rows[0].id);
+  if (acao === "criar")
+    await pacienteAtivo(tx, ator, rows[0].pacienteId, recurso, "criar", rows[0].id);
   return { r: rows[0], escopo };
 }
 /** Recursos fixados pelo servidor; notas nunca participam da consulta da timeline ou do registro profissional. */

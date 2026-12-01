@@ -39,12 +39,8 @@ async function preparar(req: Request) {
   return {
     ator,
     revalidar,
-    gestao: criarGestaoSolicitacoes(
-      banco,
-      undefined,
-      process.env,
-      revalidar,
-      async (tombstone) => descartarObjetos(tombstone, await criarStorageS3()),
+    gestao: criarGestaoSolicitacoes(banco, undefined, process.env, revalidar, async (tombstone) =>
+      descartarObjetos(tombstone, await criarStorageS3()),
     ),
   };
 }

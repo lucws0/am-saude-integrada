@@ -609,7 +609,10 @@ export function criarGestaoSolicitacoes(
       await registrarDescarteObjetos(banco, ator, tombstone, relatorio);
       return {
         ...resposta,
-        resultado: { ...(resposta.resultado as Record<string, unknown>), descarteObjetos: relatorio },
+        resultado: {
+          ...(resposta.resultado as Record<string, unknown>),
+          descarteObjetos: relatorio,
+        },
       };
     },
     baixar: (ator: Solicitante, entrada: unknown) =>

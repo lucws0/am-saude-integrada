@@ -2,7 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import {
+  assinarPreferenciaFinanceiro,
+  lerPreferenciaFinanceiro,
+  preferenciaFinanceiroServidor,
+  salvarPreferenciaFinanceiro,
+} from "./preferencia-financeiro";
 import { Icone } from "@/shared/ui/icones";
 import type { ContextoAppShell, ItemNavegacao } from "./contexto";
 import { Sair } from "./sair";
@@ -38,7 +52,11 @@ export function AppShell({ contexto, children }: Props) {
   const pathname = usePathname();
   const caminho = semBarraFinal(pathname);
   const [menuAberto, setMenuAberto] = useState(false);
-  const [financeiroAberto, setFinanceiroAberto] = useState(false);
+  const preferenciaFinanceiro = useSyncExternalStore(
+    assinarPreferenciaFinanceiro,
+    lerPreferenciaFinanceiro,
+    preferenciaFinanceiroServidor,
+  );
   const drawerRef = useRef<HTMLElement>(null);
   const botaoMenuRef = useRef<HTMLButtonElement>(null);
   const caminhoAnterior = useRef(caminho);
@@ -58,24 +76,20 @@ export function AppShell({ contexto, children }: Props) {
 
   const itensFinanceiro = contexto.submenus["/financeiro"] ?? [];
   const financeiroNoCaminho =
-    caminho.startsWith("/financeiro") || itensFinanceiro.some((item) => corresponde(item.href, caminho));
+    caminho.startsWith("/financeiro") ||
+    itensFinanceiro.some((item) => corresponde(item.href, caminho));
+  const financeiroAberto = preferenciaFinanceiro ?? financeiroNoCaminho;
 
   const trilha = useMemo(() => {
     const segmentos = caminho.split("/").filter(Boolean);
-    const partes = ["Clínica", ...segmentos.map((segmento) => rotuloDoSegmento(segmento, contexto.rotulos))];
+    const partes = [
+      "Clínica",
+      ...segmentos.map((segmento) => rotuloDoSegmento(segmento, contexto.rotulos)),
+    ];
     return partes.filter((parte, indice) => indice === 0 || parte !== partes[indice - 1]);
   }, [caminho, contexto.rotulos]);
 
   const fecharMenu = useCallback(() => setMenuAberto(false), []);
-
-  useEffect(() => {
-    try {
-      const salvo = sessionStorage.getItem("am-shell-financeiro") === "true";
-      setFinanceiroAberto(salvo || financeiroNoCaminho);
-    } catch {
-      setFinanceiroAberto(financeiroNoCaminho);
-    }
-  }, [financeiroNoCaminho]);
 
   useEffect(() => {
     // Comparar o caminho evita mover o foco na carga inicial (inclusive no duplo efeito do Strict Mode).
@@ -146,15 +160,7 @@ export function AppShell({ contexto, children }: Props) {
   }, [menuAberto, fecharMenu]);
 
   function alternarFinanceiro() {
-    setFinanceiroAberto((aberto) => {
-      const proximo = !aberto;
-      try {
-        sessionStorage.setItem("am-shell-financeiro", String(proximo));
-      } catch {
-        /* sessão indisponível: o estado ainda vale para esta navegação */
-      }
-      return proximo;
-    });
+    salvarPreferenciaFinanceiro(!financeiroAberto);
   }
 
   function renderItem(item: ItemNavegacao, subitem = false) {
@@ -280,7 +286,10 @@ export function AppShell({ contexto, children }: Props) {
             <nav aria-label="Trilha de navegação" className="shell-trilha">
               <ol>
                 {trilha.map((parte, indice) => (
-                  <li key={`${parte}-${indice}`} aria-current={indice === trilha.length - 1 ? "page" : undefined}>
+                  <li
+                    key={`${parte}-${indice}`}
+                    aria-current={indice === trilha.length - 1 ? "page" : undefined}
+                  >
                     {parte}
                   </li>
                 ))}
@@ -308,7 +317,11 @@ export function AppShell({ contexto, children }: Props) {
               {contexto.clinica.nome}
             </span>
             <span className="shell-badge-perfil">{contexto.usuario.perfil}</span>
-            <Link href="/acesso" className="shell-topo-avatar" aria-label={`Minha conta: ${contexto.usuario.nome}`}>
+            <Link
+              href="/acesso"
+              className="shell-topo-avatar"
+              aria-label={`Minha conta: ${contexto.usuario.nome}`}
+            >
               {contexto.usuario.iniciais}
             </Link>
           </div>

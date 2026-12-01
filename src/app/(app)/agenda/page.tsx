@@ -16,12 +16,8 @@ export default async function Pagina() {
     <div className="pagina-pacientes pagina-agenda">
       <main id="conteudo" tabIndex={-1}>
         <nav className="acoes-pagina" aria-label="Atalhos da página">
-          <Link href="/agenda/apoio">
-            Bloqueios e espera
-          </Link>
-          <Link href="/agenda/configuracao">
-            Serviços e horários
-          </Link>
+          <Link href="/agenda/apoio">Bloqueios e espera</Link>
+          <Link href="/agenda/configuracao">Serviços e horários</Link>
         </nav>
         <p className="especialidades">Cuidado multiprofissional</p>
         <div className="topo-agenda">

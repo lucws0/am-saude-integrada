@@ -27,8 +27,16 @@ type Cartao = Readonly<{
 
 export default async function Acesso() {
   const identidade = await exigirIdentidade();
-  const [repasseProprio, administrador, agenda, pacientes, recebimentos, financeiro, especialidades,
-    indicadores] = await Promise.all([
+  const [
+    repasseProprio,
+    administrador,
+    agenda,
+    pacientes,
+    recebimentos,
+    financeiro,
+    especialidades,
+    indicadores,
+  ] = await Promise.all([
     podeConsultarRepasseProprio(identidade),
     ehAdmin(identidade),
     podeConfigurarAgenda(identidade),
@@ -251,7 +259,12 @@ export default async function Acesso() {
           {graficos.length ? (
             <div className="acesso-grade">
               {graficos.map((cartao) => (
-                <Link key={cartao.href} href={cartao.href} prefetch={false} className="acesso-cartao">
+                <Link
+                  key={cartao.href}
+                  href={cartao.href}
+                  prefetch={false}
+                  className="acesso-cartao"
+                >
                   <span className="acesso-cartao-icone">
                     <Icone nome={cartao.icone} tamanho={20} />
                   </span>

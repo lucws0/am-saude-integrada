@@ -4,13 +4,13 @@
 
 ## Status
 
-**Concluído em 01/12/2026.** Encerramento registrado no `task.md` por decisão do operador. Alertas locais fail-closed e runbooks estão implementados/documentados.
+**Reaberto para validação operacional em 01/12/2026.** O encerramento administrativo anterior foi preservado no histórico; não comprova execução dos itens abaixo. Alertas locais fail-closed e runbooks estão implementados/documentados.
 
-## Resíduos documentados
+## Pendências operacionais
 
 - Medição representativa com 20 usuários concorrentes e 50 mil sessões: não executada nesta etapa.
 - Alertas externos (falha de backup, worker parado, fila com falhas, indisponibilidade): não instalados nesta etapa.
-- Arquivos de runbook não localizados neste checkout; referência apenas via `task.md`.
+- Ferramentas de ensaio, supervisão e procedimentos recuperados do histórico nesta revisão; instalação externa permanece pendente.
 
 ## Evidência existente
 
@@ -29,7 +29,7 @@
 
 ## Evidência a anexar
 
-Data, ambiente, versão/build, número de usuários, duração, operações medidas, p95, erros, capturas/configuração sanitizada e operador. Nenhum dado clínico ou segredo.
+Data, ambiente, versão/build, número de usuários, duração, operações medidas, p95, erros, configuração sanitizada e saída textual e operador. Nenhum dado clínico ou segredo.
 
 ## Limites conhecidos
 

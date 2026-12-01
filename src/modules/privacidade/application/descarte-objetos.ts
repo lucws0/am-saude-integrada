@@ -50,7 +50,9 @@ export class FalhaDescarteObjetos extends Error {
 
 /** Impressão do conjunto de IDs para correlação e deduplicação de auditoria. */
 export const hashConjuntoDescarte = (ids: string[]) =>
-  createHash("sha256").update([...ids].sort().join("\n")).digest("hex");
+  createHash("sha256")
+    .update([...ids].sort().join("\n"))
+    .digest("hex");
 
 export interface RelatorioDescarteObjetos {
   formato: 1;

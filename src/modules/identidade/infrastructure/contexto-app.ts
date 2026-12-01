@@ -4,12 +4,15 @@ import { podeConsultarRepasseProprio } from "@/modules/financeiro/infrastructure
 import { podeReceber } from "@/modules/financeiro/infrastructure/recebimentos-pagina";
 import { ehAdmin } from "@/modules/identidade/infrastructure/pagina";
 import { podeConfigurarAgenda, podeCriarAgendamento } from "@/modules/agenda/infrastructure/pagina";
-import { podeAcessarPacientes, podeEditarPacientes } from "@/modules/pacientes/infrastructure/pagina";
+import {
+  podeAcessarPacientes,
+  podeEditarPacientes,
+} from "@/modules/pacientes/infrastructure/pagina";
 import { especialidadesPermitidas } from "@/modules/prontuario/infrastructure/pagina";
 import type { Identidade } from "@/shared/auth/servico";
 import { obterBanco } from "@/shared/database/client";
 import { podeConsultarIndicadores } from "@/shared/ui/acesso-indicadores";
-import type { ContextoAppShell, ItemNavegacao } from "./contexto";
+import type { ContextoAppShell, ItemNavegacao } from "@/shared/ui/app-shell/contexto";
 
 const rotulosFixos: Readonly<Record<string, string>> = {
   acesso: "Minha conta",
@@ -74,8 +77,19 @@ function perfilVisivel(permissoes: {
 
 /** A navegação deriva dos mesmos helpers usados por /acesso; nenhuma fixture entra aqui. */
 export async function carregarContextoApp(identidade: Identidade): Promise<ContextoAppShell> {
-  const [administrador, agenda, pacientes, recebimentos, financeiro, especialidades, repasseProprio,
-    indicadores, clinica, podeAgendar, podeEditarPaciente] = await Promise.all([
+  const [
+    administrador,
+    agenda,
+    pacientes,
+    recebimentos,
+    financeiro,
+    especialidades,
+    repasseProprio,
+    indicadores,
+    clinica,
+    podeAgendar,
+    podeEditarPaciente,
+  ] = await Promise.all([
     ehAdmin(identidade),
     podeConfigurarAgenda(identidade),
     podeAcessarPacientes(identidade),
@@ -201,12 +215,7 @@ export async function carregarContextoApp(identidade: Identidade): Promise<Conte
     { titulo: "Conta e segurança", itens: conta },
   ];
 
-  const todosOsItens = [
-    ...rotina,
-    ...gestao,
-    ...conta,
-    ...financeiroItens,
-  ];
+  const todosOsItens = [...rotina, ...gestao, ...conta, ...financeiroItens];
   const rotulos: Record<string, string> = {};
   for (const item of todosOsItens) {
     const partes = item.href.split("/").filter(Boolean);
@@ -219,7 +228,14 @@ export async function carregarContextoApp(identidade: Identidade): Promise<Conte
     usuario: {
       nome: identidade.nome,
       iniciais: iniciaisDoNome(identidade.nome),
-      perfil: perfilVisivel({ administrador, financeiro, prontuario, agenda, pacientes, repasseProprio }),
+      perfil: perfilVisivel({
+        administrador,
+        financeiro,
+        prontuario,
+        agenda,
+        pacientes,
+        repasseProprio,
+      }),
     },
     clinica: { nome: clinica.nome },
     grupos,

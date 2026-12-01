@@ -403,7 +403,15 @@
   outline: 3px solid var(--foco);
   outline-offset: 2px;
 }
-body:has(.app-shell) :is(.pagina-acesso, .pagina-pacientes, .pagina-dashboard, .pagina-equipe, .ressarcimentos, .pagina-automacao-avulsas) {
+body:has(.app-shell)
+  :is(
+    .pagina-acesso,
+    .pagina-pacientes,
+    .pagina-dashboard,
+    .pagina-equipe,
+    .ressarcimentos,
+    .pagina-automacao-avulsas
+  ) {
   min-height: 0;
   max-width: none;
   margin-inline: 0;

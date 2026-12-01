@@ -28,9 +28,7 @@ export default async function Pagina({
     <div className="pagina-pacientes pagina-serie">
       <main id="conteudo" tabIndex={-1}>
         <nav className="acoes-pagina" aria-label="Atalhos da página">
-          <Link href="/agenda/nova">
-            Agendar sessão
-          </Link>
+          <Link href="/agenda/nova">Agendar sessão</Link>
         </nav>
         <p className="especialidades">Agenda · Série semanal</p>
         <h1>Revisar série semanal</h1>

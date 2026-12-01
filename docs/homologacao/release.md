@@ -4,9 +4,9 @@
 
 ## Status
 
-**Concluído em 01/12/2026.** Encerramento registrado no `task.md` por decisão do operador. Gates estáticos e deploy em produção foram executados.
+**Reaberto para validação operacional em 01/12/2026.** O encerramento administrativo anterior foi preservado no histórico; não comprova execução dos itens abaixo. Gates estáticos e deploy em produção foram executados.
 
-## Resíduos documentados
+## Pendências operacionais
 
 - Nomes/registros de responsáveis clínicos, financeiros, legais e técnicos: não preenchidos nesta etapa.
 - Ensaio de rollback da aplicação em ambiente isolado: não executado nesta etapa.
@@ -23,13 +23,13 @@
 
 ## Matriz de responsáveis/pendências (preencher pela direção)
 
-| Área | Responsável | Registro/profissional | Pendência explícita | Status |
-|---|---|---|---|---|
-| Clínica — psicologia | **não informado** | CRP a validar | validar registro documental, notas privadas e documentos | pendente |
-| Clínica — fisioterapia | **não informado** | CREFITO a validar | validar registro, custódia e descarte | pendente |
-| Financeira | **não informado** | contador/responsável a validar | recibo ≠ nota fiscal; repasses e conciliação | pendente |
-| Legal/privacidade | **não informado** | DPO/jurídico a validar | bases legais, titularidade, retenção e consentimentos | pendente |
-| Técnica | **não informado** | operador/devops a validar | backup/RTO, alertas externos, chaves/provedor, rollback isolado | pendente |
+| Área                   | Responsável       | Registro/profissional          | Pendência explícita                                             | Status   |
+| ---------------------- | ----------------- | ------------------------------ | --------------------------------------------------------------- | -------- |
+| Clínica — psicologia   | **não informado** | CRP a validar                  | validar registro documental, notas privadas e documentos        | pendente |
+| Clínica — fisioterapia | **não informado** | CREFITO a validar              | validar registro, custódia e descarte                           | pendente |
+| Financeira             | **não informado** | contador/responsável a validar | recibo ≠ nota fiscal; repasses e conciliação                    | pendente |
+| Legal/privacidade      | **não informado** | DPO/jurídico a validar         | bases legais, titularidade, retenção e consentimentos           | pendente |
+| Técnica                | **não informado** | operador/devops a validar      | backup/RTO, alertas externos, chaves/provedor, rollback isolado | pendente |
 
 ## Checklist de release formal
 

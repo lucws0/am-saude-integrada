@@ -1,0 +1,15 @@
+node_modules
+.next
+.local
+.git
+package-lock.json
+infra/local/package-lock.json
+next-env.d.ts
+docs/arquitetura/dependencias.json
+docs/arquitetura/avisos-terceiros
+
+playwright-report
+test-results
+coverage
+
+src/shared/database/generated/

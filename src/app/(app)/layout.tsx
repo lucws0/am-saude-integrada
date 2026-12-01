@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { exigirIdentidade } from "@/shared/auth/pagina";
 import { AppShell } from "@/shared/ui/app-shell/AppShell";
-import { carregarContextoApp } from "@/shared/ui/app-shell/navegacao";
+import { carregarContextoApp } from "@/modules/identidade/infrastructure/contexto-app";
 import { ProvedorNotificacoes } from "@/shared/ui/notificacoes/Notificacoes";
 
 export const dynamic = "force-dynamic";

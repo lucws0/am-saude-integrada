@@ -152,11 +152,7 @@ type SolicitacaoIdentidade = {
  * `conferir_estado_titular_auditado` só aceita troca de identidade quando a ação
  * do comando é `verificar`; por isso o comando reusa essa ação.
  */
-export async function anonimizarIdentidade(
-  tx: Tx,
-  solicitacaoId: string,
-  ator: Ator,
-) {
+export async function anonimizarIdentidade(tx: Tx, solicitacaoId: string, ator: Ator) {
   const [s] = await tx.$queryRaw<SolicitacaoIdentidade[]>`
     SELECT id,versao,"identidadeReferencia" FROM "SolicitacaoTitular" WHERE id=${solicitacaoId}::uuid`;
   if (!s || !s.identidadeReferencia || s.identidadeReferencia === IDENTIDADE_ANONIMIZADA)

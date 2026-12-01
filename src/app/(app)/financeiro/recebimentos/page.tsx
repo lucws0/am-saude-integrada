@@ -17,9 +17,7 @@ export default async function Pagina() {
     <div className="pagina-pacientes pagina-recebimentos">
       <main id="conteudo" tabIndex={-1}>
         <nav className="acoes-pagina" aria-label="Atalhos da página">
-          <Link href="/financeiro/recibos">
-            Prévias de recibos
-          </Link>
+          <Link href="/financeiro/recibos">Prévias de recibos</Link>
           <Link id="sair-recebimentos" href="/acesso">
             Minha conta
           </Link>

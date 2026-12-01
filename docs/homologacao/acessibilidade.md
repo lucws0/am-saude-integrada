@@ -4,11 +4,11 @@
 
 ## Status
 
-**Concluído em 01/12/2026.** Encerramento registrado no `task.md` por decisão do operador.
+**Reaberto para validação operacional em 01/12/2026.** O encerramento administrativo anterior foi preservado no histórico; não comprova execução dos itens abaixo.
 
 `task.md` registra verificação automatizada prévia de 12/12 cenários desktop/mobile (`tests/e2e/acessibilidade.spec.ts`). **No checkout atual não há `tests/e2e/acessibilidade.spec.ts`**, portanto essa evidência automatizada não pôde ser reexecutada aqui e não é reivindicada como nova validação nesta data.
 
-## Resíduos documentados
+## Pendências operacionais
 
 - Validação assistiva humana com leitor de tela e teclado: não executada nesta etapa.
 - Regressão completa: adiada por solicitação prévia; não executada nesta etapa.
@@ -41,7 +41,7 @@ Fluxos críticos a validar com teclado e leitor de tela, no ambiente de homologa
 
 ## Evidência a registrar na execução
 
-Para cada item acima: data, ambiente/build, navegador, sistema operacional, leitor de tela/versão, avaliador, resultado (`passa`/`falha`), passo exato de reprodução e captura/observação sem dados reais. Falhas críticas bloqueiam a homologação; falhas não críticas devem ser classificadas com responsável e prazo. Execução não realizada nesta etapa.
+Para cada item acima: data, ambiente/build, navegador, sistema operacional, leitor de tela/versão, avaliador, resultado (`passa`/`falha`), passo exato de reprodução e observação textual sem dados reais (sem imagens). Falhas críticas bloqueiam a homologação; falhas não críticas devem ser classificadas com responsável e prazo. Execução não realizada nesta etapa.
 
 ## Limites conhecidos
 

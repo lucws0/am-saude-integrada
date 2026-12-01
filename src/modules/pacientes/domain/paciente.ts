@@ -151,9 +151,9 @@ export class ConflitoPaciente extends Error {
           ? "Já existe vínculo deste profissional em parte do intervalo. Confira o histórico."
           : codigo === "CPF_DUPLICADO"
             ? "Este CPF já está cadastrado. Localize o cadastro existente, inclusive nos arquivados."
-          : codigo === "DUPLICIDADE_POSSIVEL"
-            ? "Existe cadastro com o mesmo nome e nascimento. Revise a busca antes de confirmar outro cadastro."
-            : "Este cadastro foi alterado por outra pessoa. Reabra o paciente antes de salvar novamente.",
+            : codigo === "DUPLICIDADE_POSSIVEL"
+              ? "Existe cadastro com o mesmo nome e nascimento. Revise a busca antes de confirmar outro cadastro."
+              : "Este cadastro foi alterado por outra pessoa. Reabra o paciente antes de salvar novamente.",
     );
   }
 }

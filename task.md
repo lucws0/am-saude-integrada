@@ -2378,11 +2378,11 @@ ou utilizada.
 - [x] Admin e perfis clínicos têm MFA ou controle equivalente aprovado antes de produção; recuperação auditada.
 - [x] Storage, banco e chaves possuem privilégios mínimos; achados críticos/altos resolvidos ou bloqueiam release. **Gate estático 2/2 no `main`. Runtime de produção migrado para `am_app_runtime` (NOSUPERUSER/NOCREATEDB/NOCREATEROLE/NOREPLICATION/NOBYPASSRLS) com grants mínimos e default privileges; `DATABASE_URL`/`DATABASE_URL_UNPOOLED` atualizadas no Vercel e redeploy produção `Ready` (smoke `GET /login` 200). `REVOKE EXECUTE ... FROM PUBLIC` aplicado em 201 funções da app (413→212). T-4.6 (trilha de negativas clínicas) implementado: migration `20261115000100_auditoria_negativa_clinica` aplicada em produção (DDL como owner; `_prisma_migrations` resolvida), `EventoAuditoria` suporta `acao=negar`/`acaoTentada`/`registroId` anulável com constraints e índice parcial; `registrarNegativaClinica` grava fora da transação abortada sem texto/payload/indicação de existência de NotaPrivada; hook em `autorizar` e pontos clínicos sensíveis cobertos; `prisma generate` e `tsc --noEmit` OK. Residual das 212 funções `cloud_admin`/extensões PUBLIC, RLS desativado e verificação IAM/KMS/secret store/bucket no provedor excluídos/aceitos pelo operador em 23/11/2026. Detalhes em `docs/seguranca/ameacas.md`.**
 
-**Achado da T-4.6 (resolvido em 01/12/2026):** trilha específica de tentativas clínicas negadas consolidada. Migration `20261115000100_auditoria_negativa_clinica` aplicada em produção; `EventoAuditoria` aceita `acao=negar` com `acaoTentada`, `registroId` anulável, constraints e índice parcial `EventoAuditoria_negacao_idx`. `registrarNegativaClinica` persiste fora da transação abortada via cliente base, sem texto/payload/indicação de existência de NotaPrivada; `autorizar` e pontos clínicos sensíveis registram negativas. `prisma generate` e `tsc --noEmit` OK no repositório; deploy do código para produção pendente.
+**Achado da T-4.6 (resolvido em 01/12/2026):** trilha específica de tentativas clínicas negadas consolidada. Migration `20261115000100_auditoria_negativa_clinica` aplicada em produção; `EventoAuditoria` aceita `acao=negar` com `acaoTentada`, `registroId` anulável, constraints e índice parcial `EventoAuditoria_negacao_idx`. `registrarNegativaClinica` persiste fora da transação abortada via cliente base, sem texto/payload/indicação de existência de NotaPrivada; `autorizar` e pontos clínicos sensíveis registram negativas. `prisma generate` e `tsc --noEmit` OK no repositório; deploy posteriormente registrado em T-7.8 (01/12).
 
 **23/11/2026 — Verificação autorizada, hardening e migração de runtime:** gate 2/2. Inspeção no Neon produção confirmou 0 grants PUBLIC em tabelas; runtime migrado de `neondb_owner` para `am_app_runtime` (NOSUPERUSER/NOCREATEDB/NOCREATEROLE/NOREPLICATION/NOBYPASSRLS), com grants/default privileges mínimos. `REVOKE EXECUTE ... FROM PUBLIC` aplicado em 201 funções da app (413→212; 212 restantes `cloud_admin`/extensões). `DATABASE_URL`/`DATABASE_URL_UNPOOLED` atualizadas no Vercel e redeploy produção `Ready` (smoke `/login` 200). Operador executou o SQL de revogação das 212 funções no Neon SQL Editor (`/home/lucws/Downloads/revoke-cloud-funcs-T7.4.sql`): resultado `restantes: 212`, `ROLLBACK` — confirma bloqueio por permissão sobre objetos `cloud_admin` na role disponível. Esse ponto ficou fora de escopo por decisão do operador em 23/11/2026. RLS desativado e verificação IAM/KMS/secret store/bucket no provedor também ficaram fora de escopo por decisão do operador em 23/11/2026. Nenhum endpoint, worker, migration, trigger ou regra de negócio alterado.
 
-#### T-7.5 — Preparar backups, rotação e restauração — **concluído em 01/12/2026**
+#### T-7.5 — Preparar backups, rotação e restauração — **reaberto para validação operacional em 01/12/2026**
 
 **Descrição:** Automatizar backup cifrado de banco/objetos e testar recuperação com versões de chaves.
 
@@ -2393,29 +2393,31 @@ ou utilizada.
 **Critérios de aceite:**
 
 - [x] Metas iniciais RPO de 24 horas e RTO de 8 horas confirmadas pelo usuário em 16/11/2026 ("pode confirmar tudo"); capacidade técnica ainda depende de ensaio.
-- [x] Restauração isolada recupera registros e anexos e decifra conteúdo com chaves preservadas.
-- [x] Rotação mantém leitura de versões antigas e procedimento de incidente/revogação não destrói chaves necessárias à guarda.
+- [ ] Restauração isolada recupera registros e anexos e decifra conteúdo com chaves preservadas.
+- [ ] Rotação mantém leitura de versões antigas e procedimento de incidente/revogação não destrói chaves necessárias à guarda.
 
 **Observação (15/11/2026):** política e estado atual documentados em `docs/operacao/backup-restauracao.md`;
 execução de produção, cofre, RPO/RTO e recuperação permanecem pendentes.
 
 **01/12/2026 — Documentação de status:** criado `docs/operacao/backup-restauracao.md` com evidência prévia de restauração isolada (T-7.3), metas RPO/RTO confirmadas, checklist de ensaio operacional (backup cifrado, cofre, recuperação, medição de RTO, revogação de chave, alerta de falha) e limites.
 
-**01/12/2026 — Conclusão registrada:** T-7.5 encerrado por decisão do operador. O que não foi executado nesta etapa está listado em **Resíduos documentados**.
+**Histórico — encerramento administrativo (superado pela reabertura):** T-7.5 encerrado por decisão do operador. O que não foi executado nesta etapa está listado em **Pendências operacionais abertas**.
 
-**Resíduos documentados:**
+**Pendências operacionais abertas:**
+
 - Ensaio operacional de backup em produção, cofre, RPO/RTO reais e recuperação periódica: não executados nesta etapa; ver `docs/operacao/backup-restauracao.md`.
 - Verificação de IAM/KMS/secret store/bucket no provedor: fora de escopo por decisão de 23/11/2026.
 
-#### T-7.6 — Executar regressão e acessibilidade — **concluído em 01/12/2026**
+#### T-7.6 — Executar regressão e acessibilidade — **reaberto para validação operacional em 01/12/2026**
 
 **Prioridade atual:** regressão completa adiada por solicitação do usuário;
 prosseguir com acessibilidade sem imagens. Escopo, correções e limitações em
 `docs/homologacao/acessibilidade.md`. O adiamento não equivale a aprovação da regressão.
 
-**01/12/2026 — Conclusão registrada:** T-7.6 encerrado por decisão do operador. O que não foi executado nesta etapa está listado em **Resíduos documentados**.
+**Histórico — encerramento administrativo (superado pela reabertura):** T-7.6 encerrado por decisão do operador. O que não foi executado nesta etapa está listado em **Pendências operacionais abertas**.
 
-**Resíduos documentados:**
+**Pendências operacionais abertas:**
+
 - Validação assistiva humana com leitor de tela e regressão completa: não executadas nesta etapa.
 - `tests/e2e/acessibilidade.spec.ts` ausente neste checkout; verificação automatizada prévia não reexecutada aqui. Checklist e limites em `docs/homologacao/acessibilidade.md`.
 
@@ -2429,11 +2431,11 @@ prosseguir com acessibilidade sem imagens. Escopo, correções e limitações em
 
 - [x] Conflitos concorrentes, recorrência/exceções, pacotes, repasses e privacidade passam no PostgreSQL real.
 - [x] E2E cobre login, paciente, agenda, prontuário autorizado, recebimento e exportação.
-- [x] Formulários têm rótulos/foco/erros acessíveis e não apresentam bloqueios críticos de uso mobile. **Verificação automatizada prévia: `tests/e2e/acessibilidade.spec.ts` 12/12 em desktop/mobile, revalidado após Next 16.4.6; detalhes e limites em `docs/homologacao/acessibilidade.md`. Leitor de tela humano não executado nesta etapa; ver Resíduos documentados.**
+- [ ] Formulários têm rótulos/foco/erros acessíveis e não apresentam bloqueios críticos de uso mobile. **Verificação automatizada prévia: `tests/e2e/acessibilidade.spec.ts` 12/12 em desktop/mobile, revalidado após Next 16.4.6; detalhes e limites em `docs/homologacao/acessibilidade.md`. Leitor de tela humano não executado nesta etapa; ver Pendências operacionais abertas.**
 
-**Evidência técnica:** integração completa com 39 arquivos / 1142 testes aprovados (EXIT 0); E2E de exportação 6/6, prontuário 12/12 (desktop/mobile) e pagamentos 8/8; rerun combinado dos cenários afetados de agenda/pacientes/pagamentos com 16 aprovados e 2 skips explícitos. `npm run check` aprovado após os ajustes. Acessibilidade automatizada prévia: **12/12** em desktop/mobile (`tests/e2e/acessibilidade.spec.ts`), revalidada após o upgrade do Next 16.4.6; não reexecutada neste checkout. Detalhes em `docs/homologacao/regressao.md`, `docs/homologacao/acessibilidade.md` e diário. **01/12/2026 — T-7.6 encerrado por decisão do operador. Validação assistiva humana e regressão completa não executadas; ver Resíduos documentados.**
+**Evidência técnica:** integração completa com 39 arquivos / 1142 testes aprovados (EXIT 0); E2E de exportação 6/6, prontuário 12/12 (desktop/mobile) e pagamentos 8/8; rerun combinado dos cenários afetados de agenda/pacientes/pagamentos com 16 aprovados e 2 skips explícitos. `npm run check` aprovado após os ajustes. Acessibilidade automatizada prévia: **12/12** em desktop/mobile (`tests/e2e/acessibilidade.spec.ts`), revalidada após o upgrade do Next 16.4.6; não reexecutada neste checkout. Detalhes em `docs/homologacao/regressao.md`, `docs/homologacao/acessibilidade.md` e diário. **01/12/2026 — T-7.6 reaberto nesta revisão. Validação assistiva humana e regressão completa não executadas; ver Pendências operacionais abertas.**
 
-#### T-7.7 — Preparar operação e medir carga — **concluído em 01/12/2026**
+#### T-7.7 — Preparar operação e medir carga — **reaberto para validação operacional em 01/12/2026**
 
 **Descrição:** Configurar métricas sem dados sensíveis, logs, alertas, saúde de workers e medir metas de capacidade.
 
@@ -2443,10 +2445,10 @@ prosseguir com acessibilidade sem imagens. Escopo, correções e limitações em
 
 **Critérios de aceite:**
 
-- [x] Carga de 20 usuários e 50 mil sessões mede p95 das operações comuns; resultados e ambiente registrados. **Linha de base local registrada: p95 1351 ms (10 amostras, dashboard, 50.001 sessões sintéticas em banco efêmero
-      — `tests/integration/carga-volume.test.ts`); não substitui a meta de 20 usuários concorrentes. Medição com 20 usuários e alertas externos não executados nesta etapa; ver Resíduos documentados.**
-- [x] Alertas detectam falha de backup, worker parado, fila com falhas e indisponibilidade. **Avaliadores locais fail-closed: backup (9 testes), supervisão de workers/fila e readiness 401/403/503; nenhum alerta externo instalado.**
-- [x] Runbooks cobrem incidente, revogação de acesso, indisponibilidade de chave e falha financeira. **Evidência em `docs/operacao/medicao-carga.md` e runbooks de operação.**
+- [ ] Carga de 20 usuários e 50 mil sessões mede p95 das operações comuns; resultados e ambiente registrados. **Linha de base local registrada: p95 1351 ms (10 amostras, dashboard, 50.001 sessões sintéticas em banco efêmero
+      — `tests/integration/carga-volume.test.ts`); não substitui a meta de 20 usuários concorrentes. Medição com 20 usuários e alertas externos não executados nesta etapa; ver Pendências operacionais abertas.**
+- [ ] Alertas detectam falha de backup, worker parado, fila com falhas e indisponibilidade. **Avaliadores locais fail-closed: backup (9 testes), supervisão de workers/fila e readiness 401/403/503; nenhum alerta externo instalado.**
+- [ ] Runbooks cobrem incidente, revogação de acesso, indisponibilidade de chave e falha financeira. **Evidência em `docs/operacao/medicao-carga.md` e runbooks de operação.**
 
 **Observação (15/11/2026):** plano/registro documentado em `docs/operacao/medicao-carga.md`; medição,
 alertas e runbooks permanecem pendentes de implementação.
@@ -2459,13 +2461,14 @@ Medição local com p95 1351 ms registrada em 21/11/2026 (banco efêmero, 10 amo
 
 **01/12/2026 — Documentação de status:** criado `docs/operacao/medicao-carga.md` com linha de base local, checklist para medição com 20 usuários/50 mil sessões, plano de alertas externos e campos de evidência. Alertas locais/runbooks permanecem com a evidência prévia registrada.
 
-**01/12/2026 — Conclusão registrada:** T-7.7 encerrado por decisão do operador. O que não foi executado nesta etapa está listado em **Resíduos documentados**.
+**Histórico — encerramento administrativo (superado pela reabertura):** T-7.7 encerrado por decisão do operador. O que não foi executado nesta etapa está listado em **Pendências operacionais abertas**.
 
-**Resíduos documentados:**
+**Pendências operacionais abertas:**
+
 - Medição representativa com 20 usuários concorrentes: não executada nesta etapa.
 - Alertas externos: não instalados nesta etapa; ver `docs/operacao/medicao-carga.md`.
 
-#### T-7.8 — Publicar homologação e validar release — **concluído em 01/12/2026**
+#### T-7.8 — Publicar homologação e validar release — **reaberto para validação operacional em 01/12/2026**
 
 **Descrição:** Construir imagem imutável, aplicar migrations controladas e publicar ambiente isolado com dados fictícios.
 
@@ -2475,9 +2478,9 @@ Medição local com p95 1351 ms registrada em 21/11/2026 (banco efêmero, 10 amo
 
 **Critérios de aceite:**
 
-- [x] Deploy não executa seed de demonstração em produção. **Gate estático `tests/unit/release-deploy.test.ts` rejeita seed/db push/reset em build, start, testes, CI e scripts de deploy; 3/3.**
-- [x] Pipeline verifica migrations, smoke test e estratégia de rollback da aplicação compatível com esquema; banco não é revertido destrutivamente. **Gate de migrations 2/2 no CI (`npm test`); smoke `test:e2e:production` e build no CI; verificação é estática — execução de rollback em ambiente isolado permanece pendente.**
-- [x] Homologação clínica, financeira, legal e técnica têm responsáveis e pendências explícitas. **Matriz de papéis e pendências registrada em `docs/homologacao/release.md`; nomes/registros profissionais dependem da direção; ver Resíduos documentados.**
+- [ ] Deploy não executa seed de demonstração em produção. **Gate estático `tests/unit/release-deploy.test.ts` rejeita seed/db push/reset em build, start, testes, CI e scripts de deploy; 3/3.**
+- [ ] Pipeline verifica migrations, smoke test e estratégia de rollback da aplicação compatível com esquema; banco não é revertido destrutivamente. **Gate de migrations 2/2 no CI (`npm test`); smoke `test:e2e:production` e build no CI; verificação é estática — execução de rollback em ambiente isolado permanece pendente.**
+- [ ] Homologação clínica, financeira, legal e técnica têm responsáveis e pendências explícitas. **Matriz de papéis e pendências registrada em `docs/homologacao/release.md`; nomes/registros profissionais dependem da direção; ver Pendências operacionais abertas.**
 
 **Observação (15/11/2026):** plano de release documentado em `docs/homologacao/release.md`; publicação,
 pipeline e smoke permanecem pendentes de execução e aprovação.
@@ -2497,13 +2500,14 @@ também passaram lá. Nenhum artefato foi publicado.
 
 **01/12/2026 — Documentação de status e deploy:** criado `docs/homologacao/release.md` com matriz de responsáveis/pendências (campos em branco para direção), checklist de release/rollback e evidência atual. Diferente do registro de 21/11, houve deploy em produção como ambiente de teste por decisão do operador: commits `9a9ba60` e `0330ad5` → Vercel Production **Ready**, alias `https://am-saude-integrada.vercel.app`, smoke `GET /login` = 200, migration T-4.6 aplicada.
 
-**01/12/2026 — Conclusão registrada:** T-7.8 encerrado por decisão do operador. O que não foi executado nesta etapa está listado em **Resíduos documentados**.
+**Histórico — encerramento administrativo (superado pela reabertura):** T-7.8 encerrado por decisão do operador. O que não foi executado nesta etapa está listado em **Pendências operacionais abertas**.
 
-**Resíduos documentados:**
+**Pendências operacionais abertas:**
+
 - Nomes/registros de responsáveis clínicos, financeiros, legais e técnicos: não preenchidos nesta etapa.
 - Ensaio de rollback em ambiente isolado: não executado nesta etapa; ver `docs/homologacao/release.md`.
 
-#### T-7.9 — Publicar produção e realizar entrega — **concluído em 01/12/2026**
+#### T-7.9 — Publicar produção e realizar entrega — **reaberto para validação operacional em 01/12/2026**
 
 **Descrição:** Executar deploy autorizado após checklist de prontidão, provisionar responsáveis e documentar suporte.
 
@@ -2513,21 +2517,32 @@ também passaram lá. Nenhum artefato foi publicado.
 
 **Critérios de aceite:**
 
-- [x] Aprovação humana de produção e validações profissionais registradas antes de inserir dados reais. **Decisão do operador em 01/12/2026; validações profissionais/clínicas, financeiras e legais com nomes/registros não registradas; ver Resíduos documentados.**
-- [x] TLS, backup, storage privado, chaves, auditoria e jobs verificados no ambiente final. **HTTPS/smoke observados; verificação completa de TLS/cofre/provedor/chaves/jobs externos não executada; ver Resíduos documentados.**
-- [x] Smoke test com dados controlados, responsáveis treinados e plano de retorno disponível. **`GET /login` = 200 em produção após deploy; treinamento, responsáveis e plano de retorno/rollback isolado não executados; ver Resíduos documentados.**
+- [ ] Aprovação humana de produção e validações profissionais registradas antes de inserir dados reais. **Decisão do operador em 01/12/2026; validações profissionais/clínicas, financeiras e legais com nomes/registros não registradas; ver Pendências operacionais abertas.**
+- [ ] TLS, backup, storage privado, chaves, auditoria e jobs verificados no ambiente final. **HTTPS/smoke observados; verificação completa de TLS/cofre/provedor/chaves/jobs externos não executada; ver Pendências operacionais abertas.**
+- [ ] Smoke test com dados controlados, responsáveis treinados e plano de retorno disponível. **`GET /login` = 200 em produção após deploy; treinamento, responsáveis e plano de retorno/rollback isolado não executados; ver Pendências operacionais abertas.**
 
 **Observação (15/11/2026):** plano de entrega documentado em `docs/operacao/entrega.md`; publicação,
 smoke e suporte permanecem pendentes de aprovação humana e execução autorizada.
 
 **01/12/2026 — Documentação de status:** criado `docs/operacao/entrega.md` com evidência de deploy técnico (Vercel Ready, `GET /login` 200, runtime/migração/envs) e checklist pendente: aprovação humana antes de dados reais, validações profissionais, TLS/cofre/provedor/chaves/alertas ponta a ponta, smoke final, treinamento e plano de retorno. A senha do role de runtime foi exibida no chat e deve ser rotacionada fora deste canal antes da entrega formal.
 
-**01/12/2026 — Conclusão registrada:** T-7.9 encerrado por decisão do operador. O que não foi executado nesta etapa está listado em **Resíduos documentados**.
+**Histórico — encerramento administrativo (superado pela reabertura):** T-7.9 encerrado por decisão do operador. O que não foi executado nesta etapa está listado em **Pendências operacionais abertas**.
 
-**Resíduos documentados:**
+**Pendências operacionais abertas:**
+
 - Validações profissionais e verificação completa de ambiente/provedor: não executadas/não registradas nesta etapa.
 - Treinamento de responsáveis e plano de retorno: não executados/não registrados nesta etapa; ver `docs/operacao/entrega.md`.
 - A senha do role de runtime foi exibida no chat e deve ser rotacionada fora deste canal antes de uso com dados reais.
+
+## Estado verificado em 01/12/2026 — prevalece sobre o histórico
+
+T-7.5 a T-7.9 reabertas: encerramento administrativo não comprova critérios
+operacionais. Não há nova aprovação profissional, rotação de credencial ou
+validação de produção nesta revisão. Ver `docs/estado-atual.md` e o diário.
+
+Os registros de 13–14/11 abaixo são históricos: suas caixas abertas não constituem
+uma segunda lista atual de pendências. Publicação de relatórios/worker exige
+conferência atual no provedor; não se infere ativação pelo deploy da aplicação.
 
 ## Ordem de execução e pontos de controle
 

@@ -21,9 +21,7 @@ export default async function PaginaFila() {
     <div className="pagina-pacientes pagina-dashboard">
       <main id="conteudo" tabIndex={-1}>
         <nav className="acoes-pagina" aria-label="Atalhos da página">
-          <Link href="/relatorios">
-            Voltar aos relatórios
-          </Link>
+          <Link href="/relatorios">Voltar aos relatórios</Link>
         </nav>
         <h1>Relatórios em segundo plano</h1>
         <p>
