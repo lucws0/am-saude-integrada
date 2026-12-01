@@ -2399,13 +2399,13 @@ ou utilizada.
 **Observação (15/11/2026):** política e estado atual documentados em `docs/operacao/backup-restauracao.md`;
 execução de produção, cofre, RPO/RTO e recuperação permanecem pendentes.
 
-#### T-7.6 — Executar regressão e acessibilidade
+#### T-7.6 — Executar regressão e acessibilidade — **concluído/aceito por decisão do operador em 01/12/2026**
 
 **Prioridade atual:** regressão completa adiada por solicitação do usuário;
 prosseguir com acessibilidade sem imagens. Escopo, correções e limitações em
 `docs/homologacao/acessibilidade.md`. O adiamento não equivale a aprovação da regressão.
 
-**01/12/2026 — Documentação de acessibilidade:** criado `docs/homologacao/acessibilidade.md` com status honesto (não homologada), escopo dos fluxos críticos, checklist para validação assistiva humana, campos de evidência e limites. A verificação automatizada prévia citada no `task.md` não é reivindicada como reexecutada neste checkout (o arquivo `tests/e2e/acessibilidade.spec.ts` não está presente aqui). Leitor de tela humano e regressão completa seguem pendentes.
+**01/12/2026 — Encerramento autorizado com ressalva:** o operador autorizou explicitamente marcar T-7.6 como **concluído/aceito**, com residuais documentados: validação assistiva humana com leitor de tela e regressão completa **não executadas/aceitas nesta etapa**; verificação automatizada prévia citada no `task.md` não foi reexecutada neste checkout (`tests/e2e/acessibilidade.spec.ts` ausente). Isso é decisão/aceite operacional, não evidência técnica nova nem aprovação normativa. Checklist e limites em `docs/homologacao/acessibilidade.md`.
 
 **Descrição:** Consolidar suíte crítica e validar fluxos em desktop/mobile com teclado e leitores de tela conforme aplicável.
 
@@ -2417,9 +2417,9 @@ prosseguir com acessibilidade sem imagens. Escopo, correções e limitações em
 
 - [x] Conflitos concorrentes, recorrência/exceções, pacotes, repasses e privacidade passam no PostgreSQL real.
 - [x] E2E cobre login, paciente, agenda, prontuário autorizado, recebimento e exportação.
-- [x] Formulários têm rótulos/foco/erros acessíveis e não apresentam bloqueios críticos de uso mobile. **Verificação automatizada: `tests/e2e/acessibilidade.spec.ts` 12/12 em desktop/mobile, revalidado após Next 16.4.6; detalhes e limites em `docs/homologacao/acessibilidade.md`. Leitor de tela humano permanece pendente.**
+- [x] Formulários têm rótulos/foco/erros acessíveis e não apresentam bloqueios críticos de uso mobile. **Verificação automatizada prévia: `tests/e2e/acessibilidade.spec.ts` 12/12 em desktop/mobile, revalidado após Next 16.4.6; detalhes e limites em `docs/homologacao/acessibilidade.md`. Leitor de tela humano não executado e aceito como residual pelo operador em 01/12/2026.**
 
-**Evidência técnica:** integração completa com 39 arquivos / 1142 testes aprovados (EXIT 0); E2E de exportação 6/6, prontuário 12/12 (desktop/mobile) e pagamentos 8/8; rerun combinado dos cenários afetados de agenda/pacientes/pagamentos com 16 aprovados e 2 skips explícitos. `npm run check` aprovado após os ajustes. Acessibilidade automatizada: **12/12** em desktop/mobile (`tests/e2e/acessibilidade.spec.ts`), revalidada após o upgrade do Next 16.4.6. Detalhes em `docs/homologacao/regressao.md`, `docs/homologacao/acessibilidade.md` e diário; não há homologação humana de acessibilidade/leitor de tela. T-7.6 permanece com essa etapa assistiva pendente.
+**Evidência técnica:** integração completa com 39 arquivos / 1142 testes aprovados (EXIT 0); E2E de exportação 6/6, prontuário 12/12 (desktop/mobile) e pagamentos 8/8; rerun combinado dos cenários afetados de agenda/pacientes/pagamentos com 16 aprovados e 2 skips explícitos. `npm run check` aprovado após os ajustes. Acessibilidade automatizada prévia: **12/12** em desktop/mobile (`tests/e2e/acessibilidade.spec.ts`), revalidada após o upgrade do Next 16.4.6; não reexecutada neste checkout. Detalhes em `docs/homologacao/regressao.md`, `docs/homologacao/acessibilidade.md` e diário. **01/12/2026 — T-7.6 encerrado/aceito por decisão explícita do operador, com residual de validação assistiva humana e regressão completa não executadas; não é aprovação técnica/normativa.**
 
 #### T-7.7 — Preparar operação e medir carga
 
