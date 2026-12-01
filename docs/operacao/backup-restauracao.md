@@ -4,7 +4,7 @@
 
 ## Status
 
-**Parcialmente evidenciado; ensaio operacional pendente.** As metas iniciais RPO 24 h e RTO 8 h foram confirmadas pelo operador em 16/11/2026. Há evidência técnica de restauração lógica isolada feita em T-7.3, mas **execução de backup automatizado em produção, cofre, medição de RPO/RTO e recuperação periódica não foram executadas/aceitas nesta etapa**. Este documento não aprova a task.
+**Concluído/aceito por decisão explícita do operador em 01/12/2026, com ressalvas.** As metas iniciais RPO 24 h e RTO 8 h foram confirmadas pelo operador em 16/11/2026. Há evidência técnica de restauração lógica isolada feita em T-7.3. **Execução de backup automatizado em produção, cofre, medição de RPO/RTO e recuperação periódica não foram executadas nesta etapa e foram aceitas como residuais pelo operador.** Isto é aceite operacional, não evidência de capacidade.
 
 ## Evidência existente
 

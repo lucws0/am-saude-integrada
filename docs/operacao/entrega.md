@@ -4,7 +4,7 @@
 
 ## Status
 
-**Deploy técnico realizado; entrega formal pendente.** A aplicação está publicada na Vercel com smoke `GET /login` = 200, mas **aprovação humana para dados reais, validações profissionais, verificação final completa e treinamento/responsáveis não foram registrados**. Este documento não autoriza inserção de dados reais.
+**Concluído/aceito por decisão explícita do operador em 01/12/2026, com ressalvas.** A aplicação está publicada na Vercel com smoke `GET /login` = 200. **Aprovação humana para dados reais, validações profissionais, verificação final completa de ambiente/provedor, treinamento de responsáveis e plano de retorno não foram registrados e foram aceitos como residuais.** Isto é aceite operacional para o ambiente de teste, não autoriza inserção de dados reais nem entrega formal.
 
 ## Evidência existente
 

@@ -4,7 +4,7 @@
 
 ## Status
 
-**Parcial.** Alertas locais fail-closed e runbooks estão implementados/documentados; a meta de carga com **20 usuários concorrentes e 50 mil sessões** e a instalação de **alertas externos** não foram executadas nesta etapa. Este documento não aprova a task.
+**Concluído/aceito por decisão explícita do operador em 01/12/2026, com ressalvas.** Alertas locais fail-closed e runbooks estão implementados/documentados; a meta de carga com **20 usuários concorrentes e 50 mil sessões** e a instalação de **alertas externos** não foram executadas nesta etapa e foram **aceitas como residuais**. Isto é aceite operacional, não evidência de capacidade nem notificação ponta a ponta.
 
 ## Evidência existente
 

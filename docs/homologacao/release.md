@@ -4,7 +4,7 @@
 
 ## Status
 
-**Gates estáticos e deploy em produção executados; homologação responsável e rollback isolado pendentes.** Este documento registra o que foi feito e o que falta. Não é aprovação clínica, financeira, legal ou técnica.
+**Concluído/aceito por decisão explícita do operador em 01/12/2026, com ressalvas.** Gates estáticos e deploy em produção foram executados. Nomes/registros de responsáveis clínicos, financeiros, legais e técnicos e o ensaio de rollback em ambiente isolado **não foram executados/preenchidos e foram aceitos como residuais**. Isto é aceite operacional, não homologação formal nem aprovação clínica/financeira/legal/técnica.
 
 ## Evidência existente
 
