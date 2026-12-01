@@ -382,8 +382,9 @@ model EventoAuditoria {
   clinicaId    String   @db.Uuid
   atorId       String   @db.Uuid
   recurso      String   @db.VarChar(32)
-  registroId   String   @db.Uuid
+  registroId   String?  @db.Uuid
   acao         String   @db.VarChar(16)
+  acaoTentada  String?  @db.VarChar(16)
   correlacaoId String   @db.Uuid
   anexoId      String?  @db.Uuid
   ocorridoEm   DateTime @default(dbgenerated("clock_timestamp()")) @db.Timestamptz(6)

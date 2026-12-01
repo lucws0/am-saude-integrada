@@ -4,6 +4,7 @@ import { Prisma, type PrismaClient } from "../../../shared/database/generated/pr
 import { autorizar, type Solicitante } from "../../../shared/auth/policies/servidor";
 import { predicadoSql } from "../../../shared/auth/policies/sql";
 import { AcessoNegado } from "../../../shared/auth/policies/erros";
+import { negarAcessoClinico } from "../../../shared/audit/eventos";
 import { registrarEvento } from "../../../shared/audit/eventos";
 import { cifrarPersistente } from "../../../shared/crypto/persistencia";
 import type { ChaveiroClinico } from "../../../shared/crypto/campos";
@@ -62,14 +63,27 @@ function meta(r: Linha) {
     finalizadoEm: r.finalizadoEm?.toISOString() ?? null,
   };
 }
-async function pacienteAtivo(tx: Tx, ator: Solicitante, id: string) {
+async function pacienteAtivo(
+  tx: Tx,
+  ator: Solicitante,
+  pacienteId: string,
+  recurso: RecursoPsicologia,
+  acaoTentada: "ler" | "listar" | "criar" | "alterar" | "exportar",
+  registroId?: string | null,
+) {
   if (
     !(await tx.paciente.findFirst({
-      where: { id, clinicaId: ator.clinicaId, situacao: "ativo" },
+      where: { id: pacienteId, clinicaId: ator.clinicaId, situacao: "ativo" },
       select: { id: true },
     }))
   )
-    throw new AcessoNegado();
+    await negarAcessoClinico({
+      clinicaId: ator.clinicaId,
+      atorId: ator.id,
+      recurso,
+      acaoTentada,
+      registroId: registroId ?? null,
+    });
 }
 async function carregar(
   tx: Tx,
@@ -88,8 +102,15 @@ async function carregar(
   const rows = await tx.$queryRaw<Linha[]>(
     Prisma.sql`SELECT ${campos(recurso)} FROM ${tabelas[recurso]} r WHERE ${where}`,
   );
-  if (!rows[0]) throw new AcessoNegado();
-  if (acao === "alterar") await pacienteAtivo(tx, ator, rows[0].pacienteId);
+  if (!rows[0])
+    await negarAcessoClinico({
+      clinicaId: ator.clinicaId,
+      atorId: ator.id,
+      recurso,
+      acaoTentada: acao,
+      registroId: id,
+    });
+  if (acao === "alterar") await pacienteAtivo(tx, ator, rows[0].pacienteId, recurso, "alterar", rows[0].id);
   return { r: rows[0], escopo };
 }
 async function raiz(
@@ -105,8 +126,15 @@ async function raiz(
   >(
     Prisma.sql`SELECT r.id,r."pacienteId",r."autorUsuarioId",r."autorProfissionalId" FROM "Prontuario" r WHERE r.id=${id}::uuid AND r.especialidade='psicologia' AND ${predicadoSql(escopo, recurso, acao)}`,
   );
-  if (!rows[0]) throw new AcessoNegado();
-  if (acao === "criar") await pacienteAtivo(tx, ator, rows[0].pacienteId);
+  if (!rows[0])
+    await negarAcessoClinico({
+      clinicaId: ator.clinicaId,
+      atorId: ator.id,
+      recurso,
+      acaoTentada: acao,
+      registroId: id,
+    });
+  if (acao === "criar") await pacienteAtivo(tx, ator, rows[0].pacienteId, recurso, "criar", rows[0].id);
   return { r: rows[0], escopo };
 }
 /** Recursos fixados pelo servidor; notas nunca participam da consulta da timeline ou do registro profissional. */
@@ -299,7 +327,14 @@ export function criarGestaoPsicologia(
             const rows = await tx.$queryRaw<{ id: string; criadoEm: Date }[]>(
               Prisma.sql`SELECT r.id,r."criadoEm" FROM ${tabelas[recurso]} r WHERE r.id=${d.depois}::uuid AND ${filtro}`,
             );
-            if (!rows[0]) throw new AcessoNegado();
+            if (!rows[0])
+              await negarAcessoClinico({
+                clinicaId: ator.clinicaId,
+                atorId: ator.id,
+                recurso,
+                acaoTentada: "listar",
+                registroId: d.depois,
+              });
             cursor = Prisma.sql`AND(r."criadoEm",r.id)<(${rows[0].criadoEm},${rows[0].id}::uuid)`;
           }
           const rows = await tx.$queryRaw<Linha[]>(

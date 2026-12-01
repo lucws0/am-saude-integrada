@@ -3,6 +3,7 @@ import { Prisma, type PrismaClient } from "../database/generated/prisma/client";
 import { autorizar, type Solicitante } from "../auth/policies/servidor";
 import { predicadoSql } from "../auth/policies/sql";
 import { AcessoNegado } from "../auth/policies/erros";
+import { negarAcessoClinico } from "../audit/eventos";
 import { registrarEvento } from "../audit/eventos";
 import { contextoSchema, type ChaveiroClinico, type ContextoClinico } from "./campos";
 import { cifrarPersistente } from "./persistencia";
@@ -63,13 +64,27 @@ export function criarProtecaoClinica(
         const alvo = await tx.$queryRaw<{ versao: number }[]>(
           Prisma.sql`SELECT r.versao FROM ${tabela} r WHERE r.id = ${c.registroId}::uuid AND ${filtro} FOR UPDATE`,
         );
-        if (!alvo[0]) throw new AcessoNegado();
+        if (!alvo[0])
+          await negarAcessoClinico({
+            clinicaId: c.clinicaId,
+            atorId: pedido.ator.id,
+            recurso: c.recurso as "notaPrivada" | "registroPsicologico" | "fisioterapia",
+            acaoTentada: "alterar",
+            registroId: c.registroId,
+          });
         if (alvo[0].versao !== versao) throw new VersaoClinicaDesatualizada();
         const envelope = await cifrarPersistente(tx, chaves, texto, c);
         const alterados = await tx.$executeRaw(
           Prisma.sql`UPDATE ${tabela} r SET "conteudoCifrado" = ${JSON.stringify(envelope)}::jsonb, versao = versao + 1 WHERE r.id = ${c.registroId}::uuid AND r.versao = ${versao} AND ${filtro}`,
         );
-        if (alterados !== 1) throw new AcessoNegado();
+        if (alterados !== 1)
+          await negarAcessoClinico({
+            clinicaId: c.clinicaId,
+            atorId: pedido.ator.id,
+            recurso: c.recurso as "notaPrivada" | "registroPsicologico" | "fisioterapia",
+            acaoTentada: "alterar",
+            registroId: c.registroId,
+          });
         await registrarEvento(tx, escopo, c.registroId, pedido.correlacaoId);
         return { versao: versao + 1 };
       });

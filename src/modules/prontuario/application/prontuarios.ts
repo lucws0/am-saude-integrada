@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { Prisma, type PrismaClient } from "../../../shared/database/generated/prisma/client";
 import { autorizar, type Solicitante } from "../../../shared/auth/policies/servidor";
 import { AcessoNegado } from "../../../shared/auth/policies/erros";
+import { negarAcessoClinico } from "../../../shared/audit/eventos";
 import { predicadoSql, referenciaPacienteSql } from "../../../shared/auth/policies/sql";
 import { filtroSujeitoAtual } from "../../../shared/auth/policies/filtros";
 import { z } from "zod";
@@ -37,7 +38,14 @@ async function pacientePermitido(
   const pacientes = await tx.$queryRaw<{ id: string }[]>(
     Prisma.sql`SELECT r.id FROM "Paciente" r WHERE r.id=${pacienteId}::uuid AND ${referenciaPacienteSql(escopo, pacienteId)}`,
   );
-  if (!pacientes[0]) throw new AcessoNegado();
+  if (!pacientes[0])
+    await negarAcessoClinico({
+      clinicaId: ator.clinicaId,
+      atorId: ator.id,
+      recurso: recursoClinico(especialidade),
+      acaoTentada: "criar",
+      registroId: pacienteId,
+    });
   return escopo;
 }
 /** Único ponto de leitura de raízes/metadados clínicos; resposta só sai após commit da auditoria. */
@@ -75,7 +83,13 @@ export function criarGestaoProntuarios(banco: Pick<PrismaClient, "$transaction">
             select: { id: true },
           }))
         )
-          throw new AcessoNegado();
+          await negarAcessoClinico({
+            clinicaId: ator.clinicaId,
+            atorId: ator.id,
+            recurso: recursoClinico(d.especialidade),
+            acaoTentada: "listar",
+            registroId: d.depois,
+          });
         const linhas = await tx.paciente.findMany({
           where,
           orderBy: [{ nomeBusca: "asc" }, { id: "asc" }],
@@ -107,7 +121,14 @@ export function criarGestaoProntuarios(banco: Pick<PrismaClient, "$transaction">
           where: { id: d.pacienteId, clinicaId: ator.clinicaId, situacao: "ativo" },
           select: { id: true },
         });
-        if (!pacienteAtivo) throw new AcessoNegado();
+        if (!pacienteAtivo)
+          await negarAcessoClinico({
+            clinicaId: ator.clinicaId,
+            atorId: ator.id,
+            recurso: recursoClinico(d.especialidade),
+            acaoTentada: "criar",
+            registroId: d.pacienteId,
+          });
         const id = randomUUID();
         const r = await tx.prontuario.create({
           data: {
@@ -181,7 +202,14 @@ export function criarGestaoProntuarios(banco: Pick<PrismaClient, "$transaction">
             where: { id: d.depois, prontuarioId: raiz.id },
             select: { id: true, criadoEm: true },
           });
-          if (!anterior) throw new AcessoNegado();
+          if (!anterior)
+            return negarAcessoClinico({
+              clinicaId: ator.clinicaId,
+              atorId: ator.id,
+              recurso: leitura.recurso as "notaPrivada" | "registroPsicologico" | "fisioterapia",
+              acaoTentada: "ler",
+              registroId: d.depois,
+            });
           cursor = Prisma.sql`AND (e."criadoEm",e.id)<(${anterior.criadoEm},${anterior.id}::uuid)`;
         }
         const rows = await tx.$queryRaw<Linha[]>(

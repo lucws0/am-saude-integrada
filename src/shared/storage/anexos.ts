@@ -4,6 +4,7 @@ import { Prisma, type PrismaClient } from "../database/generated/prisma/client";
 import { autorizar, type Solicitante } from "../auth/policies/servidor";
 import { predicadoSql } from "../auth/policies/sql";
 import { AcessoNegado } from "../auth/policies/erros";
+import { negarAcessoClinico } from "../audit/eventos";
 import type { ChaveiroClinico, ContextoClinico } from "../crypto/campos";
 import { reservarEnvelope } from "../crypto/persistencia";
 import { registrarEvento } from "../audit/eventos";
@@ -44,7 +45,17 @@ async function exigirPai(
   const linhas = await tx.$queryRaw<{ id: string }[]>(
     Prisma.sql`SELECT r.id FROM ${Prisma.raw('"' + tabelas[pedido.recurso] + '"')} r WHERE r.id = ${pedido.registroId}::uuid AND ${predicadoSql(escopo, pedido.recurso, acao)}`,
   );
-  if (!linhas[0]) throw new AcessoNegado();
+  if (!linhas[0]) {
+    if (["notaPrivada", "registroPsicologico", "fisioterapia"].includes(pedido.recurso))
+      await negarAcessoClinico({
+        clinicaId: pedido.ator.clinicaId,
+        atorId: pedido.ator.id,
+        recurso: pedido.recurso as "notaPrivada" | "registroPsicologico" | "fisioterapia",
+        acaoTentada: acao,
+        registroId: pedido.registroId,
+      });
+    throw new AcessoNegado();
+  }
   return escopo;
 }
 export function criarServicoAnexos(
@@ -112,7 +123,18 @@ export function criarServicoAnexos(
         await exigirPai(tx, pedido, "ler");
         return tx.anexoPrivado.findFirst({ where });
       });
-      if (!anexo) throw new AcessoNegado();
+      if (!anexo) {
+        if (["notaPrivada", "registroPsicologico", "fisioterapia"].includes(pedido.recurso))
+          await negarAcessoClinico({
+            clinicaId: pedido.ator.clinicaId,
+            atorId: pedido.ator.id,
+            recurso: pedido.recurso as "notaPrivada" | "registroPsicologico" | "fisioterapia",
+            acaoTentada: "ler",
+            registroId: pedido.registroId,
+            anexoId: id,
+          });
+        throw new AcessoNegado();
+      }
       const objeto = await storage.ler(chaveObjeto(anexo.clinicaId, id));
       if (hashObjeto(objeto) !== anexo.hashObjeto) throw new StorageIndisponivel();
       let bytes: Buffer;
@@ -129,8 +151,18 @@ export function criarServicoAnexos(
         const escopo = await exigirPai(tx, pedido, "ler");
         if (
           !(await tx.anexoPrivado.findFirst({ where: { ...where, hashObjeto: anexo.hashObjeto } }))
-        )
+        ) {
+          if (["notaPrivada", "registroPsicologico", "fisioterapia"].includes(pedido.recurso))
+            await negarAcessoClinico({
+              clinicaId: pedido.ator.clinicaId,
+              atorId: pedido.ator.id,
+              recurso: pedido.recurso as "notaPrivada" | "registroPsicologico" | "fisioterapia",
+              acaoTentada: "ler",
+              registroId: pedido.registroId,
+              anexoId: id,
+            });
           throw new AcessoNegado();
+        }
         await registrarEvento(tx, escopo, pedido.registroId, pedido.correlacaoId, id);
       });
       return {

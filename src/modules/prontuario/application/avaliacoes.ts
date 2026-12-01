@@ -8,6 +8,7 @@ import {
 import { autorizar, type Solicitante } from "../../../shared/auth/policies/servidor";
 import { predicadoSql } from "../../../shared/auth/policies/sql";
 import { AcessoNegado } from "../../../shared/auth/policies/erros";
+import { negarAcessoClinico } from "../../../shared/audit/eventos";
 import { registrarEvento } from "../../../shared/audit/eventos";
 import { cifrarPersistente } from "../../../shared/crypto/persistencia";
 import type { ChaveiroClinico } from "../../../shared/crypto/campos";
@@ -49,7 +50,14 @@ async function raiz(tx: Tx, ator: Solicitante, id: string, acao: "criar" | "list
   >(
     Prisma.sql`SELECT r.id,r."pacienteId",r."autorUsuarioId",r."autorProfissionalId" FROM "Prontuario" r WHERE r.id=${id}::uuid AND r.especialidade='fisioterapia' AND ${predicadoSql(escopo, "fisioterapia", acao)}`,
   );
-  if (!rows[0]) throw new AcessoNegado();
+  if (!rows[0])
+    await negarAcessoClinico({
+      clinicaId: ator.clinicaId,
+      atorId: ator.id,
+      recurso: "fisioterapia",
+      acaoTentada: acao,
+      registroId: id,
+    });
   if (
     acao === "criar" &&
     !(await tx.paciente.findFirst({
@@ -57,7 +65,13 @@ async function raiz(tx: Tx, ator: Solicitante, id: string, acao: "criar" | "list
       select: { id: true },
     }))
   )
-    throw new AcessoNegado();
+    await negarAcessoClinico({
+      clinicaId: ator.clinicaId,
+      atorId: ator.id,
+      recurso: "fisioterapia",
+      acaoTentada: "criar",
+      registroId: rows[0].id,
+    });
   return { r: rows[0], escopo };
 }
 async function carregar(
@@ -77,7 +91,14 @@ async function carregar(
   const rows = await tx.$queryRaw<Linha[]>(
     Prisma.sql`SELECT ${colunas} FROM "RegistroFisioterapia" r WHERE ${where}`,
   );
-  if (!rows[0]) throw new AcessoNegado();
+  if (!rows[0])
+    await negarAcessoClinico({
+      clinicaId: ator.clinicaId,
+      atorId: ator.id,
+      recurso: "fisioterapia",
+      acaoTentada: acao,
+      registroId: id,
+    });
   if (
     acao === "alterar" &&
     !(await tx.paciente.findFirst({
@@ -85,7 +106,13 @@ async function carregar(
       select: { id: true },
     }))
   )
-    throw new AcessoNegado();
+    await negarAcessoClinico({
+      clinicaId: ator.clinicaId,
+      atorId: ator.id,
+      recurso: "fisioterapia",
+      acaoTentada: "alterar",
+      registroId: rows[0].id,
+    });
   return { r: rows[0], escopo };
 }
 async function validarSessao(
@@ -94,11 +121,19 @@ async function validarSessao(
   sessaoId: string,
   pacienteId: string,
   profissionalId: string,
+  contexto?: { acaoTentada?: "criar" | "alterar"; registroId?: string | null },
 ) {
   const rows = await tx.$queryRaw<{ id: string }[]>(
     Prisma.sql`SELECT s.id FROM "Sessao" s WHERE s.id=${sessaoId}::uuid AND s."clinicaId"=${ator.clinicaId}::uuid AND s."pacienteId"=${pacienteId}::uuid AND s."profissionalId"=${profissionalId}::uuid AND s.snapshot->>'especialidade'='fisioterapia' AND s.status='compareceu' AND s.inicio<=${new Date()} FOR UPDATE OF s`,
   );
-  if (!rows[0]) throw new AcessoNegado();
+  if (!rows[0])
+    await negarAcessoClinico({
+      clinicaId: ator.clinicaId,
+      atorId: ator.id,
+      recurso: "fisioterapia",
+      acaoTentada: contexto?.acaoTentada ?? "criar",
+      registroId: contexto?.registroId ?? null,
+    });
 }
 export function criarGestaoAvaliacoes(
   banco: Pick<PrismaClient, "$transaction">,
