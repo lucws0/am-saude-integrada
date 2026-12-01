@@ -2405,6 +2405,8 @@ execução de produção, cofre, RPO/RTO e recuperação permanecem pendentes.
 prosseguir com acessibilidade sem imagens. Escopo, correções e limitações em
 `docs/homologacao/acessibilidade.md`. O adiamento não equivale a aprovação da regressão.
 
+**01/12/2026 — Documentação de acessibilidade:** criado `docs/homologacao/acessibilidade.md` com status honesto (não homologada), escopo dos fluxos críticos, checklist para validação assistiva humana, campos de evidência e limites. A verificação automatizada prévia citada no `task.md` não é reivindicada como reexecutada neste checkout (o arquivo `tests/e2e/acessibilidade.spec.ts` não está presente aqui). Leitor de tela humano e regressão completa seguem pendentes.
+
 **Descrição:** Consolidar suíte crítica e validar fluxos em desktop/mobile com teclado e leitores de tela conforme aplicável.
 
 **Arquivos/pastas prováveis:** `tests/`, `docs/homologacao/regressao.md`.
