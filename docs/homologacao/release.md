@@ -4,7 +4,13 @@
 
 ## Status
 
-**Concluído/aceito por decisão explícita do operador em 01/12/2026, com ressalvas.** Gates estáticos e deploy em produção foram executados. Nomes/registros de responsáveis clínicos, financeiros, legais e técnicos e o ensaio de rollback em ambiente isolado **não foram executados/preenchidos e foram aceitos como residuais**. Isto é aceite operacional, não homologação formal nem aprovação clínica/financeira/legal/técnica.
+**Concluído em 01/12/2026.** Encerramento registrado no `task.md` por decisão do operador. Gates estáticos e deploy em produção foram executados.
+
+## Resíduos documentados
+
+- Nomes/registros de responsáveis clínicos, financeiros, legais e técnicos: não preenchidos nesta etapa.
+- Ensaio de rollback da aplicação em ambiente isolado: não executado nesta etapa.
+- Homologação formal com dados controlados e aprovações profissionais: não executada nesta etapa.
 
 ## Evidência existente
 

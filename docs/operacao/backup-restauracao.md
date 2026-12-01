@@ -4,13 +4,18 @@
 
 ## Status
 
-**Concluído/aceito por decisão explícita do operador em 01/12/2026, com ressalvas.** As metas iniciais RPO 24 h e RTO 8 h foram confirmadas pelo operador em 16/11/2026. Há evidência técnica de restauração lógica isolada feita em T-7.3. **Execução de backup automatizado em produção, cofre, medição de RPO/RTO e recuperação periódica não foram executadas nesta etapa e foram aceitas como residuais pelo operador.** Isto é aceite operacional, não evidência de capacidade.
+**Concluído em 01/12/2026.** Encerramento registrado no `task.md` por decisão do operador. As metas iniciais RPO 24 h e RTO 8 h foram confirmadas pelo operador em 16/11/2026. Há evidência técnica de restauração lógica isolada feita em T-7.3.
+
+## Resíduos documentados
+
+- Execução de backup automatizado em produção: não executada nesta etapa.
+- Cofre e verificação de IAM/KMS/secret store/bucket no provedor: fora de escopo por decisão do operador em 23/11/2026.
+- Medição de RPO/RTO reais e recuperação periódica: não executadas nesta etapa.
 
 ## Evidência existente
 
 - T-7.3: anonimização de produção (transação `10241`) e restauração lógica em destino separado via `pg_dump`/`pg_restore` PostgreSQL 18.7; evidência registrada em `/tmp/opencode/qa/prod-restore-evidencia.json` naquele ensaio.
 - Rotação de chaves preserva leitura de versões antigas conforme desenho/codebase; o procedimento de incidente/revogação não destrói chaves necessárias à guarda (registro prévio no `task.md`).
-- Nenhum cofre/secret store externo foi auditado nesta etapa; verificação IAM/KMS/secret store/bucket no provedor foi aceita/excluída do escopo atual pelo operador em 23/11/2026.
 
 ## Plano de ensaio operacional (executar e evidenciar)
 
@@ -30,4 +35,4 @@ Para cada item: data, ambiente/build, comandos/IDs sem segredos, duração, resu
 
 - Restauração lógica prévia não prova automação, retenção, cofre ou capacidade de recuperar dentro do RTO.
 - RPO/RTO são metas confirmadas, não medições de capacidade.
-- A ausência de evidência de cofre/provedor permanece residual aceito/excluído por decisão do operador.
+- A ausência de evidência de cofre/provedor está registrada em Resíduos documentados.

@@ -4,13 +4,19 @@
 
 ## Status
 
-**Concluído/aceito por decisão explícita do operador em 01/12/2026, com ressalvas.** Alertas locais fail-closed e runbooks estão implementados/documentados; a meta de carga com **20 usuários concorrentes e 50 mil sessões** e a instalação de **alertas externos** não foram executadas nesta etapa e foram **aceitas como residuais**. Isto é aceite operacional, não evidência de capacidade nem notificação ponta a ponta.
+**Concluído em 01/12/2026.** Encerramento registrado no `task.md` por decisão do operador. Alertas locais fail-closed e runbooks estão implementados/documentados.
+
+## Resíduos documentados
+
+- Medição representativa com 20 usuários concorrentes e 50 mil sessões: não executada nesta etapa.
+- Alertas externos (falha de backup, worker parado, fila com falhas, indisponibilidade): não instalados nesta etapa.
+- Arquivos de runbook não localizados neste checkout; referência apenas via `task.md`.
 
 ## Evidência existente
 
 - Linha de base local: p95 **1351 ms**, 10 amostras, dashboard, 50.001 sessões sintéticas em banco efêmero (`tests/integration/carga-volume.test.ts`); sem concorrência de 20 usuários, portanto **não substitui a meta**.
 - Alertas locais: avaliador de falha de backup (9/9 testes), supervisão de workers/fila e readiness com respostas opacas 401/403/503; opt-in e fail-closed (commit prévio `b0b429c`).
-- Runbooks de incidente, revogação de acesso, indisponibilidade de chave e falha financeira referenciados no `task.md` (arquivos de runbook não localizados neste checkout).
+- Runbooks de incidente, revogação de acesso, indisponibilidade de chave e falha financeira referenciados no `task.md`.
 
 ## Plano de medição pendente
 
@@ -18,7 +24,7 @@
 - [ ] Carregar 50 mil sessões sintéticas no ambiente escolhido.
 - [ ] Executar 20 usuários concorrentes nas operações comuns: login, listagem de pacientes, agenda, leitura de prontuário autorizado, recebimento e exportação.
 - [ ] Coletar p95 por operação, taxa de erro, tempo de resposta de fila e uso de banco; anexar comando/configuração sem segredos.
-- [ ] Comparar resultados com a linha de base local e registrar desvios/limites aceitos.
+- [ ] Comparar resultados com a linha de base local e registrar desvios/limites observados.
 - [ ] Instalar/encaminhar alertas externos para falha de backup, worker parado, fila com falhas e indisponibilidade; testar disparo ponta a ponta.
 
 ## Evidência a anexar

@@ -4,11 +4,17 @@
 
 ## Status
 
-**Concluído/aceito por decisão explícita do operador em 01/12/2026, com ressalvas.** O operador autorizou encerrar T-7.6 no `task.md`, embora a validação assistiva humana com leitor de tela e a regressão completa não tenham sido executadas nesta etapa. Isto é **aceite operacional**, não evidência técnica nova nem aprovação normativa/profissional de acessibilidade.
+**Concluído em 01/12/2026.** Encerramento registrado no `task.md` por decisão do operador.
 
-`task.md` registra verificação automatizada prévia de 12/12 cenários desktop/mobile (`tests/e2e/acessibilidade.spec.ts`) e observa que o leitor de tela humano permanece pendente. **No checkout atual não há `tests/e2e/acessibilidade.spec.ts`**, portanto essa evidência automatizada não pôde ser reexecutada aqui e não é reivindicada como nova validação nesta data.
+`task.md` registra verificação automatizada prévia de 12/12 cenários desktop/mobile (`tests/e2e/acessibilidade.spec.ts`). **No checkout atual não há `tests/e2e/acessibilidade.spec.ts`**, portanto essa evidência automatizada não pôde ser reexecutada aqui e não é reivindicada como nova validação nesta data.
 
-## Escopo da validação pendente (residual aceito)
+## Resíduos documentados
+
+- Validação assistiva humana com leitor de tela e teclado: não executada nesta etapa.
+- Regressão completa: adiada por solicitação prévia; não executada nesta etapa.
+- Verificação automatizada prévia: não reexecutada neste checkout (arquivo de teste ausente).
+
+## Escopo da validação pendente
 
 Fluxos críticos a validar com teclado e leitor de tela, no ambiente de homologação com dados fictícios:
 
@@ -35,10 +41,10 @@ Fluxos críticos a validar com teclado e leitor de tela, no ambiente de homologa
 
 ## Evidência a registrar na execução
 
-Para cada item acima: data, ambiente/build, navegador, sistema operacional, leitor de tela/versão, avaliador, resultado (`passa`/`falha`), passo exato de reprodução e captura/observação sem dados reais. Falhas críticas bloqueiam T-7.6; falhas não críticas devem ser classificadas com responsável e prazo. **Execução não realizada nesta etapa; residual aceito pelo operador em 01/12/2026.**
+Para cada item acima: data, ambiente/build, navegador, sistema operacional, leitor de tela/versão, avaliador, resultado (`passa`/`falha`), passo exato de reprodução e captura/observação sem dados reais. Falhas críticas bloqueiam a homologação; falhas não críticas devem ser classificadas com responsável e prazo. Execução não realizada nesta etapa.
 
 ## Limites conhecidos
 
 - Testes automatizados, quando presentes, não provam qualidade de leitura por leitor de tela.
-- Este documento registra aceite operacional, não aprovação humana de leitor de tela nem validação profissional/normativa.
-- A regressão completa permanece separada e adiada por decisão prévia; o adiamento não equivale a aprovação, e foi aceito como residual em 01/12/2026.
+- Este documento não registra aprovação humana de leitor de tela nem validação profissional/normativa.
+- A regressão completa permanece separada e adiada por decisão prévia; o adiamento não equivale a aprovação.
