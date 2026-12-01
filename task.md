@@ -2399,6 +2399,8 @@ ou utilizada.
 **Observação (15/11/2026):** política e estado atual documentados em `docs/operacao/backup-restauracao.md`;
 execução de produção, cofre, RPO/RTO e recuperação permanecem pendentes.
 
+**01/12/2026 — Documentação de status:** criado `docs/operacao/backup-restauracao.md` com evidência prévia de restauração isolada (T-7.3), metas RPO/RTO confirmadas, checklist de ensaio operacional (backup cifrado, cofre, recuperação, medição de RTO, revogação de chave, alerta de falha) e limites. Nenhum critério foi reclassificado sem evidência; ensaio em produção/cofre e RPO/RTO reais seguem pendentes.
+
 #### T-7.6 — Executar regressão e acessibilidade — **concluído/aceito por decisão do operador em 01/12/2026**
 
 **Prioridade atual:** regressão completa adiada por solicitação do usuário;
@@ -2445,6 +2447,8 @@ com opt-in, fail-closed e saída opaca; 9/9 testes do alerta de backup e `npm ru
 Medição de carga (20 usuários/50 mil sessões) e alertas externos permanecem pendentes de ambiente/aprovação.
 Medição local com p95 1351 ms registrada em 21/11/2026 (banco efêmero, 10 amostras, sem concorrência).
 
+**01/12/2026 — Documentação de status:** criado `docs/operacao/medicao-carga.md` com linha de base local, checklist para medição com 20 usuários/50 mil sessões, plano de alertas externos e campos de evidência. Alertas locais/runbooks permanecem com a evidência prévia registrada; medição representativa e notificação externa seguem pendentes.
+
 #### T-7.8 — Publicar homologação e validar release
 
 **Descrição:** Construir imagem imutável, aplicar migrations controladas e publicar ambiente isolado com dados fictícios.
@@ -2475,6 +2479,8 @@ com `experimental.agentUpgrade: "security"`): `next --version` 16.4.6, `npm run 
 preservando as alterações locais preexistentes; `next --version`, `npm run check` e `npm run build`
 também passaram lá. Nenhum artefato foi publicado.
 
+**01/12/2026 — Documentação de status e deploy:** criado `docs/homologacao/release.md` com matriz de responsáveis/pendências (campos em branco para direção), checklist de release/rollback e evidência atual. Diferente do registro de 21/11, houve deploy em produção como ambiente de teste por decisão do operador: commits `9a9ba60` e `0330ad5` → Vercel Production **Ready**, alias `https://am-saude-integrada.vercel.app`, smoke `GET /login` = 200, migration T-4.6 aplicada. Homologação clínica/financeira/legal/técnica e rollback isolado permanecem pendentes; não há aprovação formal.
+
 #### T-7.9 — Publicar produção e realizar entrega
 
 **Descrição:** Executar deploy autorizado após checklist de prontidão, provisionar responsáveis e documentar suporte.
@@ -2491,6 +2497,8 @@ também passaram lá. Nenhum artefato foi publicado.
 
 **Observação (15/11/2026):** plano de entrega documentado em `docs/operacao/entrega.md`; publicação,
 smoke e suporte permanecem pendentes de aprovação humana e execução autorizada.
+
+**01/12/2026 — Documentação de status:** criado `docs/operacao/entrega.md` com evidência de deploy técnico (Vercel Ready, `GET /login` 200, runtime/migração/envs) e checklist pendente: aprovação humana antes de dados reais, validações profissionais, TLS/cofre/provedor/chaves/alertas ponta a ponta, smoke final, treinamento e plano de retorno. A senha do role de runtime foi exibida no chat e deve ser rotacionada fora deste canal antes da entrega formal.
 
 ## Ordem de execução e pontos de controle
 
