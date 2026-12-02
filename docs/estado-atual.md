@@ -1,9 +1,28 @@
-# Estado atual — 01/12/2026
+# Estado atual — 02/12/2026
+
+## Atualização operacional de 02/12
+
+Autenticação Neon/Vercel confirmada. Senha de `am_app_runtime` rotacionada e
+variáveis de produção sincronizadas; conexões direta/pooled aprovadas, nenhum
+backend anterior à rotação encontrado. Redeploy da mesma versão publicada
+`b45f17e` concluído `READY` e alias principal confirmado. Smoke: login/health/CSRF
+200; sessão/readiness sem autenticação 401. Não foi ensaiado login de usuário.
+Teste negativo com a senha antiga ficou inconclusivo após interrupção da etapa;
+detalhes em `docs/operacao/rotacao-runtime-2026-12-02.md`.
+
+As limitações de acesso aos provedores descritas em 01/12 abaixo foram superadas.
+Backup externo, objetos/chaves, alertas, carga e homologação continuam pendentes.
+Histórico de restauração Neon observado: 6 horas; não comprova backup externo.
+
+Ensaio de recuperação por LSN aprovado no Neon: 131 tabelas, 7 contagens,
+escrita sintética revertida, 9,4s. Branch temporária removida e remoção conferida.
+Não recupera objetos/chaves nem comprova backup externo; detalhes em
+`docs/operacao/ensaio-neon-2026-12-02.md`.
 
 Este resumo prevalece sobre notas históricas do `task.md`. Encerramentos por
 decisão administrativa não comprovam execução técnica ou validação profissional.
 
-## Situação verificada no checkout
+## Histórico do checkout em 01/12
 
 - A publicação reduzida (`66a7754`) deixou de incluir ferramentas e testes citados
   no planejamento. Nesta revisão foram recuperados scripts de ensaio de backup,
@@ -17,8 +36,8 @@ decisão administrativa não comprovam execução técnica ou validação profis
 
 ## Pendências em ordem
 
-1. Rotacionar a credencial de runtime citada como exposta, sincronizar conexões
-   e comprovar revogação da anterior. Não inserir segredos no chat ou no Git.
+1. Rotação/sincronização concluídas em 02/12; preservar a limitação do teste
+   negativo da senha antiga e conferir eventuais consumidores locais/legados.
 2. Comprovar backup automático, restauração banco/objetos/chaves, retenção e
    RPO/RTO no ambiente escolhido. Ferramentas recuperadas são para ensaio sintético.
 3. Instalar alertas externos e medir 20 usuários concorrentes em ambiente isolado.
@@ -27,7 +46,7 @@ decisão administrativa não comprovam execução técnica ou validação profis
 5. Ensaiar rollback, confirmar jobs/storage/cofre e registrar responsáveis,
    homologações profissionais e treinamento.
 
-## Limitações desta sessão
+## Limitações registradas em 01/12 (acesso superado em 02/12)
 
 Não há ferramenta conectada para Vercel/Neon nem credenciais desses provedores
 no processo. `.env.local` não foi lido. Rotação de segredo, instalação externa,

@@ -2,8 +2,10 @@
 
 ## Credencial de runtime exposta
 
-Estado: rotação não executada nesta sessão. Exige operador autenticado no banco e
-na plataforma de deploy. Nunca colar senha em chat, argumento de shell ou documento.
+Estado em 02/12: rotação e sincronização concluídas, redeploy `READY` e smoke
+aprovado. Teste negativo independente com senha antiga não concluído; ver
+`rotacao-runtime-2026-12-02.md`. Consumidores locais/legados não foram alterados.
+O procedimento abaixo é a referência operacional, não uma nova ordem de execução.
 
 1. Identificar consumidores da credencial: aplicação, pool e workers. Registrar
    apenas nomes, ambiente e versão; guardar segredos no cofre aprovado.

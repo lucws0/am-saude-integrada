@@ -2408,6 +2408,11 @@ execução de produção, cofre, RPO/RTO e recuperação permanecem pendentes.
 - Ensaio operacional de backup em produção, cofre, RPO/RTO reais e recuperação periódica: não executados nesta etapa; ver `docs/operacao/backup-restauracao.md`.
 - Verificação de IAM/KMS/secret store/bucket no provedor: fora de escopo por decisão de 23/11/2026.
 
+**02/12 — Recuperação no provedor:** branch Neon por LSN aprovada, estrutura de
+131 tabelas e 7 contagens iguais, escrita sintética revertida, 9,4s. Branch removida
+e ausência confirmada. Histórico observado: 6 horas. Não comprova backup externo,
+objetos/chaves ou RTO garantido. Evidência em `docs/operacao/ensaio-neon-2026-12-02.md`.
+
 #### T-7.6 — Executar regressão e acessibilidade — **reaberto para validação operacional em 01/12/2026**
 
 **Prioridade atual:** regressão completa adiada por solicitação do usuário;
@@ -2532,7 +2537,7 @@ smoke e suporte permanecem pendentes de aprovação humana e execução autoriza
 
 - Validações profissionais e verificação completa de ambiente/provedor: não executadas/não registradas nesta etapa.
 - Treinamento de responsáveis e plano de retorno: não executados/não registrados nesta etapa; ver `docs/operacao/entrega.md`.
-- A senha do role de runtime foi exibida no chat e deve ser rotacionada fora deste canal antes de uso com dados reais.
+- Rotação da senha de runtime, sincronização das duas variáveis de produção e redeploy concluídos em 02/12. Mesmo SHA publicado, `READY`, alias principal conferido e smoke aprovado. Teste negativo independente da senha antiga não concluído; ver `docs/operacao/rotacao-runtime-2026-12-02.md`.
 
 ## Estado verificado em 01/12/2026 — prevalece sobre o histórico
 

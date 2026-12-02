@@ -1,6 +1,14 @@
 # Entrega e produção (T-7.9)
 
-**Atualizado em:** 01/12/2026.
+**Atualizado em:** 02/12/2026.
+
+## Atualização de 02/12
+
+Senha de runtime rotacionada, variáveis de produção sincronizadas e redeploy
+da mesma versão confirmado `READY`. Alias principal e smoke conferidos.
+Ensaio de recuperação por LSN em branch descartável aprovado e destino removido.
+Detalhes em `rotacao-runtime-2026-12-02.md` e `ensaio-neon-2026-12-02.md`.
+Não encerra homologação, backup externo, chaves/objetos ou alertas.
 
 ## Status
 
@@ -13,7 +21,7 @@
 - Verificação final completa de TLS/cofre/provedor/chaves/auditoria/jobs externos: não executada nesta etapa.
 - Treinamento de responsáveis e plano de retorno/rollback isolado: não executados nesta etapa.
 - Verificação de IAM/KMS/secret store/bucket e RLS: fora de escopo por decisão do operador em 23/11/2026; reavaliar antes de exposição/ampliação.
-- A senha do role de runtime foi exibida no chat; rotacionar fora deste canal, atualizar `DATABASE_URL`/`DATABASE_URL_UNPOOLED` e redeploy antes de uso com dados reais.
+- Rotação da senha de runtime, atualização das variáveis e redeploy concluídos em 02/12. Teste negativo independente com a credencial antiga não concluído; consumidores locais/legados ainda exigem conferência.
 
 ## Evidência existente
 

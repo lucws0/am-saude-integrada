@@ -1,6 +1,13 @@
 # Backup, rotação e restauração (T-7.5)
 
-**Atualizado em:** 01/12/2026.
+**Atualizado em:** 02/12/2026.
+
+## Avanço de 02/12
+
+Recuperação por LSN em branch Neon descartável aprovada: estrutura de 131 tabelas,
+7 contagens e escrita sintética com rollback; duração de 9,4s. Branch removida e
+remoção conferida. Histórico do provedor: 6 horas. Detalhes e limites em
+`ensaio-neon-2026-12-02.md`. Não encerra backup externo, objetos/chaves ou RPO/RTO.
 
 ## Status
 

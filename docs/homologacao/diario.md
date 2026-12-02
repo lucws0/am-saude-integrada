@@ -1,5 +1,29 @@
 # Diário de execução
 
+## 02/12/2026 — Ensaio de recuperação no provedor
+
+Branch Neon restaurada por LSN com acesso isolado; estrutura de 131 tabelas e
+contagens de 7 grupos coincidiram com a origem. Escrita sintética em tabela
+temporária seguida de rollback aprovada. Duração 9.361ms, sem escrita na origem.
+Branch do ensaio removida e ausência confirmada pela API. Evidência e limites em
+`docs/operacao/ensaio-neon-2026-12-02.md`. Tentativa inicial HTTP 401 não criou
+recursos; CLI renovou sessão antes da execução. Sem imagens, dados clínicos em
+logs, cofre/objetos, backup externo, teste de perda do provedor ou garantia de RTO.
+
+## 02/12/2026 — Rotação e redeploy do runtime
+
+Neon e Vercel autenticados. Role mínima conferida; reset de senha confirmado,
+duas variáveis sensíveis exclusivas de produção atualizadas e conexões TLS
+direta/pooled aprovadas. Nenhuma sessão anterior à rotação encontrada.
+Redeploy `dpl_6cYoGgWrS41cGzZuRESAaAb9adn6` chegou a `READY`, preservando SHA
+publicado `b45f17ebbc48bbe475c43fce4e0a9b1a6f866964`. Alias principal atualizado.
+Smoke: login/health/CSRF 200 e sessão/readiness 401 sem autenticação.
+Ocorrência HTTP 400 na primeira atualização de ambiente resolvida com PATCH
+somente do valor; senha antiga não foi restaurada. Teste independente da
+credencial antiga não concluído, sem alegação de rejeição testada. Sem screenshots
+ou leitura de `.env.local`; nenhum dado clínico ou schema alterado.
+Registro completo em `docs/operacao/rotacao-runtime-2026-12-02.md`.
+
 ## 01/12/2026 — Correção da prontidão operacional
 
 Conferência identificou que o checkout de publicação não continha ferramentas de
