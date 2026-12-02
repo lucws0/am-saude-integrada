@@ -2413,6 +2413,13 @@ execução de produção, cofre, RPO/RTO e recuperação permanecem pendentes.
 e ausência confirmada. Histórico observado: 6 horas. Não comprova backup externo,
 objetos/chaves ou RTO garantido. Evidência em `docs/operacao/ensaio-neon-2026-12-02.md`.
 
+**02/12 — Exportação cifrada:** dump completo de banco e restore em database
+vazio da branch descartável aprovados, com extensão `btree_gist`, cifra GCM e
+adulteração recusada. Estrutura de 131 tabelas e 7 contagens iguais, 6min52s.
+Branch/arquivo temporários removidos; chave descartada. Não produz backup retido
+ou agendado. Objetos/cofre/roles/grants permanecem fora deste ensaio; ver
+`docs/operacao/ensaio-dump-cifrado-2026-12-02.md`.
+
 #### T-7.6 — Executar regressão e acessibilidade — **reaberto para validação operacional em 01/12/2026**
 
 **Prioridade atual:** regressão completa adiada por solicitação do usuário;
@@ -2472,6 +2479,10 @@ Medição local com p95 1351 ms registrada em 21/11/2026 (banco efêmero, 10 amo
 
 - Medição representativa com 20 usuários concorrentes: não executada nesta etapa.
 - Alertas externos: não instalados nesta etapa; ver `docs/operacao/medicao-carga.md`.
+
+**02/12 — Alerta de backup vazio:** sucesso declarado com zero bytes deixou de
+produzir estado saudável. 10/10 testes focais e check aprovados. Não instala
+notificação externa; destino e responsável ainda precisam ser definidos.
 
 #### T-7.8 — Publicar homologação e validar release — **reaberto para validação operacional em 01/12/2026**
 

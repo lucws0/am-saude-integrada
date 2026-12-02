@@ -2,6 +2,17 @@
 
 ## Atualização operacional de 02/12
 
+**Último avanço:** `pg_dump` completo → cifra AES-256-GCM → `pg_restore` em banco
+descartável aprovado, 131 tabelas/7 contagens iguais, 6min52s. Cópia adulterada
+recusada; branch/arquivo temporários removidos e chave descartada. Nenhum backup
+retido/agendado foi criado. Detalhes em
+`docs/operacao/ensaio-dump-cifrado-2026-12-02.md`.
+
+Alerta corrigido para recusar falso sucesso de backup com zero bytes; 10/10
+testes focais e `npm run check` aprovados. Destino externo e serviço de anexos
+solicitados ao usuário; armazenamento definitivo, cofre e notificações ainda
+dependem dessa definição e de acesso específico. Nenhuma notificação foi enviada.
+
 Autenticação Neon/Vercel confirmada. Senha de `am_app_runtime` rotacionada e
 variáveis de produção sincronizadas; conexões direta/pooled aprovadas, nenhum
 backend anterior à rotação encontrado. Redeploy da mesma versão publicada

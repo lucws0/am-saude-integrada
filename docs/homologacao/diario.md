@@ -1,5 +1,30 @@
 # Diário de execução
 
+## 02/12/2026 — Dump cifrado e restauração completos no ensaio
+
+`pg_dump`/`pg_restore` 18.6, pacote local conferido por SHA-256 com metadados do
+pacman. Exportação completa de cópia isolada, cifra AES-256-GCM e teste de
+adulteração aprovados. Restauração em database vazio na mesma branch descartável:
+estrutura de 131 tabelas e 7 contagens iguais, **412.402ms**. Branch, arquivo
+temporário e chave descartados; remoção da branch confirmada pela API.
+Tentativas anteriores expuseram conflito de schema e falta de extensão no dump
+limitado; fluxo final exporta o banco inteiro, incluindo `btree_gist`. Principal
+sem escrita. Detalhes e limites em `docs/operacao/ensaio-dump-cifrado-2026-12-02.md`.
+Não comprova cofre/objetos, roles/grants, backup retido/agendado nem RTO garantido.
+
+`npm run check` aprovado, saída 0, após a correção do alerta de arquivo vazio;
+log `.local/validacao/check-backup-20261202.log`. Rodada focal **10/10 aprovada**.
+Destino definitivo de backup e serviço de anexos solicitados ao usuário; não
+foram inferidos ou ativados enquanto essa informação permanece ausente.
+
+## 02/12/2026 — Alerta de backup vazio
+
+Corrigido falso saudável: `sucesso: true` com zero bytes agora retorna evidência
+inválida. Falha declarada com zero bytes continua classificada como falha de
+backup. `npm run test:unit -- tests/unit/alertas-backup.test.ts`: **10/10 aprovados**,
+1,18s, log `.local/validacao/alertas-backup-20261202.log`. Não envia notificações
+externas e não ativa agendador. Conferência sem imagens ou regressão completa.
+
 ## 02/12/2026 — Ensaio de recuperação no provedor
 
 Branch Neon restaurada por LSN com acesso isolado; estrutura de 131 tabelas e

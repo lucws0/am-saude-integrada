@@ -4,6 +4,12 @@
 
 ## Avanço de 02/12
 
+Ensaio adicional de `pg_dump` completo, cifra autenticada e `pg_restore` aprovado:
+131 tabelas/7 contagens iguais, 6min52s. Cópia adulterada recusada. Branch e arquivo
+temporários removidos; chave descartada. Não deixa backup retido ou agendamento.
+Ver `ensaio-dump-cifrado-2026-12-02.md`. Cofre/objetos, roles/grants e retenção
+continuam pendentes, assim como o destino definitivo solicitado ao usuário.
+
 Recuperação por LSN em branch Neon descartável aprovada: estrutura de 131 tabelas,
 7 contagens e escrita sintética com rollback; duração de 9,4s. Branch removida e
 remoção conferida. Histórico do provedor: 6 horas. Detalhes e limites em

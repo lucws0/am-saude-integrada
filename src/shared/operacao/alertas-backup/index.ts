@@ -60,6 +60,7 @@ export function avaliarAlertaBackup(
   const idade = agora.getTime() - Date.parse(e.concluidoEm);
   if (idade < 0) return resultado("ausente", "evidencia_invalida", 1);
   if (!e.sucesso) return resultado("atrasado", "falha_backup", 2);
+  if (e.bytes === 0) return resultado("ausente", "evidencia_invalida", 1);
   const limiteMs = Number(env.AM_BACKUP_INTERVALO_MAXIMO_SEGUNDOS) * 1000;
   if (idade > limiteMs) return resultado("atrasado", "backup_atrasado", 2);
   return resultado("saudavel", "ok", 0);

@@ -81,6 +81,17 @@ describe("alerta de backup (T-7.7)", () => {
     });
   });
 
+  it("arquivo vazio nunca é saudável mesmo com sucesso declarado", () => {
+    expect(avaliarAlertaBackup(evidencia({ bytes: 0 }), env, agora)).toMatchObject({
+      status: "ausente",
+      codigo: "evidencia_invalida",
+      saida: 1,
+    });
+    expect(avaliarAlertaBackup(evidencia({ bytes: 0, sucesso: false }), env, agora).codigo).toBe(
+      "falha_backup",
+    );
+  });
+
   it("relatório de terceiro é recusado sem confiar em worker externo", () => {
     expect(avaliarAlertaBackup({ worker: " mensalidades", evidencia: {} }, env, agora).codigo).toBe(
       "configuracao_invalida",
