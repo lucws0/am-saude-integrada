@@ -2482,7 +2482,10 @@ Medição local com p95 1351 ms registrada em 21/11/2026 (banco efêmero, 10 amo
 
 **02/12 — Alerta de backup vazio:** sucesso declarado com zero bytes deixou de
 produzir estado saudável. 10/10 testes focais e check aprovados. Não instala
-notificação externa; destino e responsável ainda precisam ser definidos.
+notificação externa. Em 02/12, o usuário delegou as escolhas: AWS S3 São Paulo,
+KMS/Secrets Manager, backup diário e alertas CloudWatch/SNS por e-mail definidos
+em `docs/operacao/arquitetura-backup-storage.md`. Conta AWS, provisionamento e
+confirmação do destinatário operacional continuam pendentes; tarefa aberta.
 
 #### T-7.8 — Publicar homologação e validar release — **reaberto para validação operacional em 01/12/2026**
 

@@ -8,7 +8,9 @@ Ensaio adicional de `pg_dump` completo, cifra autenticada e `pg_restore` aprovad
 131 tabelas/7 contagens iguais, 6min52s. Cópia adulterada recusada. Branch e arquivo
 temporários removidos; chave descartada. Não deixa backup retido ou agendamento.
 Ver `ensaio-dump-cifrado-2026-12-02.md`. Cofre/objetos, roles/grants e retenção
-continuam pendentes, assim como o destino definitivo solicitado ao usuário.
+continuam pendentes de ativação. Destino e políticas definidos em
+`arquitetura-backup-storage.md`: AWS S3 São Paulo, backup diário às 02h de Maceió,
+retenção diária de 35 dias e mensal de 12 meses. Conta AWS ainda não conectada.
 
 Recuperação por LSN em branch Neon descartável aprovada: estrutura de 131 tabelas,
 7 contagens e escrita sintética com rollback; duração de 9,4s. Branch removida e
@@ -32,7 +34,8 @@ remoção conferida. Histórico do provedor: 6 horas. Detalhes e limites em
 
 ## Plano de ensaio operacional (executar e evidenciar)
 
-- [ ] Definir periodicidade real do backup cifrado do banco e objetos, com retenção compatível com RPO 24 h.
+- [x] Definir periodicidade e retenção: política documentada em `arquitetura-backup-storage.md`.
+- [ ] Ativar a política e comprovar RPO 24 h para banco e objetos.
 - [ ] Registrar localização do cofre, segregação de chaves e permissões mínimas de leitura/restauração.
 - [ ] Executar restauração isolada em ambiente descartável a partir de backup recente de produção, sem dados reais expostos.
 - [ ] Decifrar registros e anexos com versões de chave atuais e antigas; validar integridade/contagem.

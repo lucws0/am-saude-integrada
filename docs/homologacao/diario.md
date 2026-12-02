@@ -1,5 +1,13 @@
 # Diário de execução
 
+## 02/12/2026 — Infraestrutura definida por delegação do operador
+
+Escolhidos AWS S3 São Paulo, buckets separados, KMS/Secrets Manager, backup
+diário via GitHub Actions/OIDC e alertas CloudWatch/SNS por e-mail. Política e
+limites em `docs/operacao/arquitetura-backup-storage.md`. Escolha de provedor
+resolvida; acesso AWS e implantação continuam pendentes. Documentação apenas:
+sem recursos pagos criados, alterações de produção, imagens ou regressão completa.
+
 ## 02/12/2026 — Dump cifrado e restauração completos no ensaio
 
 `pg_dump`/`pg_restore` 18.6, pacote local conferido por SHA-256 com metadados do

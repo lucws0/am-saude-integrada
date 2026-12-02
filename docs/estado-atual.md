@@ -9,9 +9,10 @@ retido/agendado foi criado. Detalhes em
 `docs/operacao/ensaio-dump-cifrado-2026-12-02.md`.
 
 Alerta corrigido para recusar falso sucesso de backup com zero bytes; 10/10
-testes focais e `npm run check` aprovados. Destino externo e serviço de anexos
-solicitados ao usuário; armazenamento definitivo, cofre e notificações ainda
-dependem dessa definição e de acesso específico. Nenhuma notificação foi enviada.
+testes focais e `npm run check` aprovados. O usuário delegou as escolhas: AWS S3
+em São Paulo, buckets separados, KMS/Secrets Manager, backup diário e alertas
+por e-mail definidos em `docs/operacao/arquitetura-backup-storage.md`. AWS ainda
+não conectada; provisionamento e ativação pendentes. Nenhuma notificação enviada.
 
 Autenticação Neon/Vercel confirmada. Senha de `am_app_runtime` rotacionada e
 variáveis de produção sincronizadas; conexões direta/pooled aprovadas, nenhum
