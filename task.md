@@ -2573,6 +2573,24 @@ smoke e suporte permanecem pendentes de aprovação humana e execução autoriza
 - Treinamento de responsáveis e plano de retorno: não executados/não registrados nesta etapa; ver `docs/operacao/entrega.md`.
 - Rotação da senha de runtime, sincronização das duas variáveis de produção e redeploy concluídos em 02/12. Mesmo SHA publicado, `READY`, alias principal conferido e smoke aprovado. Teste negativo independente da senha antiga não concluído; ver `docs/operacao/rotacao-runtime-2026-12-02.md`.
 
+#### T-7.10 — Modernizar layout e experiência de interação do sistema
+
+**Descrição:** Evoluir o design de toda a interface para um visual mais tecnológico e fluido, reduzindo layouts rígidos de duas colunas onde não agregam valor. Priorizar fluxos em camadas: ações como cadastrar/editar cliente devem abrir em painel sobreposto (drawer/modal) com fundo desfocado, foco preso, fechamento claro e retorno ao contexto após conclusão. Adicionar motion discreto e significativo (entrada/saída de camadas, transições de estado, feedback de sucesso), sempre respeitando `prefers-reduced-motion`.
+
+**Arquivos/pastas prováveis:** `src/shared/ui/`, `src/app/(app)/`, `src/app/globals.css`, `docs/arquitetura/interface.md`, `docs/homologacao/diario.md`.
+
+**Dependências:** T-0.4, T-7.6 (acessibilidade) e skill `frontend-design`.
+
+**Critérios de aceite:**
+
+- [ ] Direção visual revisada e documentada (tokens, composição, motion, padrões de overlay/drawer), mantendo consistência com a identidade da clínica e acessibilidade.
+- [ ] Layouts centrais rígidos revisados caso a caso; telas principais usam composição mais fluida/responsiva, sem “texto colado” ou blocos desequilibrados.
+- [ ] Fluxos de cadastro/edição (iniciando por pacientes) usam camada sobreposta com backdrop desfocado, trap de foco, Escape/botão de fechar, e retorno ao contexto com feedback após salvar.
+- [ ] Animações são discretas, performáticas e desativadas/reduzidas quando `prefers-reduced-motion: reduce`; nenhum conteúdo depende de animação.
+- [ ] Teclado, foco visível, rótulos, erros, contraste e mobile permanecem válidos; regressão visual/acessibilidade registrada.
+
+**Observação:** tarefa adicionada por solicitação do usuário; não altera a contagem dos 55 itens principais originais. Antes de implementar, dividir em subtarefas por superfície (shell/tokens, overlays, pacientes, financeiro, agenda/prontuário) para caber em sessões de trabalho.
+
 ## Estado verificado em 01/12/2026 — prevalece sobre o histórico
 
 T-7.5 a T-7.9 reabertas: encerramento administrativo não comprova critérios
