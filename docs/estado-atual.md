@@ -1,5 +1,13 @@
 # Estado atual — 02/12/2026
 
+## 03/12 — Comando operacional do worker de anexos
+
+Adicionado `npm run worker:anexos`: um lote, opt-in, preflight ClamAV com limpo e
+EICAR, storage selecionável, logs opacos e encerramento com desconexão. Quatro
+testes focais, tipos e lint aprovados. Host/ClamAV e identidade operacional ainda
+pendentes; nenhum anexo de produção liberado nem deploy atualizado. Procedimento
+em `docs/operacao/worker-anexos.md`.
+
 ## 03/12 — Configuração de produção preparada na Vercel
 
 `STORAGE_PROVIDER`, `SUPABASE_URL`, `SUPABASE_STORAGE_BUCKET` e

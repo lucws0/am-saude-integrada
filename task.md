@@ -1,5 +1,8 @@
 # Plano de desenvolvimento — AM Saúde Integrada
 
+> 03/12: comando do worker de anexos implementado e preflight testado.
+> Instalação/ensaio com ClamAV real pendentes; ver `docs/operacao/worker-anexos.md`.
+
 > 03/12: adapter Supabase integrado no checkout e ensaiado com objeto cifrado.
 > Segredo de production configurado em 03/12; publicação e fluxo com scanner pendentes; ver
 > `docs/operacao/integracao-storage-supabase.md`.

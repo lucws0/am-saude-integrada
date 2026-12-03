@@ -20,7 +20,8 @@
     "typecheck": "npm run db:generate && next typegen && tsc --noEmit",
     "db:generate": "prisma generate",
     "db:seed": "npm run db:generate && prisma db seed",
-    "provisionar:admin": "npm run db:generate && tsx scripts/provisionar-admin.ts"
+    "provisionar:admin": "npm run db:generate && tsx scripts/provisionar-admin.ts",
+    "worker:anexos": "node --conditions=react-server --import tsx scripts/operacao/worker-anexos.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1161.0",
