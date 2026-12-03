@@ -1,5 +1,24 @@
 # Integração de anexos com Supabase — 03/12/2026
 
+## 03/12 — Configuração de produção preparada na Vercel
+
+`STORAGE_PROVIDER`, `SUPABASE_URL`, `SUPABASE_STORAGE_BUCKET` e
+`SUPABASE_STORAGE_SECRET_KEY` configuradas somente em production. Chave marcada
+como sensitive; nenhum valor secreto registrado em documentos ou logs. Metadata
+reconsultada após gravação. `.env.local`, preview e chaveiro clínico preservados.
+
+Inventário somente leitura no Neon: zero `AnexoPrivado` e zero `DocumentoEmitido`
+no instante da consulta. Repetir antes do deploy se houver novos registros; não
+comprova ausência de objetos órfãos no provedor antigo. Evidências sanitizadas:
+`.local/validacao/inventario-storage-20261203.json` e
+`.local/validacao/configuracao-vercel-storage-20261203.json`.
+
+Nenhum deploy executado: alias principal continua em
+`dpl_6cYoGgWrS41cGzZuRESAaAb9adn6`. Variáveis preparadas não alteram o deployment
+existente. Publicação está pendente para preservar a orientação de não atualizar
+a prévia. Antes de afirmar anexos utilizáveis, validar worker/ClamAV e o fluxo
+completo: existência da variável CLAMAV_SOCKET não comprova scanner em execução.
+
 ## Implementado no checkout
 
 Adapter REST de servidor em `src/shared/storage/supabase.ts` e seleção explícita
@@ -48,8 +67,8 @@ pelo CLI em memória, nunca impressa ou persistida no script.
 
 ## Pendências
 
-- Provisionar segredo no runtime e publicar quando a atualização da prévia for
-  retomada. O código novo ainda não está em produção.
+- Segredo provisionado na configuração de production em 03/12; publicar quando
+  a atualização da prévia for retomada. O código novo ainda não está em produção.
 - Antes de mudar o provedor em ambiente com anexos, inventariar e migrar objetos
   com integridade verificada: trocar a variável não migra arquivos antigos.
 - Validar fluxo completo com banco, permissões e scanner no ambiente publicado.

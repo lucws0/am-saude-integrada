@@ -1,5 +1,24 @@
 # Diário de execução
 
+## 03/12 — Configuração de produção preparada na Vercel
+
+`STORAGE_PROVIDER`, `SUPABASE_URL`, `SUPABASE_STORAGE_BUCKET` e
+`SUPABASE_STORAGE_SECRET_KEY` configuradas somente em production. Chave marcada
+como sensitive; nenhum valor secreto registrado em documentos ou logs. Metadata
+reconsultada após gravação. `.env.local`, preview e chaveiro clínico preservados.
+
+Inventário somente leitura no Neon: zero `AnexoPrivado` e zero `DocumentoEmitido`
+no instante da consulta. Repetir antes do deploy se houver novos registros; não
+comprova ausência de objetos órfãos no provedor antigo. Evidências sanitizadas:
+`.local/validacao/inventario-storage-20261203.json` e
+`.local/validacao/configuracao-vercel-storage-20261203.json`.
+
+Nenhum deploy executado: alias principal continua em
+`dpl_6cYoGgWrS41cGzZuRESAaAb9adn6`. Variáveis preparadas não alteram o deployment
+existente. Publicação está pendente para preservar a orientação de não atualizar
+a prévia. Antes de afirmar anexos utilizáveis, validar worker/ClamAV e o fluxo
+completo: existência da variável CLAMAV_SOCKET não comprova scanner em execução.
+
 ## 03/12 — Adapter Supabase integrado no código
 
 Anexos, documentos e descarte agora selecionam S3/Supabase por configuração.

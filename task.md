@@ -1,7 +1,7 @@
 # Plano de desenvolvimento — AM Saúde Integrada
 
 > 03/12: adapter Supabase integrado no checkout e ensaiado com objeto cifrado.
-> Publicação/segredo do runtime e fluxo com scanner pendentes; ver
+> Segredo de production configurado em 03/12; publicação e fluxo com scanner pendentes; ver
 > `docs/operacao/integracao-storage-supabase.md`.
 
 > Monitor diário de storage implementado (02/12): cinco testes focais aprovados.
