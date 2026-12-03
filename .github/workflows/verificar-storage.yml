@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "17 6 * * *"
   workflow_dispatch:
+    inputs:
+      simular_falha:
+        description: "Teste controlado do alerta de falha"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -14,6 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - name: Simular falha sem acessar o armazenamento
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.simular_falha }}
+        run: exit 1
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -26,3 +34,41 @@ jobs:
           SUPABASE_STORAGE_BUCKET: ${{ vars.SUPABASE_STORAGE_BUCKET }}
           SUPABASE_STORAGE_MONITOR_KEY: ${{ secrets.SUPABASE_STORAGE_MONITOR_KEY }}
         run: node scripts/operacao/verificar-storage.mjs
+  alertar:
+    needs: verificar
+    if: ${{ always() && needs.verificar.result == 'failure' && vars.STORAGE_MONITOR_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Avisar falha por e-mail
+        env:
+          ALERTA_EMAIL_DESTINO: ${{ vars.ALERTA_EMAIL_DESTINO }}
+          ALERTA_SMTP_USUARIO: ${{ vars.ALERTA_SMTP_USUARIO }}
+          ALERTA_SMTP_PASSWORD: ${{ secrets.ALERTA_SMTP_PASSWORD }}
+          ALERTA_EMAIL_REMETENTE: ${{ vars.ALERTA_EMAIL_REMETENTE }}
+          EXECUCAO_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 - <<'PYCODE'
+          import os, smtplib, ssl, sys
+          from email.message import EmailMessage
+          required = ('ALERTA_EMAIL_DESTINO','ALERTA_SMTP_USUARIO','ALERTA_SMTP_PASSWORD','ALERTA_EMAIL_REMETENTE','EXECUCAO_URL')
+          if any(not os.getenv(k) for k in required):
+              sys.exit('Configuração de alerta indisponível.')
+          message = EmailMessage()
+          message['Subject'] = 'Falha na verificação do armazenamento — AM Saúde Integrada'
+          message['From'] = os.environ['ALERTA_EMAIL_REMETENTE']
+          message['To'] = os.environ['ALERTA_EMAIL_DESTINO']
+          message.set_content('A verificação do armazenamento falhou. Confira a execução: ' + os.environ['EXECUCAO_URL'])
+          try:
+              with smtplib.SMTP('smtp-relay.brevo.com', 587, timeout=20) as server:
+                  server.ehlo()
+                  server.starttls(context=ssl.create_default_context())
+                  server.ehlo()
+                  server.login(os.environ['ALERTA_SMTP_USUARIO'], os.environ['ALERTA_SMTP_PASSWORD'])
+                  refused = server.send_message(message)
+                  if refused:
+                      raise RuntimeError()
+              print('Alerta aceito pelo servidor SMTP.')
+          except Exception:
+              sys.exit('Entrega do alerta indisponível.')
+          PYCODE
