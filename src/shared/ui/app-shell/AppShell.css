@@ -88,10 +88,8 @@
   margin: 0 0 0.35rem;
   padding-inline: 0.75rem;
   color: var(--lateral-suave);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 .shell-link {
   display: flex;
@@ -253,7 +251,6 @@
   min-height: var(--shell-topbar-altura);
   padding: 0 clamp(1rem, 2.5vw, 2rem);
   border-bottom: 1px solid var(--borda);
-  box-shadow: var(--sombra-superficie);
   background: var(--superficie-elevada);
 }
 .shell-topo-esquerda,
@@ -309,17 +306,6 @@
   color: var(--texto);
   font-weight: 700;
 }
-.shell-clinica {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  max-width: 20rem;
-  overflow: hidden;
-  color: var(--texto-secundario);
-  font-size: var(--texto-pequeno);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .shell-badge-perfil {
   padding: 0.25rem 0.6rem;
   border: 1px solid var(--borda);
@@ -349,6 +335,15 @@
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+}
+.shell-acao-rapida--primaria {
+  border-color: var(--destaque);
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+}
+.shell-acao-rapida--primaria:hover {
+  border-color: var(--destaque-hover);
+  background: var(--destaque-hover);
 }
 .shell-acao-rapida:hover {
   background: var(--superficie);
@@ -479,7 +474,6 @@ body:has(.app-shell)
   .shell-topo {
     padding-inline: 1rem;
   }
-  .shell-clinica,
   .shell-badge-perfil {
     display: none;
   }

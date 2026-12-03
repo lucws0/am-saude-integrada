@@ -89,6 +89,13 @@ export function AppShell({ contexto, children }: Props) {
     return partes.filter((parte, indice) => indice === 0 || parte !== partes[indice - 1]);
   }, [caminho, contexto.rotulos]);
 
+  // A página que já oferece a própria ação de criação não repete o atalho no topo.
+  const acoesVisiveis = useMemo(
+    () =>
+      contexto.acoesRapidas.filter((acao) => semBarraFinal(acao.href.split("?")[0]) !== caminho),
+    [contexto.acoesRapidas, caminho],
+  );
+
   const fecharMenu = useCallback(() => setMenuAberto(false), []);
 
   useEffect(() => {
@@ -297,13 +304,13 @@ export function AppShell({ contexto, children }: Props) {
             </nav>
           </div>
           <div className="shell-topo-direita">
-            {contexto.acoesRapidas.length > 0 && (
+            {acoesVisiveis.length > 0 && (
               <nav className="shell-acoes-rapidas" aria-label="Ações rápidas">
-                {contexto.acoesRapidas.map((acao) => (
+                {acoesVisiveis.map((acao, indice) => (
                   <Link
                     key={acao.href}
                     href={acao.href}
-                    className="shell-acao-rapida"
+                    className={`shell-acao-rapida${indice === 0 ? " shell-acao-rapida--primaria" : ""}`}
                     aria-label={acao.titulo}
                   >
                     <Icone nome={acao.icone} tamanho={16} />
@@ -312,10 +319,6 @@ export function AppShell({ contexto, children }: Props) {
                 ))}
               </nav>
             )}
-            <span className="shell-clinica">
-              <Icone nome="clinica" tamanho={16} />
-              {contexto.clinica.nome}
-            </span>
             <span className="shell-badge-perfil">{contexto.usuario.perfil}</span>
             <Link
               href="/acesso"

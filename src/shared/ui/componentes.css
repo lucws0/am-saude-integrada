@@ -46,12 +46,22 @@
 }
 .ui-selo {
   display: inline-flex;
-  padding: 0.25rem 0.65rem;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem;
   border-radius: var(--raio-redondo);
   font-size: var(--texto-pequeno);
   font-weight: 600;
   line-height: 1.5;
   white-space: nowrap;
+}
+.ui-selo::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: currentColor;
 }
 .ui-tom--neutro {
   color: var(--neutro);
@@ -307,4 +317,14 @@
   .ui-painel-corpo {
     padding-inline: var(--espaco-4);
   }
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

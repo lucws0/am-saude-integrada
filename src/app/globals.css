@@ -3,16 +3,7 @@
 
 body {
   margin: 0;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0)) no-repeat,
-    linear-gradient(var(--fundo-grade) 1px, transparent 1px),
-    linear-gradient(90deg, var(--fundo-grade) 1px, transparent 1px),
-    var(--fundo);
-  background-size:
-    auto,
-    32px 32px,
-    32px 32px,
-    auto;
+  background: var(--fundo);
   color: var(--texto);
   font-family: var(--fonte-corpo);
   -webkit-font-smoothing: antialiased;

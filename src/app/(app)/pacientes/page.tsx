@@ -19,11 +19,6 @@ export default async function PaginaPacientes({
   return (
     <div className="pagina-pacientes">
       <main id="conteudo" tabIndex={-1}>
-        <p className="especialidades">Recepção e atendimento</p>
-        <h1>Pacientes</h1>
-        <p className="intro-pacientes">
-          Localize um cadastro e mantenha os dados de contato atualizados.
-        </p>
         <Pacientes
           key={abrirNovo ? "novo" : "lista"}
           inicial={inicial.lista}
