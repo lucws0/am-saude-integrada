@@ -1,11 +1,20 @@
 "use client";
 import { useSyncExternalStore, useRef, useState, type FormEvent } from "react";
-import { mutacaoJson } from "@/shared/http/cliente";
+import { FalhaRequisicao, mutacaoJson } from "@/shared/http/cliente";
 import type { PreviaSerie } from "@/modules/agenda/application/recorrencia";
 import { Botao, Selo } from "@/shared/ui/componentes";
 type Tipo = "paciente" | "profissional" | "servico" | "sala";
 type Pagina = { itens: { id: string; nome: string }[]; depois: string | null };
 const semMudancas = () => () => {};
+function limiteSerie(primeiraData: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(primeiraData)) return "2099-12-31";
+  const dia = new Date(`${primeiraData}T00:00:00Z`);
+  if (Number.isNaN(dia.getTime())) return "2099-12-31";
+  dia.setUTCDate(dia.getUTCDate() + 366);
+  return dia.toISOString().slice(0, 10) < "2099-12-31"
+    ? dia.toISOString().slice(0, 10)
+    : "2099-12-31";
+}
 export function NovoAgendamento({
   inicial,
   admin,
@@ -39,6 +48,7 @@ export function NovoAgendamento({
   });
   const [ocupado, setOcupado] = useState(false),
     [erro, setErro] = useState(""),
+    [campos, setCampos] = useState<Record<string, string>>({}),
     [concluido, setConcluido] = useState<{ id: string; inicio: string; fim: string } | null>(null);
   const [repetir, setRepetir] = useState(false);
   const [regra, setRegra] = useState({ intervaloSemanas: "1", quantidade: "10", ate: "" });
@@ -50,7 +60,38 @@ export function NovoAgendamento({
   const chave = useRef<string | null>(null),
     alerta = useRef<HTMLParagraphElement>(null),
     sucesso = useRef<HTMLElement>(null);
+  const errosDatas: Record<string, string> = {};
+  const primeiraData = form.inicio.slice(0, 10);
+  if (repetir && primeiraData && (primeiraData < "1900-01-01" || primeiraData > "2099-12-31"))
+    errosDatas["regra.primeiraData"] = "Escolha uma primeira data entre 1900 e 2099.";
+  if (form.inicio.length >= 16) {
+    if (repetir) {
+      const partes = new Intl.DateTimeFormat("en-US", {
+        timeZone: fusoClinica,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      }).formatToParts(new Date());
+      const parte = (tipo: string) => partes.find((p) => p.type === tipo)?.value ?? "";
+      const agoraClinica = `${parte("year")}-${parte("month")}-${parte("day")}T${parte("hour")}:${parte("minute")}`;
+      if (form.inicio <= agoraClinica && !errosDatas["regra.primeiraData"])
+        errosDatas["regra.primeiraData"] =
+          "Escolha uma primeira sessão futura no horário da clínica.";
+    } else if (new Date(form.inicio) <= new Date()) {
+      errosDatas.inicio = "Escolha uma data e horário futuros para a sessão.";
+    }
+  }
+  if (repetir && primeiraData && regra.ate) {
+    if (regra.ate > limiteSerie(primeiraData) || regra.ate < primeiraData)
+      errosDatas["regra.ate"] =
+        `Escolha uma data final entre ${primeiraData.split("-").reverse().join("/")} e ${limiteSerie(primeiraData).split("-").reverse().join("/")}.`;
+  }
+  const errosCampo = { ...campos, ...errosDatas };
   function falhar(e: unknown) {
+    setCampos(e instanceof FalhaRequisicao ? (e.campos ?? {}) : {});
     setErro(e instanceof Error ? e.message : "Não foi possível concluir. Tente novamente.");
     setTimeout(() => alerta.current?.focus(), 0);
   }
@@ -75,8 +116,15 @@ export function NovoAgendamento({
   }
   async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (Object.keys(errosDatas).length) {
+      setCampos(errosDatas);
+      setErro("Corrija os campos indicados antes de continuar.");
+      setTimeout(() => alerta.current?.focus(), 0);
+      return;
+    }
     setOcupado(true);
     setErro("");
+    setCampos({});
     try {
       if (repetir) {
         chave.current ??= crypto.randomUUID();
@@ -138,12 +186,15 @@ export function NovoAgendamento({
     sala: "Sala",
   };
   function selecao(tipo: Tipo) {
+    const campo = `${tipo}Id`;
     return (
       <div className="campo-paciente">
         <label htmlFor={tipo}>{rotulos[tipo]} *</label>
         <select
           id={tipo}
           required
+          aria-invalid={Boolean(errosCampo[campo])}
+          aria-describedby={errosCampo[campo] ? `${tipo}-erro` : undefined}
           value={form[tipo]}
           disabled={ocupado || (tipo === "profissional" && !form.paciente)}
           onChange={(e) => {
@@ -171,6 +222,11 @@ export function NovoAgendamento({
             </option>
           ))}
         </select>
+        {errosCampo[campo] && (
+          <p id={`${tipo}-erro`} className="erro-campo-agendamento">
+            {errosCampo[campo]}
+          </p>
+        )}
         {listas[tipo].itens.length === 0 && (
           <p className="ajuda-agendamento">
             {tipo === "profissional"
@@ -311,6 +367,8 @@ export function NovoAgendamento({
             chave.current = null;
             setPrevia(null);
             pedidoSerie.current = null;
+            setCampos({});
+            setErro("");
           }}
         >
           <fieldset disabled={ocupado || !fuso} className="painel-paciente">
@@ -345,9 +403,15 @@ export function NovoAgendamento({
                     maxLength={2048}
                     autoComplete="off"
                     value={form.link}
+                    aria-invalid={Boolean(errosCampo.linkTeleatendimento)}
                     onChange={(e) => setForm((f) => ({ ...f, link: e.target.value }))}
-                    aria-describedby="link-ajuda"
+                    aria-describedby={`link-ajuda${errosCampo.linkTeleatendimento ? " link-erro" : ""}`}
                   />
+                  {errosCampo.linkTeleatendimento && (
+                    <p id="link-erro" className="erro-campo-agendamento">
+                      {errosCampo.linkTeleatendimento}
+                    </p>
+                  )}
                   <p id="link-ajuda" className="ajuda-agendamento">
                     Use https:// e evite credenciais no endereço. O link ficará protegido.
                   </p>
@@ -377,11 +441,17 @@ export function NovoAgendamento({
                 <input
                   id="inicio"
                   type="datetime-local"
-                  aria-describedby="horario-ajuda"
+                  aria-describedby={`horario-ajuda${errosCampo[repetir ? "regra.primeiraData" : "inicio"] ? " inicio-erro" : ""}`}
+                  aria-invalid={Boolean(errosCampo[repetir ? "regra.primeiraData" : "inicio"])}
                   required
                   value={form.inicio}
                   onChange={(e) => setForm((f) => ({ ...f, inicio: e.target.value }))}
                 />
+                {errosCampo[repetir ? "regra.primeiraData" : "inicio"] && (
+                  <p id="inicio-erro" className="erro-campo-agendamento">
+                    {errosCampo[repetir ? "regra.primeiraData" : "inicio"]}
+                  </p>
+                )}
               </div>
               <div className="campo-paciente">
                 <label htmlFor="duracao">Duração em minutos</label>
@@ -392,9 +462,15 @@ export function NovoAgendamento({
                   max={240}
                   step={1}
                   value={form.duracao}
+                  aria-invalid={Boolean(errosCampo.duracaoMin)}
                   onChange={(e) => setForm((f) => ({ ...f, duracao: e.target.value }))}
-                  aria-describedby="duracao-ajuda"
+                  aria-describedby={`duracao-ajuda${errosCampo.duracaoMin ? " duracao-erro" : ""}`}
                 />
+                {errosCampo.duracaoMin && (
+                  <p id="duracao-erro" className="erro-campo-agendamento">
+                    {errosCampo.duracaoMin}
+                  </p>
+                )}
                 <p id="duracao-ajuda" className="ajuda-agendamento">
                   Em branco, usa a duração padrão do serviço.
                 </p>
@@ -410,10 +486,19 @@ export function NovoAgendamento({
                       min={1}
                       max={12}
                       value={regra.intervaloSemanas}
+                      aria-invalid={Boolean(errosCampo["regra.intervaloSemanas"])}
+                      aria-describedby={
+                        errosCampo["regra.intervaloSemanas"] ? "intervalo-erro" : undefined
+                      }
                       onChange={(e) =>
                         setRegra((r) => ({ ...r, intervaloSemanas: e.target.value }))
                       }
                     />
+                    {errosCampo["regra.intervaloSemanas"] && (
+                      <p id="intervalo-erro" className="erro-campo-agendamento">
+                        {errosCampo["regra.intervaloSemanas"]}
+                      </p>
+                    )}
                   </div>
                   <div className="campo-paciente">
                     <label htmlFor="quantidade">Máximo de sessões *</label>
@@ -424,8 +509,17 @@ export function NovoAgendamento({
                       min={1}
                       max={52}
                       value={regra.quantidade}
+                      aria-invalid={Boolean(errosCampo["regra.quantidade"])}
+                      aria-describedby={
+                        errosCampo["regra.quantidade"] ? "quantidade-erro" : undefined
+                      }
                       onChange={(e) => setRegra((r) => ({ ...r, quantidade: e.target.value }))}
                     />
+                    {errosCampo["regra.quantidade"] && (
+                      <p id="quantidade-erro" className="erro-campo-agendamento">
+                        {errosCampo["regra.quantidade"]}
+                      </p>
+                    )}
                   </div>
                   <div className="campo-paciente">
                     <label htmlFor="ate">Não agendar após *</label>
@@ -434,10 +528,17 @@ export function NovoAgendamento({
                       type="date"
                       required
                       min={form.inicio.slice(0, 10)}
+                      max={limiteSerie(primeiraData)}
                       value={regra.ate}
+                      aria-invalid={Boolean(errosCampo["regra.ate"])}
                       onChange={(e) => setRegra((r) => ({ ...r, ate: e.target.value }))}
-                      aria-describedby="termino-ajuda"
+                      aria-describedby={`termino-ajuda${errosCampo["regra.ate"] ? " ate-erro" : ""}`}
                     />
+                    {errosCampo["regra.ate"] && (
+                      <p id="ate-erro" className="erro-campo-agendamento">
+                        {errosCampo["regra.ate"]}
+                      </p>
+                    )}
                     <p id="termino-ajuda" className="ajuda-agendamento">
                       A série termina ao atingir a quantidade ou esta data, o que ocorrer primeiro.
                       Limite de 366 dias.
@@ -453,8 +554,15 @@ export function NovoAgendamento({
                     minLength={10}
                     maxLength={200}
                     value={form.motivo}
+                    aria-invalid={Boolean(errosCampo.motivoExcecao)}
+                    aria-describedby={errosCampo.motivoExcecao ? "motivo-erro" : undefined}
                     onChange={(e) => setForm((f) => ({ ...f, motivo: e.target.value }))}
                   />
+                  {errosCampo.motivoExcecao && (
+                    <p id="motivo-erro" className="erro-campo-agendamento">
+                      {errosCampo.motivoExcecao}
+                    </p>
+                  )}
                   <p className="ajuda-agendamento">
                     Preencha apenas para autorizar horário fora da disponibilidade.
                   </p>

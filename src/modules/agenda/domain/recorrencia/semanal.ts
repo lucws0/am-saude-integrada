@@ -15,7 +15,10 @@ export const regraSemanalSchema = z
   .refine(
     (v) =>
       v.ate >= v.primeiraData && Date.parse(v.ate) - Date.parse(v.primeiraData) <= 366 * 86400000,
-    "O término precisa estar entre a primeira data e os próximos 366 dias.",
+    {
+      path: ["ate"],
+      message: "O término precisa estar entre a primeira data e os próximos 366 dias.",
+    },
   );
 export type RegraSemanal = z.infer<typeof regraSemanalSchema>;
 

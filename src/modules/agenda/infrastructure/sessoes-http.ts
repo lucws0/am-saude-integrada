@@ -18,14 +18,34 @@ function erro(e: unknown) {
   if (e instanceof AcessoNegado) return json({ erro: e.message }, 403);
   if (e instanceof ErroAgenda) return json({ erro: e.message, codigo: e.codigo }, e.status);
   if (e instanceof ErroHttp) return json({ erro: e.message }, e.status);
-  if (e instanceof z.ZodError)
+  if (e instanceof z.ZodError) {
+    const mensagens: Record<string, string> = {
+      pacienteId: "Selecione um paciente válido.",
+      profissionalId: "Selecione um profissional válido vinculado ao paciente.",
+      servicoId: "Selecione um serviço válido.",
+      salaId: "Selecione uma sala válida para o atendimento presencial.",
+      inicio: "Informe uma data e horário válidos para a sessão.",
+      duracaoMin: "A duração deve ser um número inteiro entre 5 e 240 minutos.",
+      motivoExcecao: "A justificativa deve ter entre 10 e 200 caracteres.",
+      linkTeleatendimento: "Informe um link HTTPS válido para a sessão online.",
+      "regra.primeiraData": "Informe uma primeira data válida entre 1900 e 2099.",
+      "regra.horario": "Informe um horário válido para a primeira sessão.",
+      "regra.intervaloSemanas": "O intervalo deve ser de 1 a 12 semanas.",
+      "regra.quantidade": "O máximo deve ser de 1 a 52 sessões.",
+      "regra.ate":
+        "A data final deve estar entre a primeira sessão e até 366 dias depois, até 2099.",
+      regra: "Confira as datas e os limites da série semanal.",
+    };
+    const campos: Record<string, string> = {};
+    for (const issue of e.issues) {
+      const caminho = issue.path.join(".");
+      if (mensagens[caminho]) campos[caminho] ??= mensagens[caminho];
+    }
     return json(
-      {
-        erro:
-          e.issues.find((i) => i.code === "custom")?.message ?? "Confira os campos do agendamento.",
-      },
+      { erro: Object.values(campos)[0] ?? "Confira os campos do agendamento.", campos },
       400,
     );
+  }
   return json(
     {
       erro: "Agendamento temporariamente indisponível. Seus dados foram preservados; tente novamente.",

@@ -40,6 +40,14 @@
   border: 2px solid var(--texto);
   border-radius: var(--raio-pequeno);
 }
+.erro-campo-agendamento {
+  color: #a62e34;
+  font-size: 0.875rem;
+  margin: 0.25rem 0 0;
+}
+.novo-agendamento [aria-invalid="true"] {
+  border-color: #a62e34;
+}
 .novo-agendamento .painel-paciente > .ui-botao,
 .novo-agendamento .painel-paciente > a {
   margin: 0.75rem 0.75rem 0 0;
