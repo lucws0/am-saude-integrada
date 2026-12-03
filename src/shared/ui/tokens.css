@@ -49,7 +49,13 @@
   --duracao-curta: 160ms;
   --duracao-media: 280ms;
   --duracao-lenta: 420ms;
+  --duracao-interacao: 160ms;
   --ease-saida: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-entrada: cubic-bezier(0.4, 0, 1, 1);
   --espaco-pagina: clamp(1rem, 4vw, 2rem);
+  --shell-lateral-largura: 260px;
+  --shell-topbar-altura: 64px;
+  --shell-conteudo-max: 1440px;
+  --foco-lateral: var(--lateral-texto);
+  --sombra-superficie: 0 0.75rem 2rem color-mix(in srgb, var(--texto) 10%, transparent);
 }
