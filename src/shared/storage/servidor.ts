@@ -1,14 +1,14 @@
 import "server-only";
 import { obterBanco } from "../database/client";
 import { carregarChaveiro } from "../crypto/campos";
-import { criarStorageS3 } from "./s3";
+import { criarStoragePrivado } from "./provedor";
 import { criarServicoAnexos } from "./anexos";
 import { limiteUpload } from "./validacao";
 
 export async function obterServicoAnexos() {
   return criarServicoAnexos(
     obterBanco(),
-    await criarStorageS3(),
+    await criarStoragePrivado(),
     carregarChaveiro(),
     limiteUpload(process.env.UPLOAD_MAX_BYTES),
   );

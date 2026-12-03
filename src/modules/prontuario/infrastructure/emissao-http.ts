@@ -4,11 +4,11 @@ import { autenticarRequest } from "@/shared/auth/http";
 import { ErroHttp, headersPrivados, lerMutacaoClinica } from "@/shared/auth/mutacao";
 import { obterBanco } from "@/shared/database/client";
 import { carregarChaveiro } from "@/shared/crypto/campos";
-import { criarStorageS3 } from "@/shared/storage/s3";
+import { criarStoragePrivado } from "@/shared/storage/provedor";
 import { criarEmissaoDocumentos, ModeloNaoValidado } from "../application/documentos/emissao";
 import { erroDocumento } from "./conferencia-http";
 const servico = () =>
-  criarEmissaoDocumentos(obterBanco(), carregarChaveiro, () => criarStorageS3());
+  criarEmissaoDocumentos(obterBanco(), carregarChaveiro, () => criarStoragePrivado());
 const json = (dados: unknown) => Response.json(dados, { headers: headersPrivados });
 function erro(e: unknown) {
   return e instanceof ModeloNaoValidado

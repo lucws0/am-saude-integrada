@@ -1,5 +1,13 @@
 # Diário de execução
 
+## 03/12 — Adapter Supabase integrado no código
+
+Anexos, documentos e descarte agora selecionam S3/Supabase por configuração.
+Nove testes focais e ensaio real com objeto sintético cifrado aprovados (gravar,
+ler, negar acesso público e remover). Bucket ajustado para envelope de 15 MiB;
+arquivo original continua limitado a 10 MiB. Prévia não atualizada e segredo do
+runtime não provisionado. Ver `docs/operacao/integracao-storage-supabase.md`.
+
 ## 03/12/2026 — Supabase Free e monitor ativados
 
 Projeto `am-saude-integrada` (`svuxthbikwxokerrgcwz`) criado em São Paulo na

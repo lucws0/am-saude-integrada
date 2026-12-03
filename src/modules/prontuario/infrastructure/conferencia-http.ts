@@ -6,14 +6,14 @@ import { AcessoNegado } from "@/shared/auth/policies/erros";
 import { ErroHttp, headersPrivados, lerMutacaoClinica } from "@/shared/auth/mutacao";
 import { obterBanco } from "@/shared/database/client";
 import { carregarChaveiro } from "@/shared/crypto/campos";
-import { criarStorageS3 } from "@/shared/storage/s3";
+import { criarStoragePrivado } from "@/shared/storage/provedor";
 import {
   criarConferenciaDocumentos,
   ConflitoConferencia,
 } from "../application/documentos/conferencia";
 import { TextoPdfIncompativel } from "../application/documentos/pdf";
 const servico = () =>
-  criarConferenciaDocumentos(obterBanco(), carregarChaveiro, () => criarStorageS3());
+  criarConferenciaDocumentos(obterBanco(), carregarChaveiro, () => criarStoragePrivado());
 const json = (dados: unknown, status = 200) =>
   Response.json(dados, { status, headers: headersPrivados });
 export function erroDocumento(e: unknown) {
