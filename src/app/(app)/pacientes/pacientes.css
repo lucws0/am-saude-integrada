@@ -42,8 +42,8 @@
 }
 .grade-pacientes {
   display: grid;
-  grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.2fr);
-  gap: 2rem;
+  grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
+  gap: var(--espaco-5);
   align-items: start;
 }
 .grade-pacientes h2 {
@@ -139,7 +139,8 @@
 .campo-paciente textarea {
   resize: vertical;
 }
-.painel-paciente .representacao-inicial {
+.painel-paciente .representacao-inicial,
+.ui-painel-corpo .representacao-inicial {
   border-left: 3px solid var(--aviso);
   padding-left: 1rem;
 }
@@ -169,7 +170,6 @@
   text-align: left;
   padding: 1rem;
   border: 1px solid var(--borda);
-  border-left: 3px solid var(--borda);
   border-radius: var(--raio-pequeno);
   background: var(--superficie-elevada);
   color: var(--texto);
@@ -178,13 +178,20 @@
   gap: 0.5rem;
   cursor: pointer;
   overflow-wrap: anywhere;
+  transition:
+    border-color var(--duracao-curta),
+    background var(--duracao-curta),
+    transform var(--duracao-curta),
+    box-shadow var(--duracao-curta);
 }
 .item-paciente:hover {
-  border-color: var(--destaque);
+  border-color: color-mix(in srgb, var(--destaque) 35%, var(--borda));
+  background: #fff;
+  box-shadow: var(--sombra-suave);
 }
 .item-paciente[aria-pressed="true"] {
-  border-left-color: var(--destaque);
-  background: var(--superficie);
+  border-color: color-mix(in srgb, var(--destaque) 45%, var(--borda));
+  background: linear-gradient(180deg, var(--destaque-suave), rgba(255, 255, 255, 0.95));
 }
 .item-paciente > span:not(.ui-selo) {
   font-size: var(--texto-pequeno);
@@ -199,19 +206,21 @@
 }
 .painel-paciente {
   border: 1px solid var(--borda);
-  border-top: 3px solid var(--destaque);
   padding: 1.5rem;
-  border-radius: var(--raio-pequeno);
+  border-radius: var(--raio-medio);
   background: var(--superficie-elevada);
+  box-shadow: var(--sombra-suave);
   min-width: 0;
 }
-.painel-paciente fieldset {
+.painel-paciente fieldset,
+.ui-painel-corpo fieldset {
   border: 0;
   margin: 1.5rem 0;
   padding: 0;
   min-width: 0;
 }
-.painel-paciente legend {
+.painel-paciente legend,
+.ui-painel-corpo legend {
   font-weight: 600;
   padding: 0 0 1rem;
 }

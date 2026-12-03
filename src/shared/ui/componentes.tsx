@@ -97,6 +97,25 @@ export function EstadoTela({
   );
 }
 
+function manterFocoDialogo(evento: KeyboardEvent<HTMLDialogElement>) {
+  if (evento.key !== "Tab") return;
+  const elementos = [
+    ...evento.currentTarget.querySelectorAll<HTMLElement>(
+      'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
+    ),
+  ].filter((elemento) => elemento.getClientRects().length > 0);
+  const primeiro = elementos[0];
+  const ultimo = elementos.at(-1);
+  if (!primeiro || !ultimo) return;
+  if (evento.shiftKey && document.activeElement === primeiro) {
+    evento.preventDefault();
+    ultimo.focus();
+  } else if (!evento.shiftKey && document.activeElement === ultimo) {
+    evento.preventDefault();
+    primeiro.focus();
+  }
+}
+
 export function Dialogo({
   aberto,
   titulo,
@@ -118,23 +137,6 @@ export function Dialogo({
     if (aberto && !elemento.open) elemento.showModal();
     if (!aberto && elemento.open) elemento.close();
   }, [aberto]);
-  function manterFoco(evento: KeyboardEvent<HTMLDialogElement>) {
-    if (evento.key !== "Tab") return;
-    const elementos = [
-      ...evento.currentTarget.querySelectorAll<HTMLElement>(
-        'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
-      ),
-    ].filter((elemento) => elemento.getClientRects().length > 0);
-    const primeiro = elementos[0];
-    const ultimo = elementos.at(-1);
-    if (evento.shiftKey && document.activeElement === primeiro) {
-      evento.preventDefault();
-      ultimo?.focus();
-    } else if (!evento.shiftKey && document.activeElement === ultimo) {
-      evento.preventDefault();
-      primeiro?.focus();
-    }
-  }
   return (
     <dialog
       ref={ref}
@@ -146,7 +148,7 @@ export function Dialogo({
         evento.preventDefault();
         aoFechar();
       }}
-      onKeyDown={manterFoco}
+      onKeyDown={manterFocoDialogo}
     >
       <div className="ui-dialogo-topo">
         <h2 id={`${id}-titulo`}>{titulo}</h2>
@@ -158,6 +160,67 @@ export function Dialogo({
         {descricao}
       </p>
       {children}
+    </dialog>
+  );
+}
+
+export function Painel({
+  aberto,
+  titulo,
+  descricao,
+  aoFechar,
+  children,
+  rotuloFechar = "Fechar painel",
+  largura = "medio",
+}: {
+  aberto: boolean;
+  titulo: string;
+  descricao?: string;
+  aoFechar: () => void;
+  children?: ReactNode;
+  rotuloFechar?: string;
+  largura?: "medio" | "largo";
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  useEffect(() => {
+    const elemento = ref.current;
+    if (!elemento) return;
+    if (aberto && !elemento.open) elemento.showModal();
+    if (!aberto && elemento.open) elemento.close();
+  }, [aberto]);
+  return (
+    <dialog
+      ref={ref}
+      className={`ui-painel ui-painel--${largura}`}
+      aria-labelledby={`${id}-titulo`}
+      aria-describedby={descricao ? `${id}-descricao` : undefined}
+      onClose={aoFechar}
+      onCancel={(evento) => {
+        evento.preventDefault();
+        aoFechar();
+      }}
+      onKeyDown={manterFocoDialogo}
+      onClick={(evento) => {
+        if (evento.target === evento.currentTarget) aoFechar();
+      }}
+    >
+      <div className="ui-painel-conteudo">
+        <div className="ui-painel-topo">
+          <div className="ui-painel-titulos">
+            <h2 id={`${id}-titulo`}>{titulo}</h2>
+            {descricao && (
+              <p id={`${id}-descricao`} className="ui-painel-descricao">
+                {descricao}
+              </p>
+            )}
+          </div>
+          <Botao aparencia="discreto" aria-label={rotuloFechar} onClick={aoFechar}>
+            ×
+          </Botao>
+        </div>
+        <div className="ui-painel-corpo">{children}</div>
+      </div>
     </dialog>
   );
 }

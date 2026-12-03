@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { ListaPacientes, PacienteDetalhe } from "@/modules/pacientes/application/pacientes";
 import { criarPacienteSchema, cpfValido, ehAnonimizado } from "@/modules/pacientes/domain/paciente";
-import { Botao, Dialogo, Selo } from "@/shared/ui/componentes";
+import { Botao, Dialogo, Painel, Selo } from "@/shared/ui/componentes";
 import { useNotificacoes } from "@/shared/ui/notificacoes/Notificacoes";
 import { FalhaRequisicao, mutacaoJson } from "@/shared/http/cliente";
 import { dataCivil, dataValida, menorDeIdade } from "@/modules/pacientes/domain/datas";
@@ -450,15 +450,9 @@ export function Pacientes({
           aria-busy={ocupado || abrindo}
         >
           <h2 id="detalhe-titulo" ref={titulo} tabIndex={-1}>
-            {modo === "novo"
-              ? "Novo paciente"
-              : modo === "editar"
-                ? "Editar cadastro"
-                : paciente
-                  ? paciente.nomeSocial || paciente.nome
-                  : "Dados do paciente"}
+            {paciente ? paciente.nomeSocial || paciente.nome : "Dados do paciente"}
           </h2>
-          {erro && (
+          {erro && modo === "detalhe" && (
             <p
               className="erro-pacientes"
               role="alert"
@@ -470,108 +464,10 @@ export function Pacientes({
             </p>
           )}
           {abrindo && <p role="status">Abrindo cadastro…</p>}
-          {!modo && !abrindo && (
+          {!paciente && !abrindo && modo !== "novo" && (
             <p className="orientacao-pacientes">
               Selecione um paciente na lista para conferir os dados de cadastro e contato.
             </p>
-          )}
-          {(modo === "novo" || modo === "editar") && (
-            <form onSubmit={salvar} noValidate>
-              <p className="orientacao-pacientes">
-                Nome completo e data de nascimento são obrigatórios. Contato e endereço podem ser
-                preenchidos depois.
-              </p>
-              <fieldset disabled={ocupado}>
-                <legend>Identificação</legend>
-                <div className="campos-pacientes">
-                  {(["nome", "nomeSocial", "nascimento", "documento"] as Campo[]).map(campo)}
-                </div>
-              </fieldset>
-              <fieldset disabled={ocupado}>
-                <legend>Contato</legend>
-                <div className="campos-pacientes">
-                  {(["telefone", "email"] as Campo[]).map(campo)}
-                </div>
-              </fieldset>
-              {menorNovo && (
-                <fieldset className="representacao-inicial" disabled={ocupado}>
-                  <legend>Representação de menor</legend>
-                  <p className="orientacao-pacientes">
-                    Registre responsável vigente. Se estiver indisponível, solicite avaliação da
-                    administração.
-                  </p>
-                  {podeAutorizarExcecao && (
-                    <label className="confirmar-duplicidade">
-                      <input
-                        type="checkbox"
-                        checked={usarExcecao}
-                        onChange={(e) => setUsarExcecao(e.target.checked)}
-                      />
-                      Responsável indisponível: registrar exceção justificada
-                    </label>
-                  )}
-                  {usarExcecao && podeAutorizarExcecao ? (
-                    <CamposExcecao
-                      dados={excecaoInicial}
-                      alterar={setExcecaoInicial}
-                      prefixo="inicial-excecao"
-                    />
-                  ) : (
-                    <CamposResponsavel
-                      dados={responsavelInicial}
-                      alterar={setResponsavelInicial}
-                      prefixo="inicial-responsavel"
-                      erros={Object.fromEntries(
-                        Object.entries(erros)
-                          .filter(([k]) => k.startsWith("responsavelInicial."))
-                          .map(([k, v]) => [k.slice("responsavelInicial.".length), v]),
-                      )}
-                    />
-                  )}
-                </fieldset>
-              )}
-              <fieldset disabled={ocupado}>
-                <legend>Endereço</legend>
-                <div className="campos-pacientes">
-                  {(
-                    [
-                      "logradouro",
-                      "numero",
-                      "complemento",
-                      "bairro",
-                      "cidade",
-                      "uf",
-                      "cep",
-                    ] as Campo[]
-                  ).map(campo)}
-                </div>
-              </fieldset>
-              {duplicado && (
-                <label className="confirmar-duplicidade">
-                  <input
-                    type="checkbox"
-                    checked={confirmarDuplicidade}
-                    onChange={(e) => setConfirmarDuplicidade(e.target.checked)}
-                  />
-                  Revisei os cadastros e confirmo que se trata de outra pessoa.
-                </label>
-              )}
-              <div className="acoes-paciente">
-                <Botao type="submit" disabled={ocupado || (duplicado && !confirmarDuplicidade)}>
-                  {ocupado ? "Salvando…" : "Salvar cadastro"}
-                </Botao>
-                <Botao
-                  aparencia="discreto"
-                  disabled={ocupado}
-                  onClick={() => {
-                    setModo(paciente ? "detalhe" : null);
-                    setErro("");
-                  }}
-                >
-                  Cancelar edição
-                </Botao>
-              </div>
-            </form>
           )}
           {modo === "detalhe" && paciente && (
             <>
@@ -679,6 +575,121 @@ export function Pacientes({
             </>
           )}
         </section>
+        <Painel
+          aberto={modo === "novo" || modo === "editar"}
+          titulo={modo === "novo" ? "Novo paciente" : "Editar cadastro"}
+          descricao="Nome completo e data de nascimento são obrigatórios. Contato e endereço podem ser preenchidos depois."
+          aoFechar={() => {
+            if (ocupado) return;
+            setModo(paciente ? "detalhe" : null);
+            setErro("");
+          }}
+          largura="largo"
+        >
+          {erro && (modo === "novo" || modo === "editar") && (
+            <p
+              className="erro-pacientes"
+              role="alert"
+              aria-label="Erro no cadastro"
+              ref={alerta}
+              tabIndex={-1}
+            >
+              {erro}
+            </p>
+          )}
+          <form onSubmit={salvar} noValidate>
+            <fieldset disabled={ocupado}>
+              <legend>Identificação</legend>
+              <div className="campos-pacientes">
+                {(["nome", "nomeSocial", "nascimento", "documento"] as Campo[]).map(campo)}
+              </div>
+            </fieldset>
+            <fieldset disabled={ocupado}>
+              <legend>Contato</legend>
+              <div className="campos-pacientes">
+                {(["telefone", "email"] as Campo[]).map(campo)}
+              </div>
+            </fieldset>
+            {menorNovo && (
+              <fieldset className="representacao-inicial" disabled={ocupado}>
+                <legend>Representação de menor</legend>
+                <p className="orientacao-pacientes">
+                  Registre responsável vigente. Se estiver indisponível, solicite avaliação da
+                  administração.
+                </p>
+                {podeAutorizarExcecao && (
+                  <label className="confirmar-duplicidade">
+                    <input
+                      type="checkbox"
+                      checked={usarExcecao}
+                      onChange={(e) => setUsarExcecao(e.target.checked)}
+                    />
+                    Responsável indisponível: registrar exceção justificada
+                  </label>
+                )}
+                {usarExcecao && podeAutorizarExcecao ? (
+                  <CamposExcecao
+                    dados={excecaoInicial}
+                    alterar={setExcecaoInicial}
+                    prefixo="inicial-excecao"
+                  />
+                ) : (
+                  <CamposResponsavel
+                    dados={responsavelInicial}
+                    alterar={setResponsavelInicial}
+                    prefixo="inicial-responsavel"
+                    erros={Object.fromEntries(
+                      Object.entries(erros)
+                        .filter(([k]) => k.startsWith("responsavelInicial."))
+                        .map(([k, v]) => [k.slice("responsavelInicial.".length), v]),
+                    )}
+                  />
+                )}
+              </fieldset>
+            )}
+            <fieldset disabled={ocupado}>
+              <legend>Endereço</legend>
+              <div className="campos-pacientes">
+                {(
+                  [
+                    "logradouro",
+                    "numero",
+                    "complemento",
+                    "bairro",
+                    "cidade",
+                    "uf",
+                    "cep",
+                  ] as Campo[]
+                ).map(campo)}
+              </div>
+            </fieldset>
+            {duplicado && (
+              <label className="confirmar-duplicidade">
+                <input
+                  type="checkbox"
+                  checked={confirmarDuplicidade}
+                  onChange={(e) => setConfirmarDuplicidade(e.target.checked)}
+                />
+                Revisei os cadastros e confirmo que se trata de outra pessoa.
+              </label>
+            )}
+            <div className="acoes-paciente">
+              <Botao type="submit" disabled={ocupado || (duplicado && !confirmarDuplicidade)}>
+                {ocupado ? "Salvando…" : "Salvar cadastro"}
+              </Botao>
+              <Botao
+                aparencia="discreto"
+                disabled={ocupado}
+                onClick={() => {
+                  setModo(paciente ? "detalhe" : null);
+                  setErro("");
+                }}
+              >
+                Cancelar edição
+              </Botao>
+            </div>
+          </form>
+        </Painel>
       </div>
       <Dialogo
         aberto={dialogo}

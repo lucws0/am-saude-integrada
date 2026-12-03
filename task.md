@@ -2581,6 +2581,14 @@ smoke e suporte permanecem pendentes de aprovação humana e execução autoriza
 
 **Dependências:** T-0.4, T-7.6 (acessibilidade) e skill `frontend-design`.
 
+**Subtarefas (execução por superfície):**
+
+- [ ] T-7.10a — Base visual e motion: tokens/superfícies/sombras/blur, utilitários de animação, `prefers-reduced-motion`, e documentação da direção em `docs/arquitetura/interface.md`.
+- [ ] T-7.10b — Componente compartilhado de camada sobreposta (drawer/painel): backdrop desfocado, trap de foco, Escape/fechar, animação de entrada/saída, responsivo e acessível.
+- [ ] T-7.10c — Piloto Pacientes: cadastro/edição em camada sobreposta; detalhe/lista com composição mais fluida; feedback e retorno ao contexto.
+- [ ] T-7.10d — Aplicar padrão em módulos administrativos/financeiros selecionados (formulários de criação/edição com alta fricção).
+- [ ] T-7.10e — Agenda/prontuário e refinamento final: revisar layouts rígidos remanescentes, consistência, regressão visual/a11y e evidência no diário.
+
 **Critérios de aceite:**
 
 - [ ] Direção visual revisada e documentada (tokens, composição, motion, padrões de overlay/drawer), mantendo consistência com a identidade da clínica e acessibilidade.
@@ -2589,7 +2597,7 @@ smoke e suporte permanecem pendentes de aprovação humana e execução autoriza
 - [ ] Animações são discretas, performáticas e desativadas/reduzidas quando `prefers-reduced-motion: reduce`; nenhum conteúdo depende de animação.
 - [ ] Teclado, foco visível, rótulos, erros, contraste e mobile permanecem válidos; regressão visual/acessibilidade registrada.
 
-**Observação:** tarefa adicionada por solicitação do usuário; não altera a contagem dos 55 itens principais originais. Antes de implementar, dividir em subtarefas por superfície (shell/tokens, overlays, pacientes, financeiro, agenda/prontuário) para caber em sessões de trabalho.
+**Observação:** tarefa adicionada por solicitação do usuário; não altera a contagem dos 55 itens principais originais. Dividida em subtarefas por superfície para caber em sessões de trabalho.
 
 ## Estado verificado em 01/12/2026 — prevalece sobre o histórico
 
