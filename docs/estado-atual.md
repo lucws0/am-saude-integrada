@@ -1,4 +1,12 @@
-# Estado atual — 02/12/2026
+# Estado atual — 03/12/2026
+
+## 03/12/2026 — T-0.4 e suíte de interface recuperadas
+
+`docs/arquitetura/interface.md`, o registro histórico da T-0.4 e a suíte
+`tests/e2e/interface.spec.ts` foram recuperados do commit baseline `3ceb0ab`.
+A suíte passou **14/14** (sete cenários em desktop e mobile) e `npm run check`
+saiu com sucesso. A T-0.4 fica verificável no `main`; as demais suítes E2E
+históricas continuam ausentes.
 
 ## 03/12 — Comando operacional do worker de anexos
 
@@ -114,8 +122,9 @@ decisão administrativa não comprovam execução técnica ou validação profis
 2. Comprovar backup automático, restauração banco/objetos/chaves, retenção e
    RPO/RTO no ambiente escolhido. Ferramentas recuperadas são para ensaio sintético.
 3. Instalar alertas externos e medir 20 usuários concorrentes em ambiente isolado.
-4. Recuperar/adaptar a suíte E2E ausente e realizar validação assistiva humana;
-   executar regressão completa quando retomada pelo usuário.
+4. Suíte E2E de interface recuperada em 03/12 (14/14); recuperar/adaptar as demais
+   suítes E2E e realizar validação assistiva humana; executar regressão completa
+   quando retomada pelo usuário.
 5. Ensaiar rollback, confirmar jobs/storage/cofre e registrar responsáveis,
    homologações profissionais e treinamento.
 

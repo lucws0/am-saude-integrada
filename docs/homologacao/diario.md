@@ -12,6 +12,9 @@ cenários em desktop e mobile), 1,8 min. Cobre início/idioma/teclado/health, ci
 perfis, estados e recuperação, formulário/foco/Escape, cancelamento sem
 persistência, filtros/busca/layout e estabilidade do login.
 
+`npm run check` também foi aprovado (lint, tipos e Prettier), saída 0, em
+03/12/2026.
+
 Nenhuma alteração de produção, banco, dependências ou regra de negócio. O teste
 foi executado no checkout atual; não é uma nova homologação profissional.
 
