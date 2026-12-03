@@ -23,7 +23,7 @@ export default function Inicio() {
           <h2>Acesso da equipe</h2>
           <p>Entre com sua conta individual para acessar o espaço da clínica.</p>
           <Link className="link-acesso-inicial" href="/login">
-            Entrar na clínica <span aria-hidden="true">→</span>
+            Entrar na clínica
           </Link>
         </div>
       </main>

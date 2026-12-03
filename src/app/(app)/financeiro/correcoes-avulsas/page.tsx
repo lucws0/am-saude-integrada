@@ -77,7 +77,7 @@ export default async function Pagina({
                               : s.status === "faltou"
                                 ? "Faltou"
                                 : "Cancelado"}{" "}
-                            · Conferir sessão e cobrança →
+                            · Conferir sessão e cobrança
                           </span>
                         </Link>
                       </li>

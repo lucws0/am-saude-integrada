@@ -145,7 +145,7 @@ export default async function Pagina({
                           <span>
                             {texto(s.status)} · competência {s.competencia}
                           </span>
-                          <span>Conferir sessão e cobrança →</span>
+                          <span>Conferir sessão e cobrança</span>
                         </Link>
                       </li>
                     ))}

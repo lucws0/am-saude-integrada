@@ -38,7 +38,7 @@ body {
   height: 3rem;
   border: 1px solid var(--destaque);
   border-radius: 50%;
-  font-family: Georgia, serif;
+  font-family: var(--fonte-titulo);
   font-size: 1.15rem;
 }
 .conteudo-inicial {
@@ -58,7 +58,7 @@ body {
   color: var(--texto-secundario);
 }
 .conteudo-inicial h1 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--fonte-titulo);
   font-size: clamp(2.75rem, 7vw, 5.25rem);
   font-weight: 400;
   line-height: 1.08;
