@@ -27,7 +27,7 @@
   --informacao-fundo: #eaf1f7;
   --neutro: #57615c;
   --neutro-fundo: #ecefeb;
-  --fonte-corpo: Arial, Helvetica, sans-serif;
+  --fonte-corpo: var(--fonte-inter), Arial, Helvetica, sans-serif;
   --fonte-titulo: Georgia, "Times New Roman", serif;
   --texto-pequeno: 0.8125rem;
   --texto-base: 0.9375rem;
