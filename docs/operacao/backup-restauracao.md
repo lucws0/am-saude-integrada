@@ -1,5 +1,9 @@
 # Backup, rotação e restauração (T-7.5)
 
+> Revisão de 02/12: proposta AWS substituída por prioridade a custo zero.
+> Supabase Storage Free escolhido para começar; integração e backup externo
+> ainda pendentes. Ver `docs/operacao/arquitetura-backup-storage.md`.
+
 **Atualizado em:** 02/12/2026.
 
 ## Avanço de 02/12

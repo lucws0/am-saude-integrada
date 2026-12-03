@@ -1,5 +1,13 @@
 # Plano de desenvolvimento — AM Saúde Integrada
 
+> Monitor diário de storage implementado (02/12): cinco testes focais aprovados.
+> Ativação e notificações pendentes de configuração; ver
+> `docs/operacao/monitor-storage.md`. Não comprova prevenção de pausa.
+
+> Revisão de 02/12: proposta AWS substituída por prioridade a custo zero.
+> Supabase Storage Free escolhido para começar; integração e backup externo
+> ainda pendentes. Ver `docs/operacao/arquitetura-backup-storage.md`.
+
 ## Visão geral
 
 Sistema web em português do Brasil para uma clínica de pequeno porte com psicologia e fisioterapia. Este documento orienta o Codex em tarefas executáveis, com agendamento e financeiro como módulos centrais. Inclui pacientes, registros clínicos, permissões, documentos, indicadores e operação segura.

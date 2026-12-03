@@ -1,5 +1,28 @@
 # Armazenamento e backup — decisões de 02/12/2026
 
+## Revisão vigente — prioridade a custo zero
+
+A pedido do operador, a proposta AWS abaixo foi retirada como padrão de execução.
+Nenhum recurso AWS foi criado. Priorizar **Supabase Storage Free** para iniciar
+anexos privados cifrados, mantendo Neon e Vercel. O plano inclui 1 GB de arquivos
+por organização e pode pausar projetos com baixa atividade por 7 dias; não garante
+capacidade para toda a retenção de backups nem disponibilidade de produção.
+Fonte: https://supabase.com/pricing e
+https://supabase.com/docs/guides/platform/free-project-pausing.
+
+Cloudflare R2 é alternativa com franquia de 10 GB-mês, mas exige assinatura via
+checkout e cobra excedentes; não tratar como serviço sem risco de cobrança.
+Fontes: https://www.cloudflare.com/products/r2/ e
+https://developers.cloudflare.com/r2/get-started/.
+
+Ainda é necessário adaptar e testar o storage: o adapter atual exige verificações
+AWS de ACL/política/bloqueio público. Não basta trocar endpoint nem remover essas
+verificações sem controles equivalentes. Cofre, monitoramento e backup externo
+sem custo permanecem a definir/validar; não presumir que os serviços AWS abaixo
+continuam necessários ou que a franquia comporta as cópias. Não ativar plano pago.
+
+## Histórico — proposta AWS substituída
+
 ## Escopo e situação
 
 O operador delegou as escolhas técnicas. Este documento define os padrões de
