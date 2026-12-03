@@ -1,0 +1,28 @@
+name: Verificação diária do armazenamento
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verificar-storage
+  cancel-in-progress: false
+jobs:
+  verificar:
+    if: ${{ vars.STORAGE_MONITOR_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Conferir acesso e privacidade do bucket
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_STORAGE_BUCKET: ${{ vars.SUPABASE_STORAGE_BUCKET }}
+          SUPABASE_STORAGE_MONITOR_KEY: ${{ secrets.SUPABASE_STORAGE_MONITOR_KEY }}
+        run: node scripts/operacao/verificar-storage.mjs
