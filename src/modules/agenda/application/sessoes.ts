@@ -282,15 +282,23 @@ export function criarGestaoSessoes(
                   finalidade: "assistencia",
                 },
               },
-              habilitacoes: {
-                some: {
-                  ativo: true,
-                  OR: [
-                    { especialidade: "psicologia", conselho: "CRP" },
-                    { especialidade: "fisioterapia", conselho: "CREFITO" },
-                  ],
-                },
+              usuario: {
+                is: { clinicaId: ator.clinicaId, ativo: true, desativadoEm: null },
               },
+              OR: [
+                {
+                  usuario: { is: { perfis: { some: { perfil: { codigo: "psicologo" } } } } },
+                  habilitacoes: {
+                    some: { ativo: true, especialidade: "psicologia", conselho: "CRP" },
+                  },
+                },
+                {
+                  usuario: { is: { perfis: { some: { perfil: { codigo: "fisioterapeuta" } } } } },
+                  habilitacoes: {
+                    some: { ativo: true, especialidade: "fisioterapia", conselho: "CREFITO" },
+                  },
+                },
+              ],
             },
             select: { id: true, nome: true },
           });

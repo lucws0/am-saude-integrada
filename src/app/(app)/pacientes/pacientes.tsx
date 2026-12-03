@@ -295,13 +295,19 @@ export function Pacientes({
               ? 14
               : c === "uf"
                 ? 2
-                : c === "nascimento"
-                  ? undefined
-                  : c === "telefone"
-                    ? 24
-                    : c === "cep"
-                      ? 9
-                      : 150
+                : c === "numero"
+                  ? 20
+                  : c === "complemento" || c === "bairro" || c === "cidade"
+                    ? 80
+                    : c === "email"
+                      ? 254
+                      : c === "nascimento"
+                        ? undefined
+                        : c === "telefone"
+                          ? 24
+                          : c === "cep"
+                            ? 9
+                            : 150
           }
           type={
             c === "nascimento"

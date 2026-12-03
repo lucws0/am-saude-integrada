@@ -149,7 +149,19 @@ export function Complementos({
           value={valor}
           onChange={(e) => alterar(e.target.value)}
           type={tipoInput}
-          maxLength={nome === "email" ? 254 : nome === "matricula" ? 80 : 150}
+          maxLength={
+            nome === "email"
+              ? 254
+              : nome === "matricula"
+                ? 80
+                : nome === "parentesco"
+                  ? 60
+                  : nome === "operadora" || nome === "plano"
+                    ? 100
+                    : nome === "telefone"
+                      ? 24
+                      : 150
+          }
           autoComplete="off"
           aria-invalid={Boolean(erros[nome])}
           aria-describedby={erros[nome] ? `apoio-${nome}-erro` : undefined}

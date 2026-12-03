@@ -255,6 +255,12 @@ export function criarGestaoUsuarios(
             versao: { increment: 1 },
           },
         });
+        if (dados.nome !== undefined) {
+          await tx.profissional.updateMany({
+            where: { usuarioId: id, clinicaId: ator.clinicaId },
+            data: { nome: dados.nome, versao: { increment: 1 } },
+          });
+        }
         if (dados.perfis) {
           await tx.usuarioPerfil.deleteMany({
             where: { usuarioId: id, perfil: { codigo: { notIn: novosPerfis } } },

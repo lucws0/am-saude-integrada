@@ -74,11 +74,13 @@ export function CamposResponsavel({
               ? 1000
               : c === "verificacaoReferencia"
                 ? 200
-                : c === "email"
-                  ? 254
-                  : c === "telefone"
-                    ? 24
-                    : 150
+                : c === "parentesco"
+                  ? 60
+                  : c === "email"
+                    ? 254
+                    : c === "telefone"
+                      ? 24
+                      : 150
           }
           aria-invalid={Boolean(erros[c])}
           aria-describedby={erros[c] ? `${id}-erro` : undefined}
