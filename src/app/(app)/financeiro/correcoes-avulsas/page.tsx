@@ -19,13 +19,15 @@ export default async function Pagina({
 }) {
   const dados = await carregarConferenciaAvulsa(await exigirIdentidade(), await searchParams);
   return (
-    <div className="pagina-acesso pagina-conferencia">
-      <main id="conteudo" tabIndex={-1} className="grade-acesso">
+    <div className="pagina-pacientes pagina-conferencia">
+      <main id="conteudo" tabIndex={-1}>
         <div className="conferencia-mensal correcao-avulsa">
           <div>
             <p className="especialidades">Financeiro · Administração</p>
             <h1>Conferência de sessões avulsas</h1>
-            <p>Corrija a presença e confira a cobrança em etapas separadas.</p>
+            <p className="intro-pacientes">
+              Corrija a presença e confira a cobrança em etapas separadas.
+            </p>
           </div>
           {dados.invalido ? (
             <section>

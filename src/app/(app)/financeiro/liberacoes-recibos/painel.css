@@ -1,57 +1,156 @@
-.liberacoes-recibos {
-  max-width: 70rem;
-  margin-inline: auto;
-  padding: 1rem;
-}
-.fluxo-liberacoes section {
-  margin-block: 2rem;
-  border-top: 1px solid var(--borda, #c9d2cc);
-  padding-top: 1rem;
-}
-.fluxo-liberacoes fieldset {
+.fluxo-liberacoes {
   display: grid;
-  gap: 1rem;
+  gap: var(--espaco-5);
+  max-width: 72rem;
+  margin-top: var(--espaco-5);
+}
+
+.fluxo-liberacoes section,
+.fluxo-liberacoes > form {
+  background: var(--superficie-elevada);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  padding: var(--espaco-5);
   min-width: 0;
-  padding: 1rem;
 }
-.fluxo-liberacoes label {
-  display: grid;
-  gap: 0.4rem;
+
+.fluxo-liberacoes h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-bottom: var(--espaco-3);
 }
-.fluxo-liberacoes input,
-.fluxo-liberacoes select {
-  width: 100%;
-  min-width: 0;
-  min-height: 2.75rem;
-  padding: 0.5rem;
-  font: inherit;
+
+.fluxo-liberacoes h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: var(--espaco-4) 0 var(--espaco-2);
 }
-.fluxo-liberacoes button {
-  min-height: 2.75rem;
-  padding: 0.6rem 1rem;
-  font: inherit;
-  cursor: pointer;
-}
-.fluxo-liberacoes button:hover {
-  text-decoration: underline;
-}
-.fluxo-liberacoes button:active {
-  transform: translateY(1px);
-}
-.fluxo-liberacoes button:disabled {
-  cursor: wait;
-  opacity: 0.65;
-}
-.fluxo-liberacoes :focus-visible {
-  outline: 3px solid var(--verde-escuro, #23523e);
-  outline-offset: 3px;
-}
+
 .fluxo-liberacoes p,
-.fluxo-liberacoes li {
+.fluxo-liberacoes li,
+.fluxo-liberacoes dd,
+.fluxo-liberacoes dt {
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
+
+.fluxo-liberacoes fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--espaco-4);
+  min-width: 0;
+}
+
+.fluxo-liberacoes legend {
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: var(--espaco-2);
+}
+
+.fluxo-liberacoes label {
+  display: grid;
+  gap: var(--espaco-2);
+  font-weight: 600;
+}
+
+.fluxo-liberacoes input,
+.fluxo-liberacoes select,
+.fluxo-liberacoes textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--espaco-3);
+  border: 1px solid var(--borda-controle);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-elevada);
+  color: var(--texto);
+  font: inherit;
+}
+
+.fluxo-liberacoes button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--borda-controle);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-elevada);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fluxo-liberacoes form button[type="submit"],
+.fluxo-liberacoes form > button,
+.fluxo-liberacoes section > button {
+  background: var(--destaque);
+  border-color: var(--destaque);
+  color: var(--sobre-destaque);
+}
+
+.fluxo-liberacoes button:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+.fluxo-liberacoes button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.fluxo-liberacoes :focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+}
+
+.fluxo-liberacoes ul,
+.fluxo-liberacoes ol {
+  padding-inline-start: var(--espaco-5);
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.fluxo-liberacoes [role="status"],
+.fluxo-liberacoes [role="alert"] {
+  padding: var(--espaco-4);
+  border-radius: var(--raio-pequeno);
+  border: 1px solid var(--borda);
+  background: var(--superficie);
+}
+
+.fluxo-liberacoes [role="alert"] {
+  border-color: var(--perigo);
+  color: var(--perigo);
+  background: var(--perigo-fundo);
+}
+
+.fluxo-liberacoes dl {
+  display: grid;
+  gap: var(--espaco-2);
+  margin: var(--espaco-3) 0;
+}
+
+.fluxo-liberacoes dt {
+  font-size: var(--texto-pequeno);
+  color: var(--texto-secundario);
+  font-weight: 600;
+}
+
+.fluxo-liberacoes dd {
+  margin: 0;
+  font-weight: 600;
+}
+
 @media (min-width: 48rem) {
-  .fluxo-liberacoes fieldset {
-    max-width: 45rem;
+  .fluxo-liberacoes dl {
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
+    gap: var(--espaco-2) var(--espaco-5);
+  }
+
+  .fluxo-liberacoes dt,
+  .fluxo-liberacoes dd {
+    padding-block: var(--espaco-2);
+    border-bottom: 1px solid var(--borda);
   }
 }
