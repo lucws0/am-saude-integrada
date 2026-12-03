@@ -208,8 +208,10 @@
 }
 
 .ui-painel-conteudo {
-  width: min(36rem, calc(100vw - 2rem));
+  width: min(34rem, calc(100vw - 4rem));
+  max-width: calc(100vw - 2rem);
   height: 100%;
+  margin-left: auto;
   background: var(--superficie-elevada);
   border-left: 1px solid var(--borda);
   box-shadow: var(--sombra-painel);
@@ -219,7 +221,7 @@
 }
 
 .ui-painel--largo .ui-painel-conteudo {
-  width: min(46rem, calc(100vw - 3rem));
+  width: min(42rem, calc(100vw - 4rem));
 }
 
 .ui-painel::backdrop {
@@ -294,10 +296,11 @@
   }
 }
 
-@media (max-width: 40rem) {
+@media (max-width: 36rem) {
   .ui-painel-conteudo,
   .ui-painel--largo .ui-painel-conteudo {
     width: 100vw;
+    max-width: 100vw;
     border-left: 0;
   }
   .ui-painel-topo,
