@@ -208,7 +208,7 @@
 }
 
 .ui-painel-conteudo {
-  width: min(42rem, calc(100vw - 1rem));
+  width: min(36rem, calc(100vw - 2rem));
   height: 100%;
   background: var(--superficie-elevada);
   border-left: 1px solid var(--borda);
@@ -219,7 +219,7 @@
 }
 
 .ui-painel--largo .ui-painel-conteudo {
-  width: min(56rem, calc(100vw - 1rem));
+  width: min(46rem, calc(100vw - 3rem));
 }
 
 .ui-painel::backdrop {
