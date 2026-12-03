@@ -1,5 +1,23 @@
 # Diário de execução
 
+## 03/12/2026 — Supabase Free e monitor ativados
+
+Projeto `am-saude-integrada` (`svuxthbikwxokerrgcwz`) criado em São Paulo na
+organização cujo plano Free foi confirmado pelo operador. Bucket `anexos`
+privado criado e verificado, sem dados clínicos. Credencial guardada em GitHub
+Secrets; `.env.local` preservado. Agendamento publicado na branch principal,
+diariamente às 03h17 de Maceió. Primeira execução manual real **aprovada**:
+https://github.com/lucws0/am-saude-integrada/actions/runs/47103633269
+(03/12, 12h14 UTC, commit `715a717`). Cinco testes locais também aprovados.
+
+O deploy Vercel desse commit foi ignorado por regra temporária específica ao
+SHA; estado CANCELED confirmado e regra original restaurada. Produção permaneceu
+no deploy `dpl_6cYoGgWrS41cGzZuRESAaAb9adn6`, SHA `b45f17e`.
+
+Monitoramento ativo não garante impedir pausa do Free. Entrega de notificações
+por e-mail não configurada/validada. Integração dos anexos da aplicação com
+Supabase, backup externo e recuperação integrada continuam pendentes.
+
 ## 02/12/2026 — Infraestrutura definida por delegação do operador
 
 Escolhidos AWS S3 São Paulo, buckets separados, KMS/Secrets Manager, backup

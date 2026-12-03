@@ -1,7 +1,25 @@
 # Estado atual — 02/12/2026
 
+## 03/12/2026 — Supabase Free e monitor ativados
+
+Projeto `am-saude-integrada` (`svuxthbikwxokerrgcwz`) criado em São Paulo na
+organização cujo plano Free foi confirmado pelo operador. Bucket `anexos`
+privado criado e verificado, sem dados clínicos. Credencial guardada em GitHub
+Secrets; `.env.local` preservado. Agendamento publicado na branch principal,
+diariamente às 03h17 de Maceió. Primeira execução manual real **aprovada**:
+https://github.com/lucws0/am-saude-integrada/actions/runs/47103633269
+(03/12, 12h14 UTC, commit `715a717`). Cinco testes locais também aprovados.
+
+O deploy Vercel desse commit foi ignorado por regra temporária específica ao
+SHA; estado CANCELED confirmado e regra original restaurada. Produção permaneceu
+no deploy `dpl_6cYoGgWrS41cGzZuRESAaAb9adn6`, SHA `b45f17e`.
+
+Monitoramento ativo não garante impedir pausa do Free. Entrega de notificações
+por e-mail não configurada/validada. Integração dos anexos da aplicação com
+Supabase, backup externo e recuperação integrada continuam pendentes.
+
 > Monitor diário de storage implementado (02/12): cinco testes focais aprovados.
-> Ativação e notificações pendentes de configuração; ver
+> Ativado em 03/12 com execução real aprovada; notificações pendentes; ver
 > `docs/operacao/monitor-storage.md`. Não comprova prevenção de pausa.
 
 > Revisão de 02/12: proposta AWS substituída por prioridade a custo zero.

@@ -1,7 +1,7 @@
 # Plano de desenvolvimento — AM Saúde Integrada
 
 > Monitor diário de storage implementado (02/12): cinco testes focais aprovados.
-> Ativação e notificações pendentes de configuração; ver
+> Ativado em 03/12 com execução real aprovada; notificações pendentes; ver
 > `docs/operacao/monitor-storage.md`. Não comprova prevenção de pausa.
 
 > Revisão de 02/12: proposta AWS substituída por prioridade a custo zero.
