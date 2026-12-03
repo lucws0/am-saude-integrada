@@ -12,7 +12,11 @@ import { projetarDto } from "../../../shared/auth/policies/projecoes";
 import { carregarChaveiro, type ChaveiroClinico } from "../../../shared/crypto/campos";
 import { reservarEnvelope } from "../../../shared/crypto/persistencia";
 import { registrarHistoricoPaciente } from "../../pacientes/application/registrar-historico";
-import { agendamentoSchema, opcoesSessaoSchema } from "../domain/sessoes";
+import {
+  agendamentoSchema,
+  opcoesSessaoSchema,
+  especialidadesHabilitadas,
+} from "../domain/sessoes";
 import { ErroAgenda } from "../domain/configuracao";
 import { prepararDadosSessao } from "./preparar-sessao";
 import { reservarRecursos } from "./reservas";
@@ -244,7 +248,7 @@ export function criarGestaoSessoes(
         const escopo = await autorizar(tx, ator, "agenda", "criar");
         const pagina = { take: 21, orderBy: { id: "asc" as const } };
         const base = { clinicaId: ator.clinicaId, ...(d.depois ? { id: { gt: d.depois } } : {}) };
-        let itens: { id: string; nome: string }[];
+        let itens: { id: string; nome: string; especialidade?: string }[];
         if (d.tipo === "paciente") {
           const leitura = await autorizar(tx, ator, "pacienteAdministrativo", "ler");
           const pacientes = await tx.paciente.findMany({
@@ -302,13 +306,54 @@ export function criarGestaoSessoes(
             },
             select: { id: true, nome: true },
           });
-        } else if (d.tipo === "servico")
+        } else if (d.tipo === "servico") {
+          let especialidades: ("psicologia" | "fisioterapia")[] | undefined;
+          if (d.profissionalId) {
+            const profissional = await tx.profissional.findFirst({
+              where: {
+                id: d.profissionalId,
+                clinicaId: ator.clinicaId,
+                ativo: true,
+                usuario: { is: { clinicaId: ator.clinicaId, ativo: true, desativadoEm: null } },
+                ...(d.pacienteId
+                  ? {
+                      vinculos: {
+                        some: {
+                          pacienteId: d.pacienteId,
+                          clinicaId: ator.clinicaId,
+                          ativo: true,
+                          finalidade: "assistencia",
+                        },
+                      },
+                    }
+                  : {}),
+              },
+              select: {
+                habilitacoes: {
+                  where: { ativo: true },
+                  select: { especialidade: true, conselho: true },
+                },
+                usuario: {
+                  select: { perfis: { select: { perfil: { select: { codigo: true } } } } },
+                },
+              },
+            });
+            especialidades = especialidadesHabilitadas(
+              profissional?.habilitacoes ?? [],
+              profissional?.usuario?.perfis.map((p) => p.perfil.codigo) ?? [],
+            );
+          }
           itens = await tx.servico.findMany({
             ...pagina,
-            where: { ...base, ativo: true },
-            select: { id: true, nome: true },
+            where: {
+              ...base,
+              ativo: true,
+              ...(especialidades ? { especialidade: { in: especialidades } } : {}),
+              ...(d.modalidade ? { modalidade: { in: [d.modalidade, "ambas"] } } : {}),
+            },
+            select: { id: true, nome: true, especialidade: true },
           });
-        else
+        } else
           itens = await tx.sala.findMany({
             ...pagina,
             where: { ...base, ativa: true },

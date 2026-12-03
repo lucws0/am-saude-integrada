@@ -4,7 +4,10 @@ import { FalhaRequisicao, mutacaoJson } from "@/shared/http/cliente";
 import type { PreviaSerie } from "@/modules/agenda/application/recorrencia";
 import { Botao, Selo } from "@/shared/ui/componentes";
 type Tipo = "paciente" | "profissional" | "servico" | "sala";
-type Pagina = { itens: { id: string; nome: string }[]; depois: string | null };
+type Pagina = {
+  itens: { id: string; nome: string; especialidade?: string }[];
+  depois: string | null;
+};
 const semMudancas = () => () => {};
 function limiteSerie(primeiraData: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(primeiraData)) return "2099-12-31";
@@ -95,13 +98,20 @@ export function NovoAgendamento({
     setErro(e instanceof Error ? e.message : "Não foi possível concluir. Tente novamente.");
     setTimeout(() => alerta.current?.focus(), 0);
   }
-  async function opcoes(tipo: Tipo, pacienteId = form.paciente, mais = false) {
+  async function opcoes(
+    tipo: Tipo,
+    pacienteId = form.paciente,
+    mais = false,
+    profissionalId = form.profissional,
+    modalidade = form.modalidade,
+  ) {
     setOcupado(true);
     setErro("");
     try {
       const r = await mutacaoJson<Pagina>("/api/agenda/sessoes/opcoes", "POST", {
         tipo,
         ...(tipo === "profissional" ? { pacienteId } : {}),
+        ...(tipo === "servico" ? { pacienteId, profissionalId, modalidade } : {}),
         ...(mais && listas[tipo].depois ? { depois: listas[tipo].depois } : {}),
       });
       setListas((l) => ({
@@ -185,6 +195,29 @@ export function NovoAgendamento({
     servico: "Serviço",
     sala: "Sala",
   };
+  function selecionar(tipo: Tipo, valor: string) {
+    setForm((f) => ({
+      ...f,
+      [tipo]: valor,
+      ...(tipo === "paciente" ? { profissional: "", servico: "" } : {}),
+      ...(tipo === "profissional" ? { servico: "" } : {}),
+    }));
+    chave.current = null;
+    if (tipo === "paciente") {
+      setListas((l) => ({
+        ...l,
+        profissional: { itens: [], depois: null },
+        servico: { itens: [], depois: null },
+      }));
+      if (valor) void opcoes("profissional", valor);
+    } else if (tipo === "profissional") {
+      setListas((l) => ({ ...l, servico: { itens: [], depois: null } }));
+      if (valor) void opcoes("servico", form.paciente, false, valor);
+    }
+  }
+  function carregarMais(tipo: Tipo) {
+    void opcoes(tipo, form.paciente, true);
+  }
   function selecao(tipo: Tipo) {
     const campo = `${tipo}Id`;
     return (
@@ -196,29 +229,26 @@ export function NovoAgendamento({
           aria-invalid={Boolean(errosCampo[campo])}
           aria-describedby={errosCampo[campo] ? `${tipo}-erro` : undefined}
           value={form[tipo]}
-          disabled={ocupado || (tipo === "profissional" && !form.paciente)}
-          onChange={(e) => {
-            const valor = e.target.value;
-            setForm((f) => ({
-              ...f,
-              [tipo]: valor,
-              ...(tipo === "paciente" ? { profissional: "" } : {}),
-            }));
-            chave.current = null;
-            if (tipo === "paciente") {
-              setListas((l) => ({ ...l, profissional: { itens: [], depois: null } }));
-              if (valor) void opcoes("profissional", valor);
-            }
-          }}
+          disabled={
+            ocupado ||
+            (tipo === "profissional" && !form.paciente) ||
+            (tipo === "servico" && !form.profissional)
+          }
+          onChange={(e) => selecionar(tipo, e.target.value)}
         >
           <option value="">
             {tipo === "profissional" && !form.paciente
               ? "Selecione primeiro o paciente"
-              : "Selecione uma opção"}
+              : tipo === "servico" && !form.profissional
+                ? "Selecione primeiro o profissional"
+                : "Selecione uma opção"}
           </option>
           {listas[tipo].itens.map((i) => (
             <option key={i.id} value={i.id}>
               {i.nome}
+              {tipo === "servico" && i.especialidade
+                ? ` · ${i.especialidade === "psicologia" ? "Psicologia" : "Fisioterapia"}`
+                : ""}
             </option>
           ))}
         </select>
@@ -227,19 +257,17 @@ export function NovoAgendamento({
             {errosCampo[campo]}
           </p>
         )}
-        {listas[tipo].itens.length === 0 && (
+        {listas[tipo].itens.length === 0 && !(tipo === "servico" && !form.profissional) && (
           <p className="ajuda-agendamento">
             {tipo === "profissional"
               ? "São necessários vínculo assistencial ativo e habilitação profissional."
-              : `Nenhum cadastro ativo disponível. Confira ${rotulos[tipo].toLowerCase()} antes de agendar.`}
+              : tipo === "servico"
+                ? "Nenhum serviço ativo compatível com este profissional e modalidade. Confira a especialidade e a habilitação na equipe."
+                : `Nenhum cadastro ativo disponível. Confira ${rotulos[tipo].toLowerCase()} antes de agendar.`}
           </p>
         )}
         {listas[tipo].depois && (
-          <Botao
-            aparencia="discreto"
-            disabled={ocupado}
-            onClick={() => void opcoes(tipo, form.paciente, true)}
-          >
+          <Botao aparencia="discreto" disabled={ocupado} onClick={() => carregarMais(tipo)}>
             Carregar mais opções de {rotulos[tipo].toLowerCase()}
           </Botao>
         )}
@@ -383,9 +411,13 @@ export function NovoAgendamento({
                 <select
                   id="modalidade"
                   value={form.modalidade}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, modalidade: e.target.value, sala: "", link: "" }))
-                  }
+                  onChange={(e) => {
+                    const modalidade = e.target.value;
+                    setForm((f) => ({ ...f, modalidade, sala: "", link: "", servico: "" }));
+                    setListas((l) => ({ ...l, servico: { itens: [], depois: null } }));
+                    if (form.profissional)
+                      void opcoes("servico", form.paciente, false, form.profissional, modalidade);
+                  }}
                 >
                   <option value="presencial">Presencial</option>
                   <option value="online">Online</option>

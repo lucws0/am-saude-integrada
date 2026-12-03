@@ -46,9 +46,27 @@ export const opcoesSessaoSchema = z
   .strictObject({
     tipo: z.enum(["paciente", "profissional", "servico", "sala"]),
     pacienteId: z.uuid().optional(),
+    profissionalId: z.uuid().optional(),
+    modalidade: z.enum(["presencial", "online"]).optional(),
     depois: z.uuid().optional(),
   })
   .refine(
     (v) => v.tipo !== "profissional" || Boolean(v.pacienteId),
     "Selecione o paciente antes do profissional.",
   );
+
+export function especialidadesHabilitadas(
+  habilitacoes: { especialidade: string; conselho: string }[],
+  perfis: string[],
+): ("psicologia" | "fisioterapia")[] {
+  const disponiveis = new Set(perfis);
+  return habilitacoes.flatMap((h) =>
+    h.especialidade === "psicologia" && h.conselho === "CRP" && disponiveis.has("psicologo")
+      ? ["psicologia" as const]
+      : h.especialidade === "fisioterapia" &&
+          h.conselho === "CREFITO" &&
+          disponiveis.has("fisioterapeuta")
+        ? ["fisioterapia" as const]
+        : [],
+  );
+}

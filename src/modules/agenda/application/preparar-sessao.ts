@@ -41,19 +41,15 @@ export async function prepararDadosSessao(
     where: {
       id: d.profissionalId,
       clinicaId: ator.clinicaId,
-      ativo: true,
-      habilitacoes: {
-        some: {
-          ativo: true,
-          especialidade: servico.especialidade as "psicologia" | "fisioterapia",
-          conselho: servico.especialidade === "psicologia" ? "CRP" : "CREFITO",
-        },
-      },
     },
     select: {
       id: true,
       nome: true,
+      ativo: true,
       versao: true,
+      habilitacoes: {
+        select: { ativo: true, especialidade: true, conselho: true },
+      },
       usuario: {
         select: {
           ativo: true,
@@ -63,7 +59,19 @@ export async function prepararDadosSessao(
       },
     },
   });
-  if (!profissional) return falhar("Profissional inativo ou sem habilitação para o serviço.");
+  if (!profissional || !profissional.ativo)
+    return falhar("O profissional selecionado está inativo ou não pertence à clínica.");
+  if (
+    !profissional.habilitacoes.some(
+      (h) =>
+        h.ativo &&
+        h.especialidade === servico.especialidade &&
+        h.conselho === (servico.especialidade === "psicologia" ? "CRP" : "CREFITO"),
+    )
+  )
+    return falhar(
+      `O profissional não possui habilitação ativa em ${servico.especialidade === "psicologia" ? "Psicologia (CRP)" : "Fisioterapia (CREFITO)"}, exigida por este serviço.`,
+    );
   const perfil = servico.especialidade === "psicologia" ? "psicologo" : "fisioterapeuta";
   if (
     profissional.usuario &&

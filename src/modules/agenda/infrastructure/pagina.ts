@@ -52,12 +52,16 @@ export async function carregarNovoAgendamento(ator: Solicitante) {
     throw e;
   }
   const gestao = criarGestaoSessoes(obterBanco());
-  const [paciente, servico, sala] = await Promise.all([
+  const [paciente, sala] = await Promise.all([
     gestao.opcoes(ator, { tipo: "paciente" }),
-    gestao.opcoes(ator, { tipo: "servico" }),
     gestao.opcoes(ator, { tipo: "sala" }),
   ]);
-  return { inicial: { paciente, servico, sala }, admin, profissionalId, fusoHorario };
+  return {
+    inicial: { paciente, servico: { itens: [], depois: null }, sala },
+    admin,
+    profissionalId,
+    fusoHorario,
+  };
 }
 
 export async function carregarCalendario(ator: Solicitante) {
