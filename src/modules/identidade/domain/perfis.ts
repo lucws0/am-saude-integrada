@@ -21,5 +21,6 @@ export type UsuarioResumo = {
   podeAtivar: boolean;
   situacao: "ativo" | "pendente" | "inativo";
   perfis: CodigoPerfil[];
+  habilitacoes: ("psicologia" | "fisioterapia")[];
   versao: number;
 };

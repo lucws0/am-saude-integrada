@@ -441,8 +441,8 @@ export function Vinculos({
                 </div>
                 {!profissionais.length && (
                   <p className="vazio-apoio">
-                    Nenhum profissional elegível carregado. Confira perfil clínico, habilitação e
-                    conta ativa na equipe.
+                    Nenhum profissional elegível. Um administrador deve cadastrar a habilitação e o
+                    registro do conselho na tela Equipe; a conta também precisa estar ativa.
                   </p>
                 )}
                 {proximoProfissional && (

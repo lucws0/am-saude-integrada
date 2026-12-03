@@ -39,6 +39,9 @@ const selecao = {
   desativadoEm: true,
   versao: true,
   perfis: { select: { perfil: { select: { codigo: true } } } },
+  profissional: {
+    select: { habilitacoes: { where: { ativo: true }, select: { especialidade: true } } },
+  },
 } as const;
 function resumo(u: Prisma.UsuarioGetPayload<{ select: typeof selecao }>): UsuarioResumo {
   return {
@@ -53,6 +56,7 @@ function resumo(u: Prisma.UsuarioGetPayload<{ select: typeof selecao }>): Usuari
         ? "pendente"
         : "inativo",
     perfis: u.perfis.map((p) => p.perfil.codigo).sort(),
+    habilitacoes: u.profissional?.habilitacoes.map((h) => h.especialidade) ?? [],
     versao: u.versao,
   };
 }
@@ -259,6 +263,29 @@ export function criarGestaoUsuarios(
           const perfis = await tx.perfil.findMany({ where: { codigo: { in: adicionar } } });
           await tx.usuarioPerfil.createMany({
             data: perfis.map((p) => ({ usuarioId: id, perfilId: p.id })),
+          });
+        }
+        if (dados.habilitacao) {
+          const h = dados.habilitacao;
+          const perfil = h.especialidade === "psicologia" ? "psicologo" : "fisioterapeuta";
+          if (!novosPerfis.includes(perfil))
+            throw new ConflitoUsuario("A habilitação exige o perfil clínico correspondente.");
+          let profissional = await tx.profissional.findUnique({ where: { usuarioId: id } });
+          if (profissional && (profissional.clinicaId !== ator.clinicaId || !profissional.ativo))
+            throw new ConflitoUsuario("Profissional inativo ou de outra clínica.");
+          if (!profissional) {
+            profissional = await tx.profissional.create({
+              data: { usuarioId: id, clinicaId: ator.clinicaId, nome: dados.nome ?? u.nome },
+            });
+          }
+          if (
+            await tx.habilitacaoProfissional.findFirst({
+              where: { profissionalId: profissional.id, especialidade: h.especialidade },
+            })
+          )
+            throw new ConflitoUsuario("Habilitação já cadastrada. Atualize a equipe.");
+          await tx.habilitacaoProfissional.create({
+            data: { profissionalId: profissional.id, ...h },
           });
         }
         // A própria alteração pode revogar o ator. Retornar apenas o alvo já autorizado e bloqueado.

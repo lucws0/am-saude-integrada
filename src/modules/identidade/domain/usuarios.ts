@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { senhaValida } from "../../../shared/auth/politica-senha";
 import { CODIGOS_PERFIL } from "./perfis";
+import { habilitacaoSchema } from "./dados";
 export { CODIGOS_PERFIL, PERFIS_DISPONIVEIS } from "./perfis";
 export type { CodigoPerfil, UsuarioResumo } from "./perfis";
 const nome = z.string().trim().min(2).max(150);
@@ -17,9 +18,16 @@ export const alterarUsuarioSchema = z
     nome: nome.optional(),
     ativo: z.boolean().optional(),
     perfis: perfis.optional(),
+    habilitacao: habilitacaoSchema.optional(),
     versao: z.number().int().positive(),
   })
-  .refine((v) => v.nome !== undefined || v.ativo !== undefined || v.perfis !== undefined);
+  .refine(
+    (v) =>
+      v.nome !== undefined ||
+      v.ativo !== undefined ||
+      v.perfis !== undefined ||
+      v.habilitacao !== undefined,
+  );
 export const tokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 export const definirSenhaSchema = z
   .strictObject({

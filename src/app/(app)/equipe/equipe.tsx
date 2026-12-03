@@ -193,6 +193,38 @@ function EditorUsuario({
       setEnviando(false);
     }
   }
+  async function cadastrarHabilitacao(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    if (!usuario || enviando) return;
+    const form = new FormData(evento.currentTarget);
+    const especialidade = String(form.get("especialidade"));
+    setEnviando(true);
+    setErro("");
+    try {
+      const resultado = await mutacaoJson<{ usuario: UsuarioResumo }>(
+        `/api/usuarios/${usuario.id}`,
+        "PATCH",
+        {
+          versao: usuario.versao,
+          habilitacao: {
+            especialidade,
+            conselho: especialidade === "psicologia" ? "CRP" : "CREFITO",
+            regiao: String(form.get("regiao")),
+            uf: String(form.get("uf")),
+            numeroRegistro: String(form.get("numeroRegistro")),
+          },
+        },
+      );
+      onSalvar(
+        resultado.usuario,
+        "Habilitação cadastrada. O profissional já pode ser vinculado a pacientes se a conta estiver ativa.",
+      );
+    } catch (e) {
+      falha(e);
+    } finally {
+      setEnviando(false);
+    }
+  }
   async function ativar(ativo: boolean) {
     if (!usuario || enviando) return;
     setEnviando(true);
@@ -286,6 +318,65 @@ function EditorUsuario({
           {enviando ? "Salvando…" : usuario ? "Salvar alterações" : "Enviar convite"}
         </button>
       </form>
+      {usuario && usuario.perfis.some((p) => p === "psicologo" || p === "fisioterapeuta") && (
+        <form
+          method="post"
+          onSubmit={cadastrarHabilitacao}
+          className="formulario-acesso"
+          aria-busy={enviando}
+        >
+          <h3>Registro profissional</h3>
+          <p>
+            Cadastre a habilitação para disponibilizar este profissional nos vínculos de pacientes.
+          </p>
+          <div>
+            <label htmlFor="habilitacao-especialidade">Especialidade</label>
+            <select id="habilitacao-especialidade" name="especialidade" required>
+              <option value="">Selecione</option>
+              {usuario.perfis.includes("psicologo") &&
+                !usuario.habilitacoes.includes("psicologia") && (
+                  <option value="psicologia">Psicologia (CRP)</option>
+                )}
+              {usuario.perfis.includes("fisioterapeuta") &&
+                !usuario.habilitacoes.includes("fisioterapia") && (
+                  <option value="fisioterapia">Fisioterapia (CREFITO)</option>
+                )}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="habilitacao-regiao">Região do conselho</label>
+            <input
+              id="habilitacao-regiao"
+              name="regiao"
+              inputMode="numeric"
+              pattern="[0-9]{1,3}"
+              required
+            />
+          </div>
+          <div>
+            <label htmlFor="habilitacao-uf">UF do conselho</label>
+            <input id="habilitacao-uf" name="uf" maxLength={2} minLength={2} required />
+          </div>
+          <div>
+            <label htmlFor="habilitacao-numero">Número do registro</label>
+            <input id="habilitacao-numero" name="numeroRegistro" maxLength={30} required />
+          </div>
+          <button
+            className="botao-acesso"
+            type="submit"
+            disabled={
+              enviando ||
+              !usuario.perfis.some(
+                (p) =>
+                  (p === "psicologo" && !usuario.habilitacoes.includes("psicologia")) ||
+                  (p === "fisioterapeuta" && !usuario.habilitacoes.includes("fisioterapia")),
+              )
+            }
+          >
+            Cadastrar habilitação
+          </button>
+        </form>
+      )}
       {usuario && (
         <div className="acoes-conta">
           {!usuario.podeAtivar && (
