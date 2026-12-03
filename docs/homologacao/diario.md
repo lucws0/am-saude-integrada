@@ -1,5 +1,20 @@
 # Diário de execução
 
+## 03/12/2026 — T-0.4 verificada e evidência restaurada
+
+Restaurados do commit baseline `3ceb0ab` para o `main`: `docs/arquitetura/interface.md`,
+`playwright.config.ts`, `tests/e2e/interface.spec.ts`, `tests/e2e/fixtures.ts` e
+`tests/fixtures/pacientes.ts`. O documento e o registro histórico da T-0.4 estavam
+ausentes neste checkout; a suíte E2E também não estava presente.
+
+`npx playwright test --config=playwright.config.ts`: **14/14 aprovados** (sete
+cenários em desktop e mobile), 1,8 min. Cobre início/idioma/teclado/health, cinco
+perfis, estados e recuperação, formulário/foco/Escape, cancelamento sem
+persistência, filtros/busca/layout e estabilidade do login.
+
+Nenhuma alteração de produção, banco, dependências ou regra de negócio. O teste
+foi executado no checkout atual; não é uma nova homologação profissional.
+
 ## 03/12 — Comando operacional do worker de anexos
 
 Adicionado `npm run worker:anexos`: um lote, opt-in, preflight ClamAV com limpo e
@@ -155,3 +170,39 @@ Verificação final: **`npm run check` aprovado, saída 0**, incluindo ESLint se
 avisos, TypeScript e Prettier global. Log: `.local/validacao/check-20261201.log`.
 Nenhum deploy ou push foi executado. Pendências operacionais externas permanecem
 abertas nos documentos de backup, carga, release, acessibilidade e entrega.
+
+## T-0.4 — Navegação e linguagem visual (registro recuperado)
+
+Registro original de 31/10/2026, recuperado do commit `3ceb0ab` em 03/12/2026 para fechar a evidência citada no `task.md`. Não representa nova execução.
+
+Data: 31/10/2026. Estado: referência de interface e protótipo concluídos para revisão. Não implementa autenticação, autorização real ou módulos de negócio.
+
+### Entregas
+
+- `docs/arquitetura/interface.md`: mapa por perfil e destinos planejados de pacientes, agenda, prontuário, financeiro, indicadores, relatórios e equipe; regras de responsive, componentes, linguagem e estados.
+- `src/shared/ui/tokens.css`: cores semânticas, fontes locais, espaçamento, forma, foco e movimento. A página inicial consome a mesma base; seu título grande foi limitado à tela de espera.
+- `src/shared/ui/componentes.tsx`/`componentes.css`: botões com variantes, selos, estados de carregamento/vazio/erro/negado e diálogo nativo com foco modal, circulação de Tab/Shift+Tab e Escape.
+- `src/app/prototipo/`: fixtures visuais, navegação para cinco perfis, agenda dia/semana com filtros, prévias dos demais módulos, busca, confirmação de cancelamento, formulário com validação e feedback em memória.
+- Rota exige `AM_EXIBIR_PROTOTIPOS=true` em desenvolvimento; em produção retorna 404 mesmo com a variável ativada. Sem link público na página inicial, banco, gravação, localStorage ou alteração de políticas clínicas.
+- README com instruções de abertura e task.md com evidência da tarefa. Nenhuma dependência ou lockfile mudou.
+
+### Evidências de QA
+
+- `npm run check`: lint, geração de tipos/tsc e formatação; `npm run build`: build e preparo standalone, verificados na conclusão.
+- Playwright temporário em `/tmp/am-clinica-qa`, sem antecipar a suíte de T-0.5: sete viewports, 1440×900, 1280×800, 1024×768, 768×1024, 390×844, 360×800 e 320×640. Agenda diária/semanal sem overflow horizontal da página; tabela financeira com rolagem interna acessível.
+- Cinco perfis e todos os destinos permitidos no protótipo percorridos. Administração/recepção/financeiro sem menu de prontuário; profissionais com amostra da própria agenda; financeiro sem ação de agendar. Trata-se de simulação de apresentação, não teste da futura política do servidor.
+- Estados de carregamento, vazio, erro recuperável e acesso negado; recuperação, busca vazia, filtros de profissional/local, formulário inválido/válido, Escape e cancelamento simulado exercitados.
+- Verificação complementar: Tab/Shift+Tab no diálogo, retorno ao acionador, formulário mobile, movimento reduzido, nome longo e rolagem financeira. Foco dos campos nativos de data/horário conferido por `document.activeElement`; o seletor CSS `:focus` não capturava corretamente o foco interno desses controles no teste inicial.
+- Smoke HTTP: desenvolvimento sem opt-in retornou 404 em `/prototipo`; build e start de produção com opt-in ativado também retornaram 404, sem conteúdo da demonstração. Início e health responderam 200 nos dois casos. Servidores de verificação foram encerrados.
+- Dez pares de texto/fundo dos tokens medidos: contraste entre 4,93:1 e 10,82:1; todos acima de 4,5:1. Sem indicação de estado apenas por cor.
+- Screenshots desktop/mobile inspecionados em `.local/qa-t04`; resultados do percurso em `resultado.json`. Após reinício com cache limpo, percurso final sem pageerrors, erros de console ou avisos de hidratação.
+- Inspeção identificou e corrigiu: colunas estreitas na semana (largura total e fonte ampliada), ação de cancelamento comprimindo dados no mobile (linha própria), foco/erros de formulário e ação de nova sessão indevida no estado negado. Também foi incluída orientação de rolagem da tabela no mobile.
+- Rubrica interna da skill: 15/16 (adequação 2, hierarquia 2, estados 2, acessibilidade 1, responsividade 2, visual 2, desempenho 2, verificação 2). Não houve teste com leitor de tela real. Scripts heurísticos da skill não foram executados; revisão direta, contraste e testes de navegador foram priorizados.
+
+### Limitações e execução
+
+As regras de negócio de agenda, recorrência, prontuário e financeiro não foram antecipadas. Atos de confirmar/cancelar são demonstrações locais e não verificam disponibilidade nem geram cobranças. Indicadores/valores são ilustrativos, sem certificação de fórmulas. Aprovações de T-0.3 permanecem pendentes.
+
+O build inicial no sandbox encontrou bloqueio de porta no processamento CSS. A falha também persistiu no cache da tentativa seguinte; cache/build gerados foram preservados em `.local/backup-next-t04`, o servidor foi reiniciado e a verificação final foi feita com cache limpo e execução autorizada fora do sandbox. Não houve alteração de fontes ou uso de fallback para simular build aprovado. Um aviso de hidratação observado durante revisões com HMR foi investigado com reinício limpo e captura de erros de console no percurso final.
+
+O protótipo define direção visual e navegação, mas não constitui sistema homologado nem autorização de acesso a dados reais. Próxima tarefa: T-0.5 — infraestrutura de testes e CI.

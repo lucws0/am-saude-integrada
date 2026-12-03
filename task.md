@@ -214,6 +214,8 @@ A matriz `docs/homologacao/decisoes.md` contém propostas pendentes de aprovaç�
 
 **Evidência:** `docs/arquitetura/interface.md`, `src/shared/ui/` e protótipo `/prototipo` com opt-in apenas em desenvolvimento. Navegação por cinco perfis, estados de tela e verificação responsiva registrados em `docs/homologacao/diario.md`. Nenhuma permissão real ou persistência de módulo foi implementada.
 
+**03/12/2026 — Verificação e recuperação de evidência:** `docs/arquitetura/interface.md` e o registro histórico da T-0.4 no diário foram recuperados do commit baseline `3ceb0ab` para o `main`, pois estavam ausentes neste checkout. Código conferido: tokens, componentes de estado/diálogo, cinco perfis e bloqueio do protótipo em produção. A suíte `tests/e2e/interface.spec.ts` também foi restaurada e executada: **14/14 aprovados** (7 cenários × desktop/mobile), 1,8 min, em 03/12/2026.
+
 #### T-0.5 — Preparar infraestrutura de testes e CI
 
 **Descrição:** Configurar testes de domínio, banco real isolado e navegador, sem dados reais; pipeline por PR.
