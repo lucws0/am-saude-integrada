@@ -198,6 +198,8 @@ A matriz `docs/homologacao/decisoes.md` contém propostas pendentes de aprovaç�
 
 **Evidência:** `docs/homologacao/decisoes.md` (22 decisões), `docs/regras/fontes-normativas.md`, `docs/regras/protecao-e-guarda.md` e `docs/homologacao/cenarios-assistenciais.md`. Preparação documental concluída; propostas e aprovações profissionais permanecem pendentes, sem autorização de produção clínica.
 
+**03/12/2026 — Evidência documental recuperada:** `decisoes.md`, `fontes-normativas.md` e `protecao-e-guarda.md` foram restaurados do commit `3ceb0ab` para o `main`, pois estavam ausentes neste checkout. Os links internos entre os três documentos foram conferidos e resolvem. Aprovações profissionais continuam pendentes.
+
 #### T-0.4 — Definir navegação e linguagem visual
 
 **Descrição:** Planejar menu por perfil, estados de formulário e layouts desktop/mobile antes de desenvolver telas.
@@ -2449,6 +2451,7 @@ prosseguir com acessibilidade sem imagens. Escopo, correções e limitações em
 
 - Validação assistiva humana com leitor de tela e regressão completa: não executadas nesta etapa.
 - `tests/e2e/acessibilidade.spec.ts` ausente neste checkout; verificação automatizada prévia não reexecutada aqui. Checklist e limites em `docs/homologacao/acessibilidade.md`.
+- **03/12/2026 — viabilidade de reexecução:** a suíte de acessibilidade depende do conjunto `tests/setup/` (banco efêmero, storage e migrations), ausente no `main`, e de PostgreSQL descartável. Neste ambiente não há PostgreSQL ativo na porta configurada nem Docker; a suíte não foi restaurada nem executada. O resultado histórico 12/12 não foi reproduzido aqui.
 
 **Descrição:** Consolidar suíte crítica e validar fluxos em desktop/mobile com teclado e leitores de tela conforme aplicável.
 

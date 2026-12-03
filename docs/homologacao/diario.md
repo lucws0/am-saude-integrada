@@ -1,5 +1,19 @@
 # Diário de execução
 
+## 03/12/2026 — Links de interface e viabilidade da acessibilidade
+
+Restaurados do commit `3ceb0ab` para o `main`: `docs/homologacao/decisoes.md`,
+`docs/regras/fontes-normativas.md` e `docs/regras/protecao-e-guarda.md`. O link
+`../homologacao/decisoes.md` em `docs/arquitetura/interface.md` volta a resolver,
+assim como os links internos entre os três documentos.
+
+Avaliada a reexecução de `tests/e2e/acessibilidade.spec.ts` (commit `cf5b8a9`):
+a suíte depende de `tests/setup/` (banco efêmero, storage, migrations) e de
+PostgreSQL descartável, ausentes neste checkout. Não há PostgreSQL ativo na porta
+configurada nem Docker neste ambiente; a suíte não foi restaurada nem executada.
+O resultado histórico 12/12 não foi reproduzido aqui. Validação assistiva humana
+e regressão completa continuam pendentes.
+
 ## 03/12/2026 — T-0.4 verificada e evidência restaurada
 
 Restaurados do commit baseline `3ceb0ab` para o `main`: `docs/arquitetura/interface.md`,

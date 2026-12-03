@@ -1,5 +1,17 @@
 # Estado atual — 03/12/2026
 
+## 03/12/2026 — Links documentais e acessibilidade
+
+`docs/homologacao/decisoes.md`, `docs/regras/fontes-normativas.md` e
+`docs/regras/protecao-e-guarda.md` foram restaurados do commit `3ceb0ab`; o link
+de `docs/arquitetura/interface.md` para as decisões volta a resolver.
+
+A suíte `tests/e2e/acessibilidade.spec.ts` **não foi reexecutada**: depende de
+`tests/setup/` e de PostgreSQL descartável, ausentes neste checkout; não há
+PostgreSQL ativo nem Docker neste ambiente. O histórico 12/12 não foi
+reproduzido aqui. Validação assistiva humana e regressão completa seguem
+pendentes.
+
 ## 03/12/2026 — T-0.4 e suíte de interface recuperadas
 
 `docs/arquitetura/interface.md`, o registro histórico da T-0.4 e a suíte
