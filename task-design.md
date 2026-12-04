@@ -199,10 +199,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Aba selecionada e conteúdo correspondente são identificáveis por leitor de tela e teclado.
-- [ ] Abas sem permissão não aparecem e acesso direto à rota continua bloqueado pelo servidor.
-- [ ] Recarregar/voltar não perde o contexto do paciente quando D-0.2 exigir persistência na URL.
-- [ ] Nenhuma aba contém placeholder que pareça funcional.
+- [x] Aba selecionada e conteúdo correspondente são identificáveis por leitor de tela e teclado.
+- [x] Abas sem permissão não aparecem e acesso direto à rota continua bloqueado pelo servidor.
+- [x] Recarregar/voltar não perde o contexto do paciente quando D-0.2 exigir persistência na URL.
+- [x] Nenhuma aba contém placeholder que pareça funcional.
 
 **Dependências:** D-2.2.
 

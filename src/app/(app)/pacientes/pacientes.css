@@ -315,6 +315,22 @@
 .acoes-cabecalho-paciente .ui-botao {
   text-decoration: none;
 }
+.abas-paciente {
+  margin-block: 1.5rem;
+}
+.painel-paciente > .apoio-paciente:first-of-type {
+  margin-top: 1.5rem;
+}
+.painel-paciente > .apoio-paciente h2 {
+  margin: 0 0 0.75rem;
+}
+.painel-paciente > .apoio-paciente p {
+  line-height: 1.5;
+}
+.painel-paciente > .apoio-paciente .ui-botao {
+  margin-top: 0.75rem;
+  text-decoration: none;
+}
 .painel-paciente fieldset,
 .ui-painel-corpo fieldset {
   border: 0;

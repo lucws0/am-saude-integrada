@@ -2,10 +2,14 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { obterBanco } from "../../../shared/database/client";
-import { autorizar, type Solicitante } from "../../../shared/auth/policies/servidor";
+import {
+  autorizar,
+  carregarSujeito,
+  type Solicitante,
+} from "../../../shared/auth/policies/servidor";
 import { AcessoNegado } from "../../../shared/auth/policies/erros";
+import { definirEscopo } from "../../../shared/auth/policies/matriz";
 import { criarGestaoPacientes } from "../application/pacientes";
-import { podeCriarAgendamento } from "../../agenda/infrastructure/pagina";
 export async function podeAcessarPacientes(ator: Solicitante) {
   try {
     await obterBanco().$transaction((tx) =>
@@ -58,5 +62,20 @@ export async function carregarDetalhePaciente(ator: Solicitante, id: string) {
     throw e;
   }
   if (!paciente) notFound();
-  return { paciente, ...permissoes, podeAgendar: await podeCriarAgendamento(ator) };
+  const abas = await obterBanco().$transaction(async (tx) => {
+    const sujeito = await carregarSujeito(tx, ator);
+    const podeProntuario = Boolean(
+      definirEscopo(sujeito, "registroPsicologico", "listar") ||
+      definirEscopo(sujeito, "fisioterapia", "listar"),
+    );
+    return {
+      podeAgendar: Boolean(definirEscopo(sujeito, "agenda", "criar")),
+      podeAtendimentos: Boolean(definirEscopo(sujeito, "agenda", "ler")),
+      podeProntuario,
+      podeArquivos: podeProntuario,
+      podeFinanceiro:
+        sujeito.perfis.includes("admin") && Boolean(definirEscopo(sujeito, "financeiro", "ler")),
+    };
+  });
+  return { paciente, ...permissoes, ...abas };
 }

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { ListaPacientes, PacienteDetalhe } from "@/modules/pacientes/application/pacientes";
 import { criarPacienteSchema, cpfValido, ehAnonimizado } from "@/modules/pacientes/domain/paciente";
-import { Botao, Dialogo, Painel, Selo } from "@/shared/ui/componentes";
+import { AbasNavegacao, Botao, Dialogo, Painel, Selo } from "@/shared/ui/componentes";
 import { useNotificacoes } from "@/shared/ui/notificacoes/Notificacoes";
 import { FalhaRequisicao, mutacaoJson } from "@/shared/http/cliente";
 import { dataCivil, dataValida, menorDeIdade } from "@/modules/pacientes/domain/datas";
@@ -30,6 +30,7 @@ const campos = [
 ] as const;
 type Campo = (typeof campos)[number];
 type Formulario = Record<Campo, string>;
+type AbaPaciente = "resumo" | "atendimentos" | "arquivos" | "prontuario" | "financeiro";
 const vazio = Object.fromEntries(campos.map((c) => [c, ""])) as Formulario;
 const dataBr = (s: string) => s.split("-").reverse().join("/");
 function telefoneBr(s: string | null) {
@@ -72,6 +73,11 @@ export function Pacientes({
   abrirNovo = false,
   pacienteInicial,
   podeAgendar = false,
+  podeAtendimentos = false,
+  podeArquivos = false,
+  podeProntuario = false,
+  podeFinanceiro = false,
+  aba = "resumo",
 }: {
   inicial: ListaPacientes;
   podeEditar: boolean;
@@ -79,9 +85,31 @@ export function Pacientes({
   abrirNovo?: boolean;
   pacienteInicial?: PacienteDetalhe;
   podeAgendar?: boolean;
+  podeAtendimentos?: boolean;
+  podeArquivos?: boolean;
+  podeProntuario?: boolean;
+  podeFinanceiro?: boolean;
+  aba?: AbaPaciente;
 }) {
   const router = useRouter();
   const somenteDetalhe = Boolean(pacienteInicial);
+  const abas = pacienteInicial
+    ? [
+        { titulo: "Resumo", href: `/pacientes/${pacienteInicial.id}?aba=resumo` },
+        ...(podeAtendimentos
+          ? [{ titulo: "Atendimentos", href: `/pacientes/${pacienteInicial.id}?aba=atendimentos` }]
+          : []),
+        ...(podeArquivos
+          ? [{ titulo: "Arquivos", href: `/pacientes/${pacienteInicial.id}?aba=arquivos` }]
+          : []),
+        ...(podeProntuario
+          ? [{ titulo: "Prontuário", href: `/pacientes/${pacienteInicial.id}?aba=prontuario` }]
+          : []),
+        ...(podeFinanceiro
+          ? [{ titulo: "Financeiro", href: `/pacientes/${pacienteInicial.id}?aba=financeiro` }]
+          : []),
+      ]
+    : [];
   const [lista, setLista] = useState(inicial),
     [termo, setTermo] = useState(""),
     [situacao, setSituacao] = useState("ativo");
@@ -588,6 +616,14 @@ export function Pacientes({
                 Dados do paciente
               </h1>
             )}
+            {paciente && (
+              <AbasNavegacao
+                rotulo="Seções do paciente"
+                itens={abas}
+                atual={`/pacientes/${paciente.id}?aba=${aba}`}
+                className="abas-paciente"
+              />
+            )}
             {erro && modo === "detalhe" && (
               <p
                 className="erro-pacientes"
@@ -601,51 +637,64 @@ export function Pacientes({
             )}
             {abrindo && <p role="status">Abrindo cadastro…</p>}
             {modo === "detalhe" && paciente && (
-              <>
-                {ehAnonimizado(paciente) && (
+              <div
+                role="region"
+                aria-label={
+                  {
+                    resumo: "Resumo do paciente",
+                    atendimentos: "Atendimentos do paciente",
+                    arquivos: "Arquivos do paciente",
+                    prontuario: "Prontuário do paciente",
+                    financeiro: "Financeiro do paciente",
+                  }[aba]
+                }
+              >
+                {aba === "resumo" && ehAnonimizado(paciente) && (
                   <p className="orientacao-pacientes">
                     Identificadores administrativos substituídos de forma irreversível. O conteúdo
                     clínico permanece sob guarda e o cadastro não pode ser editado ou reativado.
                   </p>
                 )}
-                <dl className="dados-paciente">
-                  <dt>Nome completo</dt>
-                  <dd>{paciente.nome}</dd>
-                  <dt>Nome social</dt>
-                  <dd>{paciente.nomeSocial || "Não informado"}</dd>
-                  <dt>Nascimento</dt>
-                  <dd>{dataBr(paciente.nascimento)}</dd>
-                  <dt>CPF</dt>
-                  <dd>{cpfBr(paciente.documento)}</dd>
-                  <dt>Telefone</dt>
-                  <dd>{telefoneBr(paciente.telefone)}</dd>
-                  <dt>E-mail</dt>
-                  <dd>
-                    {paciente.email ? (
-                      <>
-                        {paciente.email.split("@")[0]}
-                        <wbr />@{paciente.email.split("@")[1]}
-                      </>
-                    ) : (
-                      "Não informado"
-                    )}
-                  </dd>
-                  <dt>Endereço</dt>
-                  <dd>
-                    {[
-                      paciente.logradouro,
-                      paciente.numero,
-                      paciente.complemento,
-                      paciente.bairro,
-                      paciente.cidade,
-                      paciente.uf,
-                      paciente.cep,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ") || "Não informado"}
-                  </dd>
-                </dl>
-                {podeEditar && !ehAnonimizado(paciente) && (
+                {aba === "resumo" && (
+                  <dl className="dados-paciente">
+                    <dt>Nome completo</dt>
+                    <dd>{paciente.nome}</dd>
+                    <dt>Nome social</dt>
+                    <dd>{paciente.nomeSocial || "Não informado"}</dd>
+                    <dt>Nascimento</dt>
+                    <dd>{dataBr(paciente.nascimento)}</dd>
+                    <dt>CPF</dt>
+                    <dd>{cpfBr(paciente.documento)}</dd>
+                    <dt>Telefone</dt>
+                    <dd>{telefoneBr(paciente.telefone)}</dd>
+                    <dt>E-mail</dt>
+                    <dd>
+                      {paciente.email ? (
+                        <>
+                          {paciente.email.split("@")[0]}
+                          <wbr />@{paciente.email.split("@")[1]}
+                        </>
+                      ) : (
+                        "Não informado"
+                      )}
+                    </dd>
+                    <dt>Endereço</dt>
+                    <dd>
+                      {[
+                        paciente.logradouro,
+                        paciente.numero,
+                        paciente.complemento,
+                        paciente.bairro,
+                        paciente.cidade,
+                        paciente.uf,
+                        paciente.cep,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ") || "Não informado"}
+                    </dd>
+                  </dl>
+                )}
+                {aba === "resumo" && podeEditar && !ehAnonimizado(paciente) && (
                   <div className="acoes-paciente">
                     <Botao
                       aparencia="discreto"
@@ -656,32 +705,82 @@ export function Pacientes({
                     </Botao>
                   </div>
                 )}
-                <Vinculos
-                  key={`vinculos-${paciente.id}-${paciente.versao}`}
-                  pacienteId={paciente.id}
-                  podeEditar={podeEditar && !ehAnonimizado(paciente) && !editandoComplementos}
-                  aoEditar={setEditandoVinculos}
-                  aoAtualizar={async () => {
-                    await abrir(paciente.id);
-                    notificar("Vínculos e decisões atualizados.");
-                  }}
-                />
-                <Complementos
-                  key={`apoio-${paciente.id}-${paciente.versao}`}
-                  pacienteId={paciente.id}
-                  podeEditar={podeEditar && !ehAnonimizado(paciente) && !editandoVinculos}
-                  podeAutorizarExcecao={podeAutorizarExcecao}
-                  aoEditar={setEditandoComplementos}
-                  aoAtualizar={async () => {
-                    await abrir(paciente.id);
-                    notificar("Dados de apoio atualizados.");
-                  }}
-                />
-                <ArquivosHistorico
-                  key={`arquivos-${paciente.id}-${paciente.versao}`}
-                  pacienteId={paciente.id}
-                />
-              </>
+                {aba === "resumo" && (
+                  <Vinculos
+                    key={`vinculos-${paciente.id}-${paciente.versao}`}
+                    pacienteId={paciente.id}
+                    podeEditar={podeEditar && !ehAnonimizado(paciente) && !editandoComplementos}
+                    aoEditar={setEditandoVinculos}
+                    aoAtualizar={async () => {
+                      await abrir(paciente.id);
+                      notificar("Vínculos e decisões atualizados.");
+                    }}
+                  />
+                )}
+                {aba === "resumo" && (
+                  <Complementos
+                    key={`apoio-${paciente.id}-${paciente.versao}`}
+                    pacienteId={paciente.id}
+                    podeEditar={podeEditar && !ehAnonimizado(paciente) && !editandoVinculos}
+                    podeAutorizarExcecao={podeAutorizarExcecao}
+                    aoEditar={setEditandoComplementos}
+                    aoAtualizar={async () => {
+                      await abrir(paciente.id);
+                      notificar("Dados de apoio atualizados.");
+                    }}
+                  />
+                )}
+                {aba === "atendimentos" && (
+                  <ArquivosHistorico
+                    key={`historico-${paciente.id}`}
+                    pacienteId={paciente.id}
+                    modo="historico"
+                  />
+                )}
+                {aba === "arquivos" && (
+                  <ArquivosHistorico
+                    key={`arquivos-${paciente.id}`}
+                    pacienteId={paciente.id}
+                    modo="anexos"
+                  />
+                )}
+                {aba === "prontuario" && (
+                  <section className="apoio-paciente" aria-label="Prontuário do paciente">
+                    <h2>Prontuário</h2>
+                    <p>
+                      Consulte os registros clínicos da sua especialidade no módulo de prontuários.
+                      O acesso é verificado novamente ao abrir cada registro.
+                    </p>
+                    <Link
+                      className="ui-botao ui-botao--secundario"
+                      href="/prontuario"
+                      prefetch={false}
+                    >
+                      Abrir prontuários
+                    </Link>
+                  </section>
+                )}
+                {aba === "financeiro" && (
+                  <>
+                    <section className="apoio-paciente" aria-label="Cobranças">
+                      <h2>Cobranças</h2>
+                      <p>Consulte cobranças, pagamentos e recibos no módulo financeiro.</p>
+                      <Link
+                        className="ui-botao ui-botao--secundario"
+                        href="/financeiro/cobrancas"
+                        prefetch={false}
+                      >
+                        Abrir cobranças
+                      </Link>
+                    </section>
+                    <ArquivosHistorico
+                      key={`financeiro-${paciente.id}`}
+                      pacienteId={paciente.id}
+                      modo="financeiro"
+                    />
+                  </>
+                )}
+              </div>
             )}
           </section>
         )}

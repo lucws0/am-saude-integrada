@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { exigirIdentidade } from "@/shared/auth/pagina";
 import { carregarDetalhePaciente } from "@/modules/pacientes/infrastructure/pagina";
 import { Pacientes } from "../pacientes";
@@ -14,14 +15,27 @@ export const metadata = {
 
 export default async function PaginaDetalhePaciente({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ aba?: string | string[] }>;
 }) {
   const ator = await exigirIdentidade();
-  const { paciente, podeEditar, podeAutorizarExcecao, podeAgendar } = await carregarDetalhePaciente(
+  const id = (await params).id;
+  const { paciente, podeEditar, podeAutorizarExcecao, ...abas } = await carregarDetalhePaciente(
     ator,
-    (await params).id,
+    id,
   );
+  const solicitada = (await searchParams).aba;
+  const aba = typeof solicitada === "string" ? solicitada : "resumo";
+  const permitidas = [
+    "resumo",
+    ...(abas.podeAtendimentos ? ["atendimentos"] : []),
+    ...(abas.podeArquivos ? ["arquivos"] : []),
+    ...(abas.podeProntuario ? ["prontuario"] : []),
+    ...(abas.podeFinanceiro ? ["financeiro"] : []),
+  ];
+  if (!permitidas.includes(aba)) redirect(`/pacientes/${id}?aba=resumo`);
 
   return (
     <div className="pagina-pacientes">
@@ -36,7 +50,8 @@ export default async function PaginaDetalhePaciente({
           inicial={{ pacientes: [], proximo: null }}
           pacienteInicial={paciente}
           podeEditar={podeEditar}
-          podeAgendar={podeAgendar}
+          {...abas}
+          aba={aba as "resumo" | "atendimentos" | "arquivos" | "prontuario" | "financeiro"}
           podeAutorizarExcecao={podeAutorizarExcecao}
         />
       </main>
