@@ -180,6 +180,7 @@ export function AppShell({ contexto, children }: Props) {
         key={item.href}
         href={item.href}
         className={`shell-link${ativo ? " ativo" : ""}${subitem ? " subitem" : ""}`}
+        aria-label={item.titulo}
         aria-current={ativo ? "page" : undefined}
         onClick={fecharMenu}
       >
@@ -228,6 +229,7 @@ export function AppShell({ contexto, children }: Props) {
                       <button
                         type="button"
                         className={`shell-link shell-grupo-toggle${financeiroNoCaminho ? " no-caminho" : ""}`}
+                        aria-label="Financeiro"
                         aria-expanded={financeiroAberto}
                         aria-controls="shell-submenu-financeiro"
                         onClick={alternarFinanceiro}
@@ -257,7 +259,12 @@ export function AppShell({ contexto, children }: Props) {
         </nav>
 
         <div className="shell-lateral-rodape">
-          <Link href="/acesso" className="shell-usuario" onClick={fecharMenu}>
+          <Link
+            href="/acesso"
+            className="shell-usuario"
+            aria-label={`Minha conta: ${contexto.usuario.nome}`}
+            onClick={fecharMenu}
+          >
             <span className="shell-avatar" aria-hidden="true">
               {contexto.usuario.iniciais}
             </span>

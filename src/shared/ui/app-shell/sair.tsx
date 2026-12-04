@@ -29,7 +29,13 @@ export function Sair({ className = "botao-acesso" }: Props) {
 
   return (
     <div className="shell-sair-area">
-      <button className={className} onClick={sair} disabled={enviando} type="button">
+      <button
+        className={className}
+        onClick={sair}
+        disabled={enviando}
+        type="button"
+        aria-label={enviando ? "Saindo…" : "Sair da conta"}
+      >
         <Icone nome="sair" tamanho={18} />
         {enviando ? "Saindo…" : "Sair da conta"}
       </button>

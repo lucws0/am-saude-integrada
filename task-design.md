@@ -137,10 +137,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Todos os destinos atuais permanecem acessíveis por mouse, toque e teclado.
-- [ ] Ícones isolados têm nome acessível; item ativo é identificável sem depender só da cor.
-- [ ] Menu móvel abre/fecha, prende e devolve foco corretamente.
-- [ ] Submenus não desaparecem quando o trilho está compacto.
+- [x] Todos os destinos atuais permanecem acessíveis por mouse, toque e teclado.
+- [x] Ícones isolados têm nome acessível; item ativo é identificável sem depender só da cor.
+- [x] Menu móvel abre/fecha, prende e devolve foco corretamente.
+- [x] Submenus não desaparecem quando o trilho está compacto.
 
 **Dependências:** D-1.2.
 
