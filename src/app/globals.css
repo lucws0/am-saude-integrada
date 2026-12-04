@@ -17,7 +17,7 @@ body {
   min-height: 100svh;
   max-width: 90rem;
   margin-inline: auto;
-  padding: 2rem var(--espaco-pagina);
+  padding: clamp(1rem, 3vw, 2rem) var(--espaco-pagina);
   display: flex;
   flex-direction: column;
 }
@@ -25,66 +25,97 @@ body {
 .cabecalho {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: var(--espaco-3);
 }
-.cabecalho p {
-  font-size: 1rem;
-  font-weight: 600;
+.nome-marca-inicial {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.2;
 }
-.marca {
+.nome-marca-inicial small {
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+  font-weight: 400;
+}
+.pagina-inicial .marca {
   display: grid;
   place-items: center;
-  width: 3rem;
-  height: 3rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  flex: 0 0 3.5rem;
   border: 1px solid var(--destaque);
-  border-radius: 50%;
+  border-radius: var(--raio-pequeno);
   font-family: var(--fonte-titulo);
-  font-size: 1.15rem;
+  font-size: 1.35rem;
+  font-weight: 650;
+  letter-spacing: -0.05em;
+  color: var(--destaque);
 }
 .conteudo-inicial {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  padding-block: clamp(3rem, 12vh, 8rem);
-  max-width: 48rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(20rem, 0.9fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  padding-block: clamp(2rem, 8vh, 5rem);
 }
-.especialidades {
+.introducao-inicial {
+  min-width: 0;
+  padding: clamp(2rem, 5vw, 4.5rem);
+  border-radius: var(--raio-medio);
+  color: var(--lateral-texto);
+  background: linear-gradient(140deg, var(--lateral), var(--topo-gradiente-final));
+  box-shadow: var(--sombra-suave);
+}
+.pagina-inicial .especialidades {
   font-size: var(--texto-pequeno);
   font-weight: 600;
-  color: var(--texto-secundario);
+  color: var(--lateral-suave);
 }
 .conteudo-inicial h1 {
   font-family: var(--fonte-titulo);
-  font-size: clamp(2.25rem, 6vw, 4rem);
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
   font-weight: 650;
-  line-height: 1.1;
+  line-height: 1.12;
   letter-spacing: -0.03em;
-  margin-block: 1.5rem;
+  margin-block: var(--espaco-5);
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 .apresentacao {
   max-width: 33rem;
-  font-size: clamp(1.05rem, 2vw, 1.25rem);
-  line-height: 1.7;
-  color: var(--texto-secundario);
+  margin-bottom: 0;
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  line-height: 1.6;
+  color: var(--lateral-suave);
 }
 .aviso-disponibilidade {
-  margin-top: 2.5rem;
-  padding: 1.25rem 1.5rem;
-  background: var(--superficie);
-  border-left: 3px solid var(--destaque);
-  width: min(100%, 33rem);
+  min-width: 0;
+  width: min(100%, 28rem);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border: 1px solid var(--borda);
+  border-top: 3px solid var(--destaque);
+  border-radius: var(--raio-medio);
+  background: var(--superficie-elevada);
+  box-shadow: var(--sombra-suave);
+}
+.chamada-acesso-inicial {
+  margin: 0;
+  color: var(--destaque);
+  font-size: var(--texto-pequeno);
+  font-weight: 700;
 }
 .aviso-disponibilidade h2 {
-  font-size: 1rem;
-  font-weight: 600;
-  margin-bottom: 0.5rem;
+  margin: var(--espaco-3) 0 var(--espaco-2);
+  font: 650 clamp(1.5rem, 3vw, 1.75rem)/1.2 var(--fonte-titulo);
 }
 .aviso-disponibilidade p {
-  font-size: 0.95rem;
+  font-size: var(--texto-base);
   line-height: 1.6;
+}
+.aviso-disponibilidade p:not(.chamada-acesso-inicial) {
   color: var(--texto-secundario);
 }
 .rodape {
@@ -120,30 +151,37 @@ body {
   }
 }
 
-@media (max-width: 360px) {
-  .pagina-inicial {
-    padding-block: 1.5rem;
-  }
-  .especialidades {
-    font-size: 0.75rem;
-  }
-  .aviso-disponibilidade {
-    padding: 1rem;
-  }
-}
-
 .link-acesso-inicial {
   display: inline-flex;
   align-items: center;
-  gap: 1rem;
-  min-height: 2.75rem;
-  margin-top: 0.75rem;
-  color: var(--destaque);
-  font-weight: 600;
-  text-underline-offset: 0.25em;
+  justify-content: center;
+  min-height: 3rem;
+  width: 100%;
+  margin-top: var(--espaco-4);
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1px solid var(--destaque);
+  border-radius: var(--raio-pequeno);
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
 }
 .link-acesso-inicial:hover {
-  color: var(--destaque-hover);
+  background: var(--destaque-hover);
+  border-color: var(--destaque-hover);
+}
+@media (max-width: 48rem) {
+  .conteudo-inicial {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .introducao-inicial,
+  .aviso-disponibilidade {
+    padding: var(--espaco-5);
+  }
+  .aviso-disponibilidade {
+    width: 100%;
+  }
 }
 
 .documentos-clinicos {

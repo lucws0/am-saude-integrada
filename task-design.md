@@ -500,10 +500,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Marca, tipografia e cores combinam com o acesso autenticado.
-- [ ] Chamada para login continua clara e funcional.
-- [ ] Página não apresenta métricas, pacientes ou ações internas.
-- [ ] Layout funciona em 375 px, com teclado e foco visível.
+- [x] Marca, tipografia e cores combinam com o acesso autenticado.
+- [x] Chamada para login continua clara e funcional.
+- [x] Página não apresenta métricas, pacientes ou ações internas.
+- [x] Layout funciona em 375 px, com teclado e foco visível.
 
 **Dependências:** D-1.1, D-3.8.
 
