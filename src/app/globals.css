@@ -51,18 +51,16 @@ body {
   max-width: 48rem;
 }
 .especialidades {
-  font-size: 0.8rem;
+  font-size: var(--texto-pequeno);
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--texto-secundario);
 }
 .conteudo-inicial h1 {
   font-family: var(--fonte-titulo);
-  font-size: clamp(2.75rem, 7vw, 5.25rem);
-  font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.04em;
+  font-size: clamp(2.25rem, 6vw, 4rem);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
   margin-block: 1.5rem;
   text-wrap: balance;
 }
@@ -127,7 +125,6 @@ body {
     padding-block: 1.5rem;
   }
   .especialidades {
-    letter-spacing: 0.06em;
     font-size: 0.75rem;
   }
   .aviso-disponibilidade {

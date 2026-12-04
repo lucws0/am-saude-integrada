@@ -96,13 +96,14 @@ export function PainelDashboard({
   return (
     <div className="painel-precos painel-dashboard">
       <form
+        className="filtro-dashboard"
         onSubmit={(e) => {
           e.preventDefault();
           consultar();
         }}
       >
         <fieldset disabled={carregando || bloqueado} aria-describedby="ajuda-periodo-dashboard">
-          <legend>Período da consulta</legend>
+          <legend className="visualmente-oculto">Período da consulta</legend>
           <div className="periodo-dashboard">
             <div>
               <label htmlFor="inicio-dashboard">De</label>
@@ -128,7 +129,7 @@ export function PainelDashboard({
                 onChange={(e) => setPeriodo({ ...periodo, fim: e.target.value })}
               />
             </div>
-            <button className="primario-precos">Consultar indicadores</button>
+            <button className="primario-precos">Consultar</button>
           </div>
           <p id="ajuda-periodo-dashboard" className="ajuda-dashboard">
             Datas inclusivas no fuso {inicial.fusoHorario}. Consulte até 366 dias por vez.
@@ -142,10 +143,12 @@ export function PainelDashboard({
         aria-labelledby="titulo-resultados-dashboard"
         aria-busy={carregando}
       >
-        <h2 id="titulo-resultados-dashboard">Resultados da consulta</h2>
+        <h2 id="titulo-resultados-dashboard" className="visualmente-oculto">
+          Resultados da consulta
+        </h2>
         {carregando && <p role="status">Consultando os indicadores…</p>}
         {erro && (
-          <div role="alert">
+          <div role="alert" className="erro-dashboard">
             <p>{erro}</p>
             {expirada ? (
               <Link href="/login">Entrar novamente</Link>
@@ -163,22 +166,34 @@ export function PainelDashboard({
         )}
         {dados && dados.operacional && dados.operacional.total === 0 && (
           <p role="status" className="vazio-dashboard">
-            Nenhuma sessão registrada no período e no escopo autorizado. Os cartões abaixo mostram a
-            leitura do período; ajuste as datas ou o escopo.
+            Nenhuma sessão registrada no período e no escopo autorizado. Ajuste as datas ou o escopo
+            para ver outros resultados.
           </p>
         )}
         {dados && (
           <>
-            <p className="referencia-dashboard">
-              {civil(dados.inicio)} a {civil(dados.fim)} · {dados.fusoHorario} · Consulta em{" "}
-              <time dateTime={dados.geradoEm}>
-                {new Intl.DateTimeFormat("pt-BR", {
-                  dateStyle: "short",
-                  timeStyle: "short",
-                  timeZone: dados.fusoHorario,
-                }).format(new Date(dados.geradoEm))}
-              </time>
-            </p>
+            <div className="referencia-dashboard">
+              <p>
+                <strong>
+                  {civil(dados.inicio)} a {civil(dados.fim)}
+                </strong>{" "}
+                · {dados.fusoHorario} · consulta em{" "}
+                <time dateTime={dados.geradoEm}>
+                  {new Intl.DateTimeFormat("pt-BR", {
+                    dateStyle: "short",
+                    timeStyle: "short",
+                    timeZone: dados.fusoHorario,
+                  }).format(new Date(dados.geradoEm))}
+                </time>
+              </p>
+              <button
+                type="button"
+                className="atualizar-dashboard"
+                onClick={() => consultar({ inicio: dados.inicio, fim: dados.fim })}
+              >
+                Atualizar
+              </button>
+            </div>
             <p className="escopo-dashboard">
               {dados.escopo.proprio
                 ? "Agenda restrita ao seu profissional e às especialidades autorizadas."
@@ -195,90 +210,91 @@ export function PainelDashboard({
                 <dl className="indicadores-dashboard">
                   <div>
                     <dt>Sessões no período</dt>
-                    <dd>
-                      {dados.operacional.total}
-                      <p>Por data de início, incluindo cancelamentos e remarcações.</p>
-                    </dd>
+                    <dd>{dados.operacional.total}</dd>
+                    <p>Por data de início, incluindo cancelamentos e remarcações.</p>
                   </div>
                   <div>
                     <dt>Taxa de faltas</dt>
-                    <dd>
-                      {taxa(dados.operacional.taxaFaltas)}
-                      <p>
-                        {dados.operacional.faltou} faltas ÷ {dados.operacional.desfechos} sessões
-                        com comparecimento ou falta registrados. Pendentes ficam fora da base.
-                      </p>
-                    </dd>
+                    <dd>{taxa(dados.operacional.taxaFaltas)}</dd>
+                    <p>
+                      {dados.operacional.faltou} faltas ÷ {dados.operacional.desfechos} sessões com
+                      desfecho registrado.
+                    </p>
                   </div>
                   <div>
                     <dt>Ocupação da disponibilidade atual</dt>
-                    <dd>
-                      {taxa(dados.operacional.ocupacao.percentual)}
-                      <p>
-                        {minutos(dados.operacional.ocupacao.ocupadosSegundos)} min reservados ÷{" "}
-                        {minutos(dados.operacional.ocupacao.disponiveisSegundos)} min disponíveis.
-                      </p>
-                    </dd>
+                    <dd>{taxa(dados.operacional.ocupacao.percentual)}</dd>
+                    <p>
+                      {minutos(dados.operacional.ocupacao.ocupadosSegundos)} min reservados ÷{" "}
+                      {minutos(dados.operacional.ocupacao.disponiveisSegundos)} min disponíveis.
+                    </p>
                   </div>
                   <div>
                     <dt>Pacientes ativos agora</dt>
-                    <dd>
-                      {dados.operacional.pacientesAtivos}
-                      <p>
-                        {dados.escopo.proprio
-                          ? "Cadastro ativo, vínculo vigente com você e comparecimento com você nos últimos 90 dias."
-                          : "Cadastro ativo, vínculo assistencial vigente e comparecimento nos últimos 90 dias."}{" "}
-                        A janela vai de hoje menos 89 dias até agora, no fuso da clínica.
-                        Canceladas, remarcadas, faltas e sessões futuras não contam; este critério é
-                        independente do período consultado.
-                      </p>
-                    </dd>
+                    <dd>{dados.operacional.pacientesAtivos}</dd>
+                    <p>Com comparecimento nos últimos 90 dias, independente do período.</p>
                   </div>
                 </dl>
-                <p className="ajuda-dashboard">
-                  Ocupação usa as janelas semanais e exceções atuais de profissionais ativos,
-                  desconta bloqueios ativos do profissional ou da clínica e mede a interseção com
-                  sessões não canceladas ou remarcadas. Bloqueios só de sala não reduzem capacidade
-                  profissional. Alterações de configuração podem mudar a leitura de períodos
-                  passados; não há reconstrução histórica.
-                </p>
+                <details className="metodologia-dashboard">
+                  <summary>Como os números de agenda são calculados</summary>
+                  <p>
+                    <strong>Taxa de faltas:</strong> faltas ÷ sessões com comparecimento ou falta
+                    registrados. Pendentes ficam fora da base.
+                  </p>
+                  <p>
+                    <strong>Pacientes ativos:</strong>{" "}
+                    {dados.escopo.proprio
+                      ? "cadastro ativo, vínculo vigente com você e comparecimento com você nos últimos 90 dias."
+                      : "cadastro ativo, vínculo assistencial vigente e comparecimento nos últimos 90 dias."}{" "}
+                    A janela vai de hoje menos 89 dias até agora, no fuso da clínica. Canceladas,
+                    remarcadas, faltas e sessões futuras não contam; este critério é independente do
+                    período consultado.
+                  </p>
+                  <p>
+                    <strong>Ocupação:</strong> usa as janelas semanais e exceções atuais de
+                    profissionais ativos, desconta bloqueios ativos do profissional ou da clínica e
+                    mede a interseção com sessões não canceladas ou remarcadas. Bloqueios só de sala
+                    não reduzem capacidade profissional. Alterações de configuração podem mudar a
+                    leitura de períodos passados; não há reconstrução histórica.
+                  </p>
+                </details>
                 <h3>Sessões por profissional</h3>
                 {!dados.operacional.profissionais.length ? (
                   <p role="status">Nenhuma sessão registrada no período e no escopo autorizado.</p>
                 ) : (
-                  <ul className="producao-dashboard">
-                    {dados.operacional.profissionais.map((p) => (
-                      <li key={p.profissionalId}>
-                        <h4>{p.nome}</h4>
-                        <dl>
-                          <div>
-                            <dt>Total</dt>
-                            <dd>{p.total}</dd>
-                          </div>
-                          <div>
-                            <dt>Compareceu</dt>
-                            <dd>{p.compareceu}</dd>
-                          </div>
-                          <div>
-                            <dt>Faltou</dt>
-                            <dd>{p.faltou}</dd>
-                          </div>
-                          <div>
-                            <dt>Pendentes</dt>
-                            <dd>{p.pendentes}</dd>
-                          </div>
-                          <div>
-                            <dt>Canceladas</dt>
-                            <dd>{p.canceladas}</dd>
-                          </div>
-                          <div>
-                            <dt>Remarcadas</dt>
-                            <dd>{p.remarcadas}</dd>
-                          </div>
-                        </dl>
-                      </li>
-                    ))}
-                  </ul>
+                  <div
+                    className="tabela-dashboard"
+                    role="region"
+                    aria-label="Sessões por profissional"
+                    tabIndex={0}
+                  >
+                    <table>
+                      <thead>
+                        <tr>
+                          <th scope="col">Profissional</th>
+                          <th scope="col">Total</th>
+                          <th scope="col">Compareceu</th>
+                          <th scope="col">Faltou</th>
+                          <th scope="col">Pendentes</th>
+                          <th scope="col">Canceladas</th>
+                          <th scope="col">Remarcadas</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {dados.operacional.profissionais.map((p) => (
+                          <tr key={p.profissionalId}>
+                            <th scope="row">{p.nome}</th>
+                            <td>{p.total}</td>
+                            <td>{p.compareceu}</td>
+                            <td>{p.faltou}</td>
+                            <td>{p.pendentes}</td>
+                            <td>{p.canceladas}</td>
+                            <td>{p.remarcadas}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )}
               </>
             )}
@@ -290,43 +306,36 @@ export function PainelDashboard({
                     Nenhum movimento financeiro registrado no período.
                   </p>
                 )}
-                <dl className="indicadores-dashboard">
+                <dl className="indicadores-dashboard indicadores-dashboard--financeiro">
                   <div>
                     <dt>Faturado líquido no período</dt>
-                    <dd>
-                      {formatarTotalCentavos(financeiro.faturadoLiquidoCentavos)}
-                      <p>
-                        Emitido: {formatarTotalCentavos(financeiro.emitidoCentavos)} · Cancelamentos
-                        e compensações: {formatarTotalCentavos(financeiro.canceladoCentavos)}
-                      </p>
-                    </dd>
+                    <dd>{formatarTotalCentavos(financeiro.faturadoLiquidoCentavos)}</dd>
+                    <p>
+                      Emitido: {formatarTotalCentavos(financeiro.emitidoCentavos)} · Cancelamentos e
+                      compensações: {formatarTotalCentavos(financeiro.canceladoCentavos)}
+                    </p>
                   </div>
                   <div>
                     <dt>Recebido líquido no período</dt>
-                    <dd>
-                      {formatarTotalCentavos(financeiro.recebidoLiquidoCentavos)}
-                      <p>
-                        Recebido: {formatarTotalCentavos(financeiro.recebidoCentavos)} · Estornado:{" "}
-                        {formatarTotalCentavos(financeiro.estornadoCentavos)}
-                      </p>
-                    </dd>
+                    <dd>{formatarTotalCentavos(financeiro.recebidoLiquidoCentavos)}</dd>
+                    <p>
+                      Recebido: {formatarTotalCentavos(financeiro.recebidoCentavos)} · Estornado:{" "}
+                      {formatarTotalCentavos(financeiro.estornadoCentavos)}
+                    </p>
                   </div>
                 </dl>
-                <p className="ajuda-dashboard">
-                  Faturado considera o valor líquido de cobranças na data de emissão menos
-                  cancelamentos na data do cancelamento. Recebido usa a data de recebimento do
-                  pagamento menos estornos na data do estorno, como no razão diário. Os dois podem
-                  ser negativos e não representam saldo devedor, lucro nem repasse. Não se somam
-                  novamente as alocações.
-                </p>
+                <details className="metodologia-dashboard">
+                  <summary>Como os valores financeiros são calculados</summary>
+                  <p>
+                    Faturado considera o valor líquido de cobranças na data de emissão menos
+                    cancelamentos na data do cancelamento. Recebido usa a data de recebimento do
+                    pagamento menos estornos na data do estorno, como no razão diário. Os dois podem
+                    ser negativos e não representam saldo devedor, lucro nem repasse. Não se somam
+                    novamente as alocações.
+                  </p>
+                </details>
               </>
             )}
-            <button
-              type="button"
-              onClick={() => consultar({ inicio: dados.inicio, fim: dados.fim })}
-            >
-              Atualizar este período
-            </button>
           </>
         )}
       </section>

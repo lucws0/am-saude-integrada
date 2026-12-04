@@ -15,20 +15,18 @@ export default async function Pagina() {
   return (
     <div className="pagina-pacientes pagina-agenda">
       <main id="conteudo" tabIndex={-1}>
-        <nav className="acoes-pagina" aria-label="Atalhos da página">
-          <Link href="/agenda/apoio">Bloqueios e espera</Link>
-          <Link href="/agenda/configuracao">Serviços e horários</Link>
-        </nav>
-        <p className="especialidades">Cuidado multiprofissional</p>
-        <div className="topo-agenda">
-          <div>
-            <h1>Agenda da clínica</h1>
-            <p className="intro-pacientes">Organize o dia e acompanhe os atendimentos da equipe.</p>
+        <header className="topo-agenda">
+          <h1>Agenda</h1>
+          <div className="acoes-topo-agenda">
+            <nav className="acoes-pagina" aria-label="Atalhos da página">
+              <Link href="/agenda/apoio">Bloqueios e espera</Link>
+              <Link href="/agenda/configuracao">Serviços e horários</Link>
+            </nav>
+            <Link className="ui-botao ui-botao--primario" href="/agenda/nova">
+              Agendar sessão
+            </Link>
           </div>
-          <Link className="ui-botao ui-botao--primario" href="/agenda/nova">
-            Agendar sessão
-          </Link>
-        </div>
+        </header>
         <AgendaVisual contexto={contexto} />
       </main>
     </div>

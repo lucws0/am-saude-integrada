@@ -16,12 +16,10 @@ export default async function PaginaDashboard() {
   return (
     <div className="pagina-pacientes pagina-dashboard">
       <main id="conteudo" tabIndex={-1}>
-        <p className="especialidades">Acompanhamento da clínica</p>
-        <h1>Indicadores</h1>
-        <p className="intro-pacientes">
-          Consulte a agenda e os movimentos financeiros permitidos pelo seu perfil. Os dados são
-          consultados no servidor; a atualização é manual.
-        </p>
+        <header className="topo-dashboard">
+          <h1>Indicadores</h1>
+          <p>Agenda e movimentos financeiros permitidos pelo seu perfil. Atualização manual.</p>
+        </header>
         <PainelDashboard key={contexto.usuarioId} inicial={contexto} />
       </main>
     </div>

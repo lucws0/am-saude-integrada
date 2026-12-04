@@ -1,16 +1,34 @@
+.pagina-dashboard main {
+  padding-block: 1.5rem 0;
+}
+.topo-dashboard {
+  margin-bottom: 1rem;
+}
+.topo-dashboard h1 {
+  margin: 0;
+  font: 650 1.75rem/1.2 var(--fonte-titulo);
+  letter-spacing: -0.01em;
+}
+.topo-dashboard p {
+  margin: 0.25rem 0 0;
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+}
 .painel-dashboard {
   max-width: 76rem;
+  margin-top: 0;
 }
-.painel-dashboard form {
-  margin-block: var(--espaco-5);
-}
-.painel-dashboard legend {
-  font-weight: 700;
-  margin-bottom: var(--espaco-3);
+.filtro-dashboard {
+  margin-block: 0 var(--espaco-4);
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--superficie-elevada);
 }
 .periodo-dashboard {
-  display: grid;
-  gap: var(--espaco-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
   align-items: end;
 }
 .periodo-dashboard > div {
@@ -19,99 +37,171 @@
 .periodo-dashboard label {
   display: block;
   margin-bottom: var(--espaco-2);
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
 }
 .painel-dashboard :is(section, a):focus-visible {
   outline: 3px solid var(--foco);
   outline-offset: 3px;
 }
-.painel-dashboard :is(h2, h3) {
+.painel-dashboard h3 {
   margin-block: var(--espaco-5) var(--espaco-3);
+  font-size: 1.05rem;
+  font-weight: 650;
 }
-.painel-dashboard :is(h3, h4) {
-  font-weight: 700;
-}
-.referencia-dashboard,
-.ajuda-dashboard {
+.ajuda-dashboard,
+.escopo-dashboard {
+  margin-block: var(--espaco-2) 0;
   color: var(--texto-secundario);
   font-size: var(--texto-pequeno);
-  margin-block: var(--espaco-3);
 }
-.vazio-dashboard {
+.referencia-dashboard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+.referencia-dashboard p {
+  margin: 0;
   color: var(--texto-secundario);
   font-size: var(--texto-pequeno);
-  border: 1px dashed var(--borda);
+}
+.referencia-dashboard strong {
+  color: var(--texto);
+}
+.atualizar-dashboard {
+  border: 1px solid var(--borda-controle);
   border-radius: var(--raio-pequeno);
-  padding: var(--espaco-4);
-  margin-block: var(--espaco-4);
+  background: var(--superficie-elevada);
+  color: var(--texto);
+  font-weight: 600;
+  padding-inline: 1rem;
+}
+.atualizar-dashboard:hover {
+  background: var(--superficie);
 }
 .escopo-dashboard {
-  border-inline-start: 3px solid var(--destaque);
+  margin-bottom: 0;
+}
+.vazio-dashboard {
   padding: var(--espaco-4);
-  background: var(--superficie);
+  border: 1px dashed var(--borda-controle);
+  border-radius: var(--raio-medio);
+  margin-block: var(--espaco-4);
+  background: var(--superficie-elevada);
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+}
+.erro-dashboard {
+  padding: var(--espaco-4);
+  border: 1px solid var(--perigo);
+  border-radius: var(--raio-pequeno);
+  background: var(--perigo-fundo);
+  margin-block: var(--espaco-4);
 }
 .indicadores-dashboard {
   display: grid;
-  gap: var(--espaco-4);
-  margin-block: var(--espaco-4);
+  gap: var(--espaco-3);
+  margin-block: var(--espaco-3);
 }
-.indicadores-dashboard > div,
-.producao-dashboard > li {
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-pequeno);
-  padding: var(--espaco-5);
-  background: var(--superficie-elevada);
+.indicadores-dashboard > div {
   min-width: 0;
+  padding: var(--espaco-4) var(--espaco-5);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--superficie-elevada);
   overflow-wrap: anywhere;
 }
 .indicadores-dashboard dt {
-  font-weight: 700;
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
 }
 .indicadores-dashboard dd {
-  font-size: clamp(1.4rem, 3vw, 2rem);
-  margin: var(--espaco-3) 0;
+  margin: var(--espaco-2) 0;
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  font-weight: 650;
+  line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
 .indicadores-dashboard p {
+  margin: 0;
+  color: var(--texto-secundario);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.metodologia-dashboard {
+  margin-block: var(--espaco-3);
   color: var(--texto-secundario);
   font-size: var(--texto-pequeno);
 }
-.producao-dashboard {
-  display: grid;
-  list-style: none;
-  padding: 0;
-  gap: var(--espaco-4);
+.metodologia-dashboard summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--destaque);
+  font-weight: 600;
+  cursor: pointer;
 }
-.producao-dashboard dl {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espaco-4);
-  margin-block: var(--espaco-3);
+.tabela-dashboard {
+  overflow-x: auto;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--superficie-elevada);
 }
-.producao-dashboard dd {
-  margin: 0;
-  font-weight: 700;
+.tabela-dashboard:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+.tabela-dashboard table {
+  width: 100%;
+  border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
-.producao-dashboard dt {
-  font-size: var(--texto-pequeno);
+.tabela-dashboard :is(th, td) {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--borda);
+  text-align: right;
+  white-space: nowrap;
+}
+.tabela-dashboard :is(thead th, tbody th) {
+  text-align: left;
+}
+.tabela-dashboard thead th {
+  background: var(--superficie);
   color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
+}
+.tabela-dashboard thead th:not(:first-child) {
+  text-align: right;
+}
+.tabela-dashboard tbody th {
+  font-weight: 600;
+  white-space: normal;
+}
+.tabela-dashboard tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
 }
 @media (min-width: 640px) {
-  .periodo-dashboard {
-    grid-template-columns: 1fr 1fr;
-  }
-  .periodo-dashboard button {
-    grid-column: 1 / -1;
-  }
   .indicadores-dashboard {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (min-width: 1024px) {
-  .periodo-dashboard {
-    grid-template-columns: 1fr 1fr auto;
+  .indicadores-dashboard {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .periodo-dashboard button {
-    grid-column: auto;
+}
+@media (min-width: 640px) {
+  .indicadores-dashboard--financeiro {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .indicadores-dashboard--financeiro {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

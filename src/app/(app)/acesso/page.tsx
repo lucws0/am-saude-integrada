@@ -163,8 +163,6 @@ export default async function Acesso() {
     },
   ];
 
-  const graficos = cartoes.filter((cartao) => cartao.condicao);
-
   const todosOsVinculos: Cartao[] = [
     {
       titulo: "Correções mensais",
@@ -237,70 +235,55 @@ export default async function Acesso() {
       condicao: true,
     },
   ];
-  const vinculos = todosOsVinculos.filter((cartao) => cartao.condicao);
+  const disponiveis = [...cartoes, ...todosOsVinculos].filter((cartao) => cartao.condicao);
+  const grupos = [
+    { titulo: "Atendimento", prefixos: ["/agenda", "/pacientes", "/prontuario"] },
+    { titulo: "Financeiro", prefixos: ["/financeiro", "/meus-repasses"] },
+    { titulo: "Gestão", prefixos: ["/dashboard", "/relatorios", "/equipe"] },
+    { titulo: "Privacidade e segurança", prefixos: ["/privacidade", "/seguranca"] },
+  ]
+    .map((grupo) => ({
+      titulo: grupo.titulo,
+      itens: disponiveis.filter((cartao) =>
+        grupo.prefixos.some((prefixo) => cartao.href.startsWith(prefixo)),
+      ),
+    }))
+    .filter((grupo) => grupo.itens.length > 0);
 
   return (
     <div className="acesso-inicio">
       <main id="conteudo" tabIndex={-1} className="acesso-inicio-miolo">
         <header className="acesso-boas-vindas">
-          <p className="acesso-sobre-titulo">Visão geral</p>
           <h1>Olá, {identidade.nome}.</h1>
-          <p>
-            Sua sessão está ativa. Escolha um módulo para continuar — apenas os acessos do seu
-            perfil aparecem aqui e na navegação lateral.
-          </p>
+          <p>Escolha um módulo para continuar. Só aparecem os acessos do seu perfil.</p>
         </header>
-
-        <section aria-labelledby="acesso-modulos">
-          <div className="acesso-secao-cabecalho">
-            <h2 id="acesso-modulos">Acesso rápido</h2>
-            <p>{graficos.length} módulos disponíveis</p>
-          </div>
-          {graficos.length ? (
-            <div className="acesso-grade">
-              {graficos.map((cartao) => (
+        {grupos.map((grupo, indice) => (
+          <section key={grupo.titulo} aria-labelledby={`acesso-grupo-${indice}`}>
+            <div className="acesso-secao-cabecalho">
+              <h2 id={`acesso-grupo-${indice}`}>{grupo.titulo}</h2>
+              <p>{grupo.itens.length === 1 ? "1 item" : `${grupo.itens.length} itens`}</p>
+            </div>
+            <div className="acesso-lista">
+              {grupo.itens.map((cartao) => (
                 <Link
                   key={cartao.href}
                   href={cartao.href}
                   prefetch={false}
-                  className="acesso-cartao"
+                  className="acesso-linha"
                 >
-                  <span className="acesso-cartao-icone">
-                    <Icone nome={cartao.icone} tamanho={20} />
+                  <span className="acesso-linha-icone">
+                    <Icone nome={cartao.icone} tamanho={18} />
                   </span>
-                  <span className="acesso-cartao-texto">
+                  <span>
                     <strong>{cartao.titulo}</strong>
                     <small>{cartao.descricao}</small>
                   </span>
-                  <Icone nome="seta-direita" tamanho={18} className="acesso-cartao-seta" />
+                  <Icone nome="seta-direita" tamanho={16} />
                 </Link>
               ))}
             </div>
-          ) : (
-            <p className="acesso-vazio" role="status">
-              Nenhum módulo adicional está disponível para este perfil.
-            </p>
-          )}
-        </section>
-
-        <section aria-labelledby="acesso-vinculos">
-          <div className="acesso-secao-cabecalho">
-            <h2 id="acesso-vinculos">Conferências e conta</h2>
-            <p>Ferramentas específicas do seu perfil</p>
-          </div>
-          <div className="acesso-lista">
-            {vinculos.map((cartao) => (
-              <Link key={cartao.href} href={cartao.href} prefetch={false} className="acesso-linha">
-                <Icone nome={cartao.icone} tamanho={18} />
-                <span>
-                  <strong>{cartao.titulo}</strong>
-                  <small>{cartao.descricao}</small>
-                </span>
-                <Icone nome="seta-direita" tamanho={16} />
-              </Link>
-            ))}
-          </div>
-        </section>
+          </section>
+        ))}
       </main>
     </div>
   );

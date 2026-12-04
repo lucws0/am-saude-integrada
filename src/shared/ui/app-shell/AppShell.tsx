@@ -92,7 +92,10 @@ export function AppShell({ contexto, children }: Props) {
   // A página que já oferece a própria ação de criação não repete o atalho no topo.
   const acoesVisiveis = useMemo(
     () =>
-      contexto.acoesRapidas.filter((acao) => semBarraFinal(acao.href.split("?")[0]) !== caminho),
+      contexto.acoesRapidas.filter((acao) => {
+        const destino = semBarraFinal(acao.href.split("?")[0]);
+        return destino !== caminho && !destino.startsWith(`${caminho}/`);
+      }),
     [contexto.acoesRapidas, caminho],
   );
 

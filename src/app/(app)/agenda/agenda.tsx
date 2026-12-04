@@ -3,7 +3,7 @@ import { motivosBloqueio } from "@/modules/agenda/domain/apoio";
 import Link from "next/link";
 import { OperacoesSessao } from "./operacoes";
 import type { ResultadoOperacao } from "@/modules/agenda/application/operacoes";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Botao, Dialogo, Selo, type Tom } from "@/shared/ui/componentes";
 import { dataCivil } from "@/modules/pacientes/domain/datas";
 import {
@@ -38,13 +38,53 @@ const statusTexto: Record<string, string> = {
   remarcado: "Remarcado",
 };
 const tons: Record<string, Tom> = {
-  agendado: "informacao",
+  agendado: "aviso",
   confirmado: "sucesso",
-  compareceu: "sucesso",
-  faltou: "aviso",
+  compareceu: "informacao",
+  faltou: "perigo",
   cancelado: "neutro",
-  remarcado: "aviso",
+  remarcado: "informacao",
 };
+const MINUTOS_DIA = 1440;
+type Bloco = {
+  item: ItemCalendario;
+  topo: number;
+  fim: number;
+  faixa: number;
+  faixas: number;
+};
+const assinarRelogio = (f: () => void) => {
+  const t = setInterval(f, 60_000);
+  return () => clearInterval(t);
+};
+// Sessões que se sobrepõem dividem a largura da coluna em faixas lado a lado.
+function dispor(base: Omit<Bloco, "faixa" | "faixas">[]): Bloco[] {
+  const ordenados = [...base].sort((a, b) => a.topo - b.topo || a.fim - b.fim);
+  const resultado: Bloco[] = [];
+  let grupo: Bloco[] = [];
+  let ocupadas: number[] = [];
+  let fimGrupo = -1;
+  const fecharGrupo = () => {
+    for (const b of grupo) b.faixas = ocupadas.length;
+    resultado.push(...grupo);
+    grupo = [];
+    ocupadas = [];
+    fimGrupo = -1;
+  };
+  for (const b of ordenados) {
+    if (grupo.length && b.topo >= fimGrupo) fecharGrupo();
+    const visual = Math.max(b.fim, b.topo + 30);
+    let faixa = ocupadas.findIndex((fim) => fim <= b.topo);
+    if (faixa === -1) {
+      faixa = ocupadas.length;
+      ocupadas.push(visual);
+    } else ocupadas[faixa] = visual;
+    grupo.push({ ...b, faixa, faixas: 1 });
+    fimGrupo = Math.max(fimGrupo, visual);
+  }
+  if (grupo.length) fecharGrupo();
+  return resultado;
+}
 async function consultar<T>(url: string, signal?: AbortSignal): Promise<T> {
   const r = await fetch(url, { cache: "no-store", signal });
   const d = await r.json();
@@ -80,8 +120,12 @@ export function AgendaVisual({
     status: "",
   };
   const [filtros, setFiltros] = useState(padrao),
-    [rascunho, setRascunho] = useState(padrao),
     [revisao, setRevisao] = useState(0);
+  const agoraMs = useSyncExternalStore(
+    assinarRelogio,
+    () => Math.floor(Date.now() / 60_000) * 60_000,
+    () => 0,
+  );
   const [expandirFiltros, setExpandirFiltros] = useState(false);
   const [resultado, setResultado] = useState<{ chave: string; dados: Calendario } | null>(null),
     [falha, setFalha] = useState<{ chave: string; texto: string } | null>(null);
@@ -156,6 +200,50 @@ export function AgendaVisual({
       itens: itens.filter((i) => i.primeiro <= dia && i.ultimo >= dia).map((i) => i.item),
     }));
   }, [dados]);
+  const formatoHora = useMemo(
+    () =>
+      new Intl.DateTimeFormat("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+        timeZone: contexto.fusoHorario,
+      }),
+    [contexto.fusoHorario],
+  );
+  const grade = useMemo(() => {
+    const minutosLocais = (ms: number) => {
+      const partes = formatoHora.formatToParts(new Date(ms));
+      const h = Number(partes.find((x) => x.type === "hour")?.value);
+      const m = Number(partes.find((x) => x.type === "minute")?.value);
+      return (h % 24) * 60 + m;
+    };
+    const noDia = (iso: string, dia: string, fim: boolean) => {
+      const ms = Date.parse(iso) - (fim ? 1 : 0);
+      const civil = dataCivil(new Date(ms), contexto.fusoHorario);
+      if (civil < dia) return 0;
+      if (civil > dia) return MINUTOS_DIA;
+      return minutosLocais(ms) + (fim ? 1 : 0);
+    };
+    const colunas = grupos.map((g) => ({
+      dia: g.dia,
+      blocos: dispor(
+        g.itens.map((item) => ({
+          item,
+          topo: noDia(item.inicio, g.dia, false),
+          fim: noDia(item.fim, g.dia, true),
+        })),
+      ),
+    }));
+    const todos = colunas.flatMap((c) => c.blocos);
+    const de = Math.max(0, Math.min(7 * 60, ...todos.map((b) => Math.floor(b.topo / 60) * 60)));
+    const ate = Math.min(
+      MINUTOS_DIA,
+      Math.max(19 * 60, ...todos.map((b) => Math.ceil(Math.max(b.fim, b.topo + 30) / 60) * 60)),
+    );
+    const agora = agoraMs ? minutosLocais(agoraMs) : null;
+    const diaAgora = agoraMs ? dataCivil(new Date(agoraMs), contexto.fusoHorario) : null;
+    return { colunas, de, ate, agora, diaAgora };
+  }, [grupos, formatoHora, contexto.fusoHorario, agoraMs]);
   const formatarDia = (d: string) =>
     new Intl.DateTimeFormat("pt-BR", {
       weekday: "long",
@@ -173,11 +261,9 @@ export function AgendaVisual({
     const data = n === 0 ? contexto.hoje : somarDias(filtros.data, n);
     if (data < "1900-01-01" || data > "2099-12-31") return;
     setFiltros((f) => ({ ...f, data }));
-    setRascunho((r) => ({ ...r, data }));
   }
-  function aplicar(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setFiltros({ ...rascunho, visao });
+  function definir(parcial: Partial<Filtros>) {
+    setFiltros((f) => ({ ...f, ...parcial }));
   }
   function atualizar() {
     setRevisao((r) => r + 1);
@@ -238,7 +324,6 @@ export function AgendaVisual({
       fechar();
       if (novaData) {
         setFiltros((f) => ({ ...f, data: novaData, salaId: "", status: "" }));
-        setRascunho((f) => ({ ...f, data: novaData, salaId: "", status: "" }));
       }
     }
     atualizar();
@@ -266,157 +351,146 @@ export function AgendaVisual({
   }
   return (
     <section className="agenda-visual" aria-label="Consulta da agenda">
-      <p className="fuso-agenda">Horários da clínica · {contexto.fusoHorario}</p>
       <div className="barra-agenda">
         <div className="navegacao-agenda">
           <Botao
             aparencia="secundario"
             disabled={!pronto}
+            aria-label={visao === "dia" ? "Dia anterior" : "Semana anterior"}
             onClick={() => navegar(visao === "dia" ? -1 : -7)}
           >
-            {visao === "dia" ? "Dia anterior" : "Semana anterior"}
+            ‹
           </Botao>
-          <Botao aparencia="discreto" disabled={!pronto} onClick={() => navegar(0)}>
+          <Botao aparencia="secundario" disabled={!pronto} onClick={() => navegar(0)}>
             Hoje
           </Botao>
           <Botao
             aparencia="secundario"
             disabled={!pronto}
+            aria-label={visao === "dia" ? "Próximo dia" : "Próxima semana"}
             onClick={() => navegar(visao === "dia" ? 1 : 7)}
           >
-            {visao === "dia" ? "Próximo dia" : "Próxima semana"}
+            ›
           </Botao>
+          <div className="campo-data-agenda">
+            <label htmlFor="data-agenda" className="visualmente-oculto">
+              Data
+            </label>
+            <input
+              id="data-agenda"
+              type="date"
+              min="1900-01-01"
+              max="2099-12-31"
+              required
+              disabled={!pronto}
+              value={filtros.data}
+              onChange={(e) => e.target.value && definir({ data: e.target.value })}
+            />
+          </div>
         </div>
         {!compacto && (
           <div className="modo-agenda" role="group" aria-label="Visualização">
             <Botao
               aparencia={visao === "dia" ? "primario" : "secundario"}
               aria-pressed={visao === "dia"}
-              onClick={() => {
-                setFiltros((f) => ({ ...f, visao: "dia" }));
-                setRascunho((r) => ({ ...r, visao: "dia" }));
-              }}
+              onClick={() => definir({ visao: "dia" })}
             >
               Dia
             </Botao>
             <Botao
               aparencia={visao === "semana" ? "primario" : "secundario"}
               aria-pressed={visao === "semana"}
-              onClick={() => {
-                setFiltros((f) => ({ ...f, visao: "semana" }));
-                setRascunho((r) => ({ ...r, visao: "semana" }));
-              }}
+              onClick={() => definir({ visao: "semana" })}
             >
               Semana
             </Botao>
           </div>
         )}
       </div>
-      <form className="filtros-agenda" onSubmit={aplicar}>
-        <fieldset disabled={!pronto}>
-          <legend>Filtrar atendimentos</legend>
-          <div className="campos-agenda">
-            <div className="campo-paciente">
-              <label htmlFor="data-agenda">Data</label>
-              <input
-                id="data-agenda"
-                type="date"
-                min="1900-01-01"
-                max="2099-12-31"
-                required
-                value={rascunho.data}
-                onChange={(e) => setRascunho((r) => ({ ...r, data: e.target.value }))}
-              />
-            </div>
-            <details
-              className="opcoes-filtros-agenda"
-              open={!compacto || expandirFiltros}
-              onToggle={(e) => {
-                if (compacto) setExpandirFiltros(e.currentTarget.open);
-              }}
-            >
-              <summary>Profissional, sala e outros filtros</summary>
-              <div className="campos-adicionais-agenda">
-                {(["profissional", "sala"] as const).map((tipo) => (
-                  <div className="campo-paciente" key={tipo}>
-                    <label htmlFor={`filtro-${tipo}`}>
-                      {tipo === "profissional" ? "Profissional" : "Sala"}
-                    </label>
-                    <select
-                      id={`filtro-${tipo}`}
-                      disabled={tipo === "profissional" && contexto.proprioProfissional}
-                      value={rascunho[`${tipo}Id`]}
-                      onChange={(e) =>
-                        setRascunho((r) => ({ ...r, [`${tipo}Id`]: e.target.value }))
-                      }
-                    >
-                      <option value="">
-                        {tipo === "profissional" ? "Todos os profissionais" : "Todas as salas"}
-                      </option>
-                      {opcoes[tipo].itens.map((o) => (
-                        <option key={o.id} value={o.id}>
-                          {o.nome}
-                        </option>
-                      ))}
-                    </select>
-                    {opcoes[tipo].depois && (
-                      <Botao
-                        aparencia="discreto"
-                        disabled={!!carregandoOpcoes}
-                        onClick={() => void maisOpcoes(tipo)}
-                      >
-                        Mais {tipo === "profissional" ? "profissionais" : "salas"}
-                      </Botao>
-                    )}
-                  </div>
-                ))}
-                <div className="campo-paciente">
-                  <label htmlFor="filtro-modalidade">Modalidade</label>
-                  <select
-                    id="filtro-modalidade"
-                    value={rascunho.modalidade}
-                    onChange={(e) => setRascunho((r) => ({ ...r, modalidade: e.target.value }))}
+      <fieldset className="filtros-agenda" disabled={!pronto}>
+        <legend className="visualmente-oculto">Filtrar atendimentos</legend>
+        <details
+          className="opcoes-filtros-agenda"
+          open={!compacto || expandirFiltros}
+          onToggle={(e) => {
+            if (compacto) setExpandirFiltros(e.currentTarget.open);
+          }}
+        >
+          <summary>Filtros</summary>
+          <div className="campos-adicionais-agenda">
+            {(["profissional", "sala"] as const).map((tipo) => (
+              <div className="campo-paciente" key={tipo}>
+                <label htmlFor={`filtro-${tipo}`} className="visualmente-oculto">
+                  {tipo === "profissional" ? "Profissional" : "Sala"}
+                </label>
+                <select
+                  id={`filtro-${tipo}`}
+                  disabled={tipo === "profissional" && contexto.proprioProfissional}
+                  value={filtros[`${tipo}Id`]}
+                  onChange={(e) => definir({ [`${tipo}Id`]: e.target.value })}
+                >
+                  <option value="">
+                    {tipo === "profissional" ? "Todos os profissionais" : "Todas as salas"}
+                  </option>
+                  {opcoes[tipo].itens.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.nome}
+                    </option>
+                  ))}
+                </select>
+                {opcoes[tipo].depois && (
+                  <Botao
+                    aparencia="discreto"
+                    disabled={!!carregandoOpcoes}
+                    onClick={() => void maisOpcoes(tipo)}
                   >
-                    <option value="">Todas</option>
-                    <option value="presencial">Presencial</option>
-                    <option value="online">Online</option>
-                  </select>
-                </div>
-                <div className="campo-paciente">
-                  <label htmlFor="filtro-status">Status</label>
-                  <select
-                    id="filtro-status"
-                    value={rascunho.status}
-                    onChange={(e) => setRascunho((r) => ({ ...r, status: e.target.value }))}
-                  >
-                    <option value="">Todos</option>
-                    {statusAgenda.map((s) => (
-                      <option key={s} value={s}>
-                        {statusTexto[s]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                    Mais {tipo === "profissional" ? "profissionais" : "salas"}
+                  </Botao>
+                )}
               </div>
-            </details>
+            ))}
+            <div className="campo-paciente">
+              <label htmlFor="filtro-modalidade" className="visualmente-oculto">
+                Modalidade
+              </label>
+              <select
+                id="filtro-modalidade"
+                value={filtros.modalidade}
+                onChange={(e) => definir({ modalidade: e.target.value })}
+              >
+                <option value="">Todas as modalidades</option>
+                <option value="presencial">Presencial</option>
+                <option value="online">Online</option>
+              </select>
+            </div>
+            <div className="campo-paciente">
+              <label htmlFor="filtro-status" className="visualmente-oculto">
+                Status
+              </label>
+              <select
+                id="filtro-status"
+                value={filtros.status}
+                onChange={(e) => definir({ status: e.target.value })}
+              >
+                <option value="">Todos os status</option>
+                {statusAgenda.map((s) => (
+                  <option key={s} value={s}>
+                    {statusTexto[s]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="acoes-filtros-agenda">
+              <Botao aparencia="discreto" onClick={() => setFiltros({ ...padrao, visao })}>
+                Limpar filtros
+              </Botao>
+              <Botao aparencia="discreto" onClick={atualizar}>
+                Atualizar
+              </Botao>
+            </div>
           </div>
-          <div className="acoes-filtros-agenda">
-            <Botao type="submit">Aplicar filtros</Botao>
-            <Botao
-              aparencia="discreto"
-              onClick={() => {
-                setRascunho(padrao);
-                setFiltros({ ...padrao, visao });
-              }}
-            >
-              Limpar filtros
-            </Botao>
-            <Botao aparencia="secundario" onClick={atualizar}>
-              Atualizar
-            </Botao>
-          </div>
-        </fieldset>
-      </form>
+        </details>
+      </fieldset>
       {falhaOpcoes && (
         <p role="alert" className="erro-calendario">
           {falhaOpcoes}
@@ -453,7 +527,8 @@ export function AgendaVisual({
             <p className="ajuda-calendario">
               {dados.itens.length
                 ? "Selecione uma sessão para ver os detalhes."
-                : "Nenhuma sessão no período com os filtros atuais."}
+                : "Nenhuma sessão no período com os filtros atuais."}{" "}
+              Horários da clínica ({contexto.fusoHorario}).
             </p>
             {!!dados.bloqueios?.length && (
               <section className="bloqueios-calendario" aria-label="Horários bloqueados">
@@ -481,52 +556,128 @@ export function AgendaVisual({
                 <a href="/agenda/apoio">Gerenciar bloqueios e espera</a>
               </section>
             )}
-            <div className={`dias-agenda ${visao === "semana" ? "dias-agenda--semana" : ""}`}>
-              {grupos.map((g) => (
-                <section
-                  key={g.dia}
-                  className={`dia-agenda ${g.dia === contexto.hoje ? "dia-agenda--hoje" : ""}`}
-                  aria-label={formatarDia(g.dia)}
-                >
-                  <h3>
-                    {formatarDia(g.dia)}
-                    {g.dia === contexto.hoje && <span>Hoje</span>}
+            {compacto ? (
+              <div className="dias-agenda">
+                {grupos.map((g) => (
+                  <section
+                    key={g.dia}
+                    className={`dia-agenda ${g.dia === contexto.hoje ? "dia-agenda--hoje" : ""}`}
+                    aria-label={formatarDia(g.dia)}
+                  >
+                    <h3>
+                      {formatarDia(g.dia)}
+                      {g.dia === contexto.hoje && <span>Hoje</span>}
+                    </h3>
+                    {g.itens.length ? (
+                      <ol className="sessoes-agenda">
+                        {g.itens.map((s) => (
+                          <li key={s.id}>
+                            <button
+                              className={`sessao-agenda status-sessao--${s.status}`}
+                              type="button"
+                              onClick={() => selecionar(s)}
+                            >
+                              <span className="horario-sessao">
+                                {hora(s.inicio)}–{hora(s.fim)}
+                              </span>
+                              <strong>{s.pacienteNome ?? "Paciente com acesso restrito"}</strong>
+                              <span>{s.servicoNome}</span>
+                              <span>{s.profissionalNome}</span>
+                              <span>
+                                {s.modalidade === "online"
+                                  ? "Online"
+                                  : (s.salaNome ?? "Presencial")}
+                              </span>
+                              <Selo tom={tons[s.status] ?? "neutro"}>
+                                {statusTexto[s.status] ?? s.status}
+                              </Selo>
+                            </button>
+                          </li>
+                        ))}
+                      </ol>
+                    ) : (
+                      <p className="vazio-dia">Nenhuma sessão neste dia com os filtros atuais.</p>
+                    )}
+                  </section>
+                ))}
+              </div>
+            ) : (
+              <div
+                className="grade-horarios"
+                style={{ "--colunas": grade.colunas.length } as React.CSSProperties}
+                role="group"
+                aria-label="Grade de horários"
+              >
+                <div className="grade-horarios-cabecalho" aria-hidden="true" />
+                {grade.colunas.map((c) => (
+                  <h3
+                    key={c.dia}
+                    className={`grade-horarios-dia${c.dia === contexto.hoje ? " grade-horarios-dia--hoje" : ""}`}
+                  >
+                    {formatarDia(c.dia)}
+                    {c.dia === contexto.hoje && <span>Hoje</span>}
                   </h3>
-                  {g.itens.length ? (
-                    <ol className="sessoes-agenda">
-                      {g.itens.map((s) => (
-                        <li key={s.id}>
-                          <button
-                            className="sessao-agenda"
-                            type="button"
-                            onClick={() => selecionar(s)}
-                          >
-                            <span className="horario-sessao">
-                              {hora(s.inicio)}–{hora(s.fim)}
-                            </span>
-                            <strong>{s.pacienteNome ?? "Paciente com acesso restrito"}</strong>
-                            <span>{s.servicoNome}</span>
-                            <span>{s.profissionalNome}</span>
-                            <span>
-                              {s.modalidade === "online" ? "Online" : (s.salaNome ?? "Presencial")}
-                            </span>
-                            <Selo tom={tons[s.status] ?? "neutro"}>
-                              {statusTexto[s.status] ?? s.status}
-                            </Selo>
-                          </button>
-                        </li>
-                      ))}
-                    </ol>
-                  ) : (
-                    <p className="vazio-dia">
-                      {visao === "semana"
-                        ? "Sem sessões."
-                        : "Nenhuma sessão neste dia com os filtros atuais."}
-                    </p>
-                  )}
-                </section>
-              ))}
-            </div>
+                ))}
+                <div
+                  className="grade-horarios-horas"
+                  style={{ "--minutos": grade.ate - grade.de } as React.CSSProperties}
+                  aria-hidden="true"
+                >
+                  {Array.from({ length: (grade.ate - grade.de) / 60 + 1 }, (_, n) => {
+                    const h = grade.de / 60 + n;
+                    return (
+                      <span key={h} style={{ "--em": n * 60 } as React.CSSProperties}>
+                        {String(h % 24).padStart(2, "0")}:00
+                      </span>
+                    );
+                  })}
+                </div>
+                {grade.colunas.map((c) => (
+                  <div
+                    key={c.dia}
+                    className="grade-horarios-coluna"
+                    style={{ "--minutos": grade.ate - grade.de } as React.CSSProperties}
+                  >
+                    {grade.diaAgora === c.dia &&
+                      grade.agora !== null &&
+                      grade.agora >= grade.de &&
+                      grade.agora <= grade.ate && (
+                        <span
+                          className="grade-horarios-agora"
+                          style={{ "--em": grade.agora - grade.de } as React.CSSProperties}
+                          aria-hidden="true"
+                        />
+                      )}
+                    {c.blocos.map((b) => (
+                      <button
+                        key={b.item.id}
+                        type="button"
+                        className={`bloco-sessao status-sessao--${b.item.status}`}
+                        style={
+                          {
+                            "--em": Math.max(b.topo, grade.de) - grade.de,
+                            "--duracao": Math.max(b.fim - Math.max(b.topo, grade.de), 30),
+                            left: `${(b.faixa / b.faixas) * 100}%`,
+                            width: `${100 / b.faixas}%`,
+                          } as React.CSSProperties
+                        }
+                        aria-label={`${hora(b.item.inicio)} às ${hora(b.item.fim)}, ${b.item.pacienteNome ?? "paciente com acesso restrito"}, ${b.item.servicoNome}, ${statusTexto[b.item.status] ?? b.item.status}`}
+                        onClick={() => selecionar(b.item)}
+                      >
+                        <span className="bloco-sessao-hora">
+                          {hora(b.item.inicio)}–{hora(b.item.fim)} ·{" "}
+                          {statusTexto[b.item.status] ?? b.item.status}
+                        </span>
+                        <strong>{b.item.pacienteNome ?? "Acesso restrito"}</strong>
+                        <span>
+                          {b.item.servicoNome} · {b.item.profissionalNome}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
             {erroMais && <p role="alert">{erroMais}</p>}
             {dados.depois && (
               <Botao disabled={mais} onClick={() => void carregarMais()}>

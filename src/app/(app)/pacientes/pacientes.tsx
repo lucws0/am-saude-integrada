@@ -366,7 +366,9 @@ export function Pacientes({
           </Botao>
         )}
       </header>
-      <div className={`grade-pacientes${detalheAberto ? " grade-pacientes--detalhe" : ""}`}>
+      <div
+        className={`grade-lista-pacientes${detalheAberto ? " grade-lista-pacientes--detalhe" : ""}`}
+      >
         <section className="coluna-lista-pacientes" aria-labelledby="lista-titulo">
           <h2 id="lista-titulo" className="visualmente-oculto">
             Lista de pacientes

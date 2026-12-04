@@ -503,3 +503,34 @@ body:has(.app-shell)
     padding-inline: 0.85rem;
   }
 }
+
+/* Cabeçalho padrão das páginas internas: título compacto, sem rótulo em caixa alta. */
+#conteudo > .especialidades {
+  display: none;
+}
+#conteudo .especialidades {
+  margin: 0;
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#conteudo h1 {
+  margin: 0 0 var(--espaco-2);
+  font: 650 1.75rem/1.2 var(--fonte-titulo);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+#conteudo h1 + p {
+  max-width: 70ch;
+  margin: 0 0 var(--espaco-5);
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+  line-height: 1.55;
+}
+#conteudo header h1 {
+  margin: 0;
+}
+#conteudo header h1 + p {
+  margin: var(--espaco-2) 0 0;
+}

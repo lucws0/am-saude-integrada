@@ -30,6 +30,7 @@
   font: 650 1.75rem/1.2 var(--fonte-titulo);
   letter-spacing: -0.01em;
 }
+.intro-pacientes,
 .subtitulo-pacientes,
 .orientacao-pacientes,
 .contagem-pacientes {
@@ -40,14 +41,25 @@
 }
 .grade-pacientes {
   display: grid;
+  grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
+  gap: var(--espaco-5);
+  align-items: start;
+}
+.grade-pacientes h2 {
+  margin: 0 0 1.25rem;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.grade-lista-pacientes {
+  display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--espaco-5);
   align-items: start;
 }
-.grade-pacientes--detalhe {
+.grade-lista-pacientes--detalhe {
   grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr);
 }
-.grade-pacientes h2 {
+.grade-lista-pacientes h2 {
   margin: 0 0 1.25rem;
   font-size: 1.25rem;
   overflow-wrap: anywhere;
@@ -201,10 +213,10 @@
   overflow-wrap: anywhere;
   transition: background var(--duracao-curta);
 }
-.grade-pacientes--detalhe .item-paciente {
+.grade-lista-pacientes--detalhe .item-paciente {
   grid-template-columns: minmax(0, 1fr) auto;
 }
-.grade-pacientes--detalhe .item-paciente-nascimento {
+.grade-lista-pacientes--detalhe .item-paciente-nascimento {
   display: none;
 }
 .item-paciente:hover {
@@ -343,7 +355,8 @@
 }
 @media (max-width: 767px) {
   .grade-pacientes,
-  .grade-pacientes--detalhe {
+  .grade-lista-pacientes,
+  .grade-lista-pacientes--detalhe {
     grid-template-columns: 1fr;
   }
   .item-paciente {
