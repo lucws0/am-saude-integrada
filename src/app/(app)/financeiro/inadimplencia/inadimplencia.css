@@ -19,10 +19,24 @@
   background: var(--superficie-elevada);
   overflow-wrap: anywhere;
 }
+.painel-inadimplencia .filtro-precos {
+  max-width: 42rem;
+  padding: var(--espaco-5);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--superficie-elevada);
+}
 .valores-inadimplencia {
   display: grid;
   gap: var(--espaco-4);
   margin-block: var(--espaco-4);
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie);
+}
+.valores-inadimplencia > div {
+  min-width: 0;
 }
 .valores-inadimplencia dt {
   color: var(--texto-secundario);
@@ -32,6 +46,10 @@
   margin: 0;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.valores-inadimplencia > div:last-child dd {
+  font-size: 1.2rem;
 }
 .lista-inadimplencia summary {
   cursor: pointer;
@@ -45,6 +63,15 @@
 @media (min-width: 640px) {
   .valores-inadimplencia {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 40rem) {
+  .painel-inadimplencia .filtro-precos,
+  .lista-inadimplencia > li {
+    padding: var(--espaco-4);
+  }
+  .painel-inadimplencia .acoes-inadimplencia > button {
+    width: 100%;
   }
 }
 

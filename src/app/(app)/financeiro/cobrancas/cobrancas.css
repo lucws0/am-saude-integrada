@@ -40,13 +40,17 @@
   min-width: 0;
 }
 .painel-cobrancas .valores-cobranca {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espaco-4);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-3);
   margin-block: var(--espaco-4);
+  padding: var(--espaco-4);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
 }
 .valores-cobranca > div {
-  min-width: 6rem;
+  min-width: 0;
 }
 .valores-cobranca dt {
   font-size: var(--texto-pequeno);
@@ -56,6 +60,7 @@
   margin: 0;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 .itens-cobranca {
   padding-inline-start: var(--espaco-5);
@@ -142,4 +147,17 @@
   margin-top: var(--espaco-4);
   padding-inline-start: var(--espaco-3);
   border-inline-start: 3px solid var(--destaque);
+}
+@media (max-width: 40rem) {
+  .painel-cobrancas .grade-cobrancas > section:first-child,
+  .revisao-cobranca,
+  .detalhe-cobranca {
+    padding: var(--espaco-4);
+  }
+  .painel-cobrancas .valores-cobranca {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .painel-cobrancas .lista-cobrancas > li .ui-botao {
+    width: 100%;
+  }
 }

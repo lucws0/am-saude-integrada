@@ -1,0 +1,30 @@
+.pagina-financeira .cabecalho-financeiro {
+  padding-bottom: var(--espaco-5);
+  border-bottom: 1px solid var(--borda);
+}
+.cabecalho-financeiro h1 {
+  margin: var(--espaco-2) 0;
+  font: 650 clamp(1.8rem, 3vw, 2.25rem)/1.2 var(--fonte-titulo);
+  overflow-wrap: anywhere;
+}
+.cabecalho-financeiro .intro-pacientes {
+  max-width: 68ch;
+  margin-top: var(--espaco-2);
+}
+.pagina-financeira :is(.painel-precos, .painel-caixa) {
+  max-width: none;
+  min-width: 0;
+  margin-top: var(--espaco-5);
+}
+.pagina-financeira :is(.painel-precos, .painel-caixa) :is(h2, h3) {
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 40rem) {
+  .pagina-financeira .cabecalho-financeiro {
+    padding-bottom: var(--espaco-4);
+  }
+  .pagina-financeira :is(.painel-precos, .painel-caixa) {
+    margin-top: var(--espaco-4);
+  }
+}

@@ -290,10 +290,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Valor, vencimento, status e ações têm leitura clara em desktop e mobile.
-- [ ] Filtros e operações de recebimento/cobrança continuam funcionando.
-- [ ] Perfis sem permissão não veem totais financeiros.
-- [ ] Lint e typecheck passam nas rotas alteradas.
+- [x] Valor, vencimento, status e ações têm leitura clara em desktop e mobile.
+- [x] Filtros e operações de recebimento/cobrança continuam funcionando.
+- [x] Perfis sem permissão não veem totais financeiros.
+- [x] Lint e typecheck passam nas rotas alteradas.
 
 **Dependências:** D-1.4, D-2.3.
 

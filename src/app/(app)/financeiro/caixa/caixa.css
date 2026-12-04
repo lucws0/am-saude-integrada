@@ -82,7 +82,10 @@
 .caixa-dia {
   grid-template-columns: minmax(12rem, 16rem) auto 1fr;
   align-items: end;
-  padding-bottom: var(--espaco-5);
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--superficie-elevada);
 }
 .caixa-dia p {
   align-self: center;
@@ -96,8 +99,13 @@
 }
 .caixa-totais {
   margin-top: var(--espaco-5);
-  padding-block: var(--espaco-4);
-  border-block: 1px solid var(--borda);
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie);
+}
+.caixa-totais > div {
+  min-width: 0;
 }
 .painel-caixa dt {
   color: var(--texto-secundario);
@@ -109,6 +117,7 @@
 .caixa-totais dd {
   font-size: 1.55rem;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 .caixa-titulo {
   display: flex;
@@ -161,8 +170,13 @@
   gap: var(--espaco-5);
 }
 .caixa-metodos dl {
-  border-top: 2px solid var(--destaque);
-  padding-top: var(--espaco-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-top: 3px solid var(--destaque);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie);
 }
 .caixa-metodos dl > div {
   display: flex;

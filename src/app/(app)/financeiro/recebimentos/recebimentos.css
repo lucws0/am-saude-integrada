@@ -40,11 +40,26 @@
   background: var(--superficie-elevada);
   min-width: 0;
 }
+.lista-pendencias li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+.lista-pendencias li > label {
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+.lista-pendencias li > .ui-selo {
+  flex-shrink: 0;
+}
 .selecionar-pendencia {
   display: flex;
   align-items: flex-start;
   gap: var(--espaco-3);
   font-weight: 400 !important;
+  overflow-wrap: anywhere;
 }
 .selecionar-pendencia > span > span {
   display: block;
@@ -94,6 +109,31 @@
   font-variant-numeric: tabular-nums;
   margin-block: var(--espaco-3);
 }
+.valores-recebimento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-3);
+  margin-block: var(--espaco-4);
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie);
+}
+.valores-recebimento > div {
+  min-width: 0;
+}
+.valores-recebimento dt {
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+  line-height: 1.4;
+}
+.valores-recebimento dd {
+  margin: var(--espaco-1) 0 0;
+  font-weight: 700;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
 .ajuda-recebimento {
   font-size: var(--texto-pequeno);
   color: var(--texto-secundario);
@@ -121,4 +161,18 @@
 .pacientes-recebimento {
   color: var(--texto-secundario);
   font-size: var(--texto-pequeno);
+}
+@media (max-width: 40rem) {
+  .painel-recebimentos .grade-recebimentos > section:first-child,
+  .revisao-recebimento,
+  .detalhe-recebimento {
+    padding: var(--espaco-4);
+  }
+  .valores-recebimento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lista-recebimentos li .ui-botao,
+  .lista-pendencias li .ui-botao {
+    width: 100%;
+  }
 }

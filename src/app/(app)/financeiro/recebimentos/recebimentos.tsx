@@ -558,13 +558,24 @@ export function PainelRecebimentos({ inicial }: { inicial: InicialRecebimentos }
                 <p>
                   {metodos[p.metodo as keyof typeof metodos]} · {horario(p.recebidoEm)}
                 </p>
-                <p className="total-recebimento">Original: {formatarCentavos(p.valorCentavos)}</p>
-                <p>
-                  Revertido:{" "}
-                  {formatarCentavos(p.estornado ? p.valorCentavos : p.revertidoPorAlocacaoCentavos)}{" "}
-                  ({p.estornado ? "estorno integral" : "por alocação"}) · Líquido atual:{" "}
-                  {formatarCentavos(p.recebidoLiquidoCentavos)}
-                </p>
+                <dl className="valores-recebimento">
+                  <div>
+                    <dt>Valor original</dt>
+                    <dd>{formatarCentavos(p.valorCentavos)}</dd>
+                  </div>
+                  <div>
+                    <dt>Revertido {p.estornado ? "por estorno integral" : "por alocação"}</dt>
+                    <dd>
+                      {formatarCentavos(
+                        p.estornado ? p.valorCentavos : p.revertidoPorAlocacaoCentavos,
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Líquido atual</dt>
+                    <dd>{formatarCentavos(p.recebidoLiquidoCentavos)}</dd>
+                  </div>
+                </dl>
                 <Botao
                   aparencia="secundario"
                   disabled={ocupado || negado}
@@ -616,17 +627,24 @@ export function PainelRecebimentos({ inicial }: { inicial: InicialRecebimentos }
                 : "Registrado"}{" "}
             · {metodos[detalhe.metodo as keyof typeof metodos]} · {horario(detalhe.recebidoEm)}
           </p>
-          <p className="total-recebimento">
-            Valor original: {formatarCentavos(detalhe.valorCentavos)}
-          </p>
-          <p>
-            Revertido:{" "}
-            {formatarCentavos(
-              detalhe.estornado ? detalhe.valorCentavos : detalhe.revertidoPorAlocacaoCentavos,
-            )}{" "}
-            ({detalhe.estornado ? "estorno integral" : "por alocação"}) · Líquido atual:{" "}
-            {formatarCentavos(detalhe.recebidoLiquidoCentavos)}
-          </p>
+          <dl className="valores-recebimento">
+            <div>
+              <dt>Valor original</dt>
+              <dd>{formatarCentavos(detalhe.valorCentavos)}</dd>
+            </div>
+            <div>
+              <dt>Revertido {detalhe.estornado ? "por estorno integral" : "por alocação"}</dt>
+              <dd>
+                {formatarCentavos(
+                  detalhe.estornado ? detalhe.valorCentavos : detalhe.revertidoPorAlocacaoCentavos,
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt>Líquido atual</dt>
+              <dd>{formatarCentavos(detalhe.recebidoLiquidoCentavos)}</dd>
+            </div>
+          </dl>
           {detalhe.revertidoPorAlocacaoCentavos > 0 && (
             <p>
               Estorno integral indisponível: este pagamento já possui reversão por alocação. Os
