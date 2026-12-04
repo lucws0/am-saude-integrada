@@ -11,11 +11,13 @@ export default async function PaginaEquipe() {
   return (
     <div className="pagina-equipe">
       <main id="conteudo" tabIndex={-1}>
-        <p className="especialidades">Administração da clínica</p>
-        <h1>Equipe e acessos</h1>
-        <p className="resumo-equipe">
-          Convide pessoas, ajuste perfis e acompanhe quem pode acessar a clínica.
-        </p>
+        <header className="cabecalho-equipe">
+          <p className="especialidades">Administração da clínica</p>
+          <h1>Equipe e acessos</h1>
+          <p className="resumo-equipe">
+            Convide pessoas, ajuste perfis e acompanhe quem pode acessar a clínica.
+          </p>
+        </header>
         <Equipe inicial={inicial} meuId={ator.id} />
       </main>
     </div>

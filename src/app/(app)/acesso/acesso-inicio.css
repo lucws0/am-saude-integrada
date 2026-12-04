@@ -10,15 +10,17 @@
   gap: clamp(1.5rem, 3vw, 2rem);
 }
 .acesso-boas-vindas {
-  max-width: 46rem;
+  padding-bottom: var(--espaco-5);
+  border-bottom: 1px solid var(--borda);
 }
 .acesso-boas-vindas h1 {
-  margin: 0 0 0.25rem;
-  font: 650 1.75rem/1.2 var(--fonte-titulo);
+  margin: 0 0 var(--espaco-2);
+  font: 650 clamp(1.8rem, 3vw, 2.25rem)/1.2 var(--fonte-titulo);
   letter-spacing: -0.01em;
 }
 .acesso-boas-vindas > p {
   margin: 0;
+  max-width: 68ch;
   color: var(--texto-secundario);
   font-size: var(--texto-pequeno);
   line-height: 1.55;
@@ -47,6 +49,9 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
   gap: 0.5rem;
 }
+.acesso-inicio section {
+  min-width: 0;
+}
 .acesso-linha {
   display: grid;
   grid-template-columns: 2rem minmax(0, 1fr) 1rem;
@@ -59,6 +64,11 @@
   background: var(--superficie-elevada);
   color: var(--texto);
   text-decoration: none;
+  min-width: 0;
+}
+.acesso-linha > span:nth-child(2) {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .acesso-linha:hover {
   border-color: var(--destaque);

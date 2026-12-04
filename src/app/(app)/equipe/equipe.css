@@ -1,8 +1,8 @@
 .pagina-equipe {
   min-height: 100svh;
-  max-width: 90rem;
+  max-width: var(--shell-conteudo-max);
   margin-inline: auto;
-  padding: 2rem var(--espaco-pagina);
+  padding: var(--espaco-5) var(--espaco-pagina);
 }
 .pagina-equipe nav {
   margin-left: auto;
@@ -15,24 +15,33 @@
   text-underline-offset: 0.2em;
 }
 .pagina-equipe main {
-  padding-block: 3rem;
+  padding-block: var(--espaco-4);
+  min-width: 0;
+}
+.cabecalho-equipe {
+  padding-bottom: var(--espaco-5);
+  border-bottom: 1px solid var(--borda);
 }
 .pagina-equipe h1 {
-  font: 400 clamp(2.25rem, 5vw, 3.5rem)/1.15 var(--fonte-titulo);
-  letter-spacing: -0.03em;
-  margin-block: 1rem;
+  font: 650 clamp(1.8rem, 3vw, 2.25rem)/1.2 var(--fonte-titulo);
+  letter-spacing: -0.01em;
+  margin-block: var(--espaco-2);
 }
 .resumo-equipe {
   color: var(--texto-secundario);
-  line-height: 1.6;
-  max-width: 42rem;
+  line-height: 1.55;
+  max-width: 68ch;
+  margin-block: var(--espaco-2) 0;
 }
 .grade-equipe {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-  margin-top: 2.5rem;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: var(--espaco-5);
+  margin-top: var(--espaco-5);
   align-items: start;
+}
+.grade-equipe > section {
+  min-width: 0;
 }
 .grade-equipe h2 {
   font-size: 1.25rem;
@@ -117,8 +126,8 @@
   padding: 1.5rem;
 }
 .editor-equipe h2 {
-  font: 400 2rem/1.2 var(--fonte-titulo);
-  margin-top: 1rem;
+  font: 650 1.5rem/1.25 var(--fonte-titulo);
+  margin-top: var(--espaco-2);
 }
 .perfis-editor {
   margin: 0;

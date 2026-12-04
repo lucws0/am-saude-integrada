@@ -365,10 +365,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Cadastro de profissionais mantém validações e ajuda de preenchimento.
-- [ ] Todos os módulos autorizados continuam acessíveis pelo início autenticado.
-- [ ] Não há links quebrados ou atalhos duplicados.
-- [ ] Lint e typecheck passam nas rotas alteradas.
+- [x] Cadastro de profissionais mantém validações e ajuda de preenchimento.
+- [x] Todos os módulos autorizados continuam acessíveis pelo início autenticado.
+- [x] Não há links quebrados ou atalhos duplicados.
+- [x] Lint e typecheck passam nas rotas alteradas.
 
 **Dependências:** D-1.3, D-1.4.
 
