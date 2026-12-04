@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizarNome } from "./paciente";
 export const CLASSIFICACOES_ANEXO = {
   fisioterapia: "Clínico de fisioterapia",
   registroPsicologico: "Registro psicológico do autor",
@@ -18,6 +19,8 @@ export const consultaHistoricoSchema = z
   .strictObject({
     depois: z.uuid().optional(),
     origem: z.enum(["cadastro", "agenda", "financeiro"]).optional(),
+    fonte: z.enum(["cadastro", "agenda", "financeiro"]).optional(),
+    busca: z.string().trim().max(80).optional(),
   })
   .refine(
     (v) => Boolean(v.depois) === Boolean(v.origem),
@@ -46,6 +49,15 @@ export const TITULOS_HISTORICO = {
   pagamento_registrado: "Pagamento registrado",
   estorno_registrado: "Estorno registrado",
 } as const;
+export function codigosDaBuscaHistorico(busca: string) {
+  const termo = normalizarNome(busca);
+  if (!termo) return [];
+  return Object.entries(TITULOS_HISTORICO)
+    .filter(([codigo, titulo]) =>
+      [titulo, codigo.replaceAll("_", " ")].some((texto) => normalizarNome(texto).includes(termo)),
+    )
+    .map(([codigo]) => codigo);
+}
 const base = {
   clinicaId: z.uuid(),
   pacienteId: z.uuid(),

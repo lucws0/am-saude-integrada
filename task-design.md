@@ -243,10 +243,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Cada métrica tem definição e origem documentadas; ausência de dado é mostrada como indisponível, não zero inventado.
-- [ ] Histórico preserva busca, paginação e links existentes.
-- [ ] Os números são legíveis sem cor e as ações não se repetem em cada indicador.
-- [ ] Perfis sem acesso clínico não recebem contagens que revelem conteúdo restrito.
+- [x] Cada métrica tem definição e origem documentadas; ausência de dado é mostrada como indisponível, não zero inventado.
+- [x] Histórico preserva busca, paginação e links existentes.
+- [x] Os números são legíveis sem cor e as ações não se repetem em cada indicador.
+- [x] Perfis sem acesso clínico não recebem contagens que revelem conteúdo restrito.
 
 **Dependências:** D-2.4.
 

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import type {
   HistoricoPaciente,
   ListaAnexosPaciente,
@@ -22,6 +22,8 @@ const fontes: Record<string, string> = {
   agenda: "Agenda",
   financeiro: "Financeiro",
 };
+type FonteHistorico = HistoricoPaciente["fontes"][number];
+type FiltrosHistorico = { busca: string; fonte: FonteHistorico | "" };
 const dataHora = (v: string, fuso: string) =>
   new Intl.DateTimeFormat("pt-BR", {
     dateStyle: "short",
@@ -50,6 +52,12 @@ export function ArquivosHistorico({
   const [classificacao, setClassificacao] = useState<ClassificacaoAnexo | "">("");
   const [paginaAnexos, setPaginaAnexos] = useState(false),
     [paginaHistorico, setPaginaHistorico] = useState(false);
+  const [buscaHistorico, setBuscaHistorico] = useState("");
+  const [fonteHistorico, setFonteHistorico] = useState<FonteHistorico | "">("");
+  const [filtrosAplicados, setFiltrosAplicados] = useState<FiltrosHistorico>({
+    busca: "",
+    fonte: modo === "financeiro" ? "financeiro" : "",
+  });
   const [baixando, setBaixando] = useState<string | null>(null),
     [mensagem, setMensagem] = useState("");
   const base = `/api/pacientes/${pacienteId}`;
@@ -63,7 +71,10 @@ export function ArquivosHistorico({
             setErroAnexos(e instanceof Error ? e.message : "Não foi possível abrir os anexos.");
         });
     if (modo !== "anexos")
-      consultar<HistoricoPaciente>(`${base}/historico`, controller.signal)
+      consultar<HistoricoPaciente>(
+        `${base}/historico${modo === "financeiro" ? "?fonte=financeiro" : ""}`,
+        controller.signal,
+      )
         .then(setHistorico)
         .catch((e) => {
           if (!controller.signal.aborted)
@@ -91,22 +102,34 @@ export function ArquivosHistorico({
       setBuscandoAnexos(false);
     }
   }
-  async function carregarHistorico(cursor?: NonNullable<HistoricoPaciente["depois"]>) {
+  async function carregarHistorico(
+    cursor?: NonNullable<HistoricoPaciente["depois"]>,
+    filtros = filtrosAplicados,
+  ) {
     setBuscandoHistorico(true);
     setErroHistorico("");
     try {
-      setHistorico(
-        await consultar<HistoricoPaciente>(
-          `${base}/historico?${new URLSearchParams(cursor ?? {})}`,
-        ),
-      );
+      const params = new URLSearchParams(cursor ?? {});
+      if (filtros.busca) params.set("busca", filtros.busca);
+      const fonte = modo === "financeiro" ? "financeiro" : filtros.fonte;
+      if (fonte) params.set("fonte", fonte);
+      setHistorico(await consultar<HistoricoPaciente>(`${base}/historico?${params}`));
       setPaginaHistorico(Boolean(cursor));
+      setFiltrosAplicados({ busca: filtros.busca, fonte });
     } catch (e) {
       setHistorico(null);
+      setFiltrosAplicados({
+        busca: filtros.busca,
+        fonte: modo === "financeiro" ? "financeiro" : filtros.fonte,
+      });
       setErroHistorico(e instanceof Error ? e.message : "Não foi possível carregar o histórico.");
     } finally {
       setBuscandoHistorico(false);
     }
+  }
+  function buscarHistorico(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    void carregarHistorico(undefined, { busca: buscaHistorico.trim(), fonte: fonteHistorico });
   }
   async function baixar(a: NonNullable<ListaAnexosPaciente>["itens"][number]) {
     setBaixando(a.id);
@@ -294,38 +317,99 @@ export function ArquivosHistorico({
           {erroHistorico && (
             <p className="aviso-apoio" role="alert">
               {erroHistorico}
+              {modo !== "financeiro" && " Os indicadores da agenda estão indisponíveis."}
             </p>
           )}
           {!historico && !erroHistorico && <p role="status">Carregando histórico…</p>}
           {historico && (
             <>
               {modo !== "financeiro" && (
-                <div className="resumo-sessoes-paciente" role="status">
-                  <strong>Estado atual das sessões</strong>
+                <section
+                  className="resumo-sessoes-paciente"
+                  aria-labelledby="indicadores-paciente-titulo"
+                >
+                  <h4 id="indicadores-paciente-titulo">Indicadores da agenda</h4>
                   <div className="contagens-sessoes">
-                    <span>{historico.resumoSessoes.comparecimentos} comparecimentos</span>
-                    <span>{historico.resumoSessoes.faltas} faltas</span>
-                    <span>{historico.resumoSessoes.abertas} sessões abertas</span>
+                    <div>
+                      <strong>{historico.resumoSessoes.comparecimentos}</strong>
+                      <span>Comparecimentos</span>
+                    </div>
+                    <div>
+                      <strong>{historico.resumoSessoes.faltas}</strong>
+                      <span>Faltas</span>
+                    </div>
+                    <div>
+                      <strong>{historico.resumoSessoes.abertas}</strong>
+                      <span>Sessões abertas</span>
+                    </div>
                   </div>
                   <p>
-                    As contagens refletem o estado atual de cada sessão. Os eventos preservam todas
-                    as alterações.
+                    Fonte: agenda autorizada deste paciente. Contagem pelo estado atual das sessões,
+                    independente da busca de eventos: compareceu, faltou e agendado ou confirmado.
                   </p>
+                </section>
+              )}
+              <form className="busca-historico-paciente" role="search" onSubmit={buscarHistorico}>
+                <div>
+                  <label htmlFor="historico-busca">Buscar por título ou origem</label>
+                  <input
+                    id="historico-busca"
+                    type="search"
+                    maxLength={80}
+                    value={buscaHistorico}
+                    disabled={buscandoHistorico}
+                    onChange={(evento) => setBuscaHistorico(evento.target.value)}
+                    placeholder="Ex.: falta registrada"
+                  />
                 </div>
+                {modo !== "financeiro" && historico.fontes.length > 1 && (
+                  <div>
+                    <label htmlFor="historico-fonte">Origem</label>
+                    <select
+                      id="historico-fonte"
+                      value={fonteHistorico}
+                      disabled={buscandoHistorico}
+                      onChange={(evento) =>
+                        setFonteHistorico(evento.target.value as FonteHistorico | "")
+                      }
+                    >
+                      <option value="">Todas as origens permitidas</option>
+                      {historico.fontes.map((fonte) => (
+                        <option key={fonte} value={fonte}>
+                          {fontes[fonte]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                <Botao type="submit" aparencia="secundario" disabled={buscandoHistorico}>
+                  Buscar eventos
+                </Botao>
+              </form>
+              {(filtrosAplicados.busca || filtrosAplicados.fonte) && (
+                <p className="resultado-busca-historico" role="status">
+                  {historico.itens.length}{" "}
+                  {historico.itens.length === 1 ? "evento nesta página" : "eventos nesta página"}
+                  {filtrosAplicados.busca ? ` para “${filtrosAplicados.busca}”` : ""}.
+                </p>
               )}
               {!historico.itens.some((e) => modo !== "financeiro" || e.origem === "financeiro") && (
                 <div className="vazio-arquivos">
                   <p>
                     {modo === "financeiro"
                       ? "Nenhum evento financeiro nesta página do histórico."
-                      : "Nenhum evento administrativo nesta página."}
+                      : filtrosAplicados.busca || filtrosAplicados.fonte
+                        ? "Nenhum evento corresponde à busca nesta página."
+                        : "Nenhum evento administrativo nesta página."}
                   </p>
                   <p>
                     {modo === "financeiro"
                       ? historico.depois
                         ? "Use Eventos mais antigos para continuar a busca, ou abra o módulo de cobranças."
                         : "Abra o módulo de cobranças para consultar os lançamentos atuais."
-                      : "As alterações do cadastro, da agenda e do financeiro aparecem conforme seu perfil."}
+                      : filtrosAplicados.busca || filtrosAplicados.fonte
+                        ? "Ajuste os filtros ou limpe a busca para ver outros eventos permitidos."
+                        : "As alterações do cadastro, da agenda e do financeiro aparecem conforme seu perfil."}
                   </p>
                 </div>
               )}

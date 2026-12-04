@@ -9,12 +9,13 @@ import { AcessoNegado } from "../../../shared/auth/policies/erros";
 import { registrarEvento } from "../../../shared/audit/eventos";
 import type { criarServicoAnexos } from "../../../shared/storage/anexos";
 import { StorageIndisponivel } from "../../../shared/storage/s3";
-import { PacienteNaoEncontrado } from "../domain/paciente";
+import { PacienteNaoEncontrado, normalizarNome } from "../domain/paciente";
 import {
   consultaAnexosSchema,
   consultaHistoricoSchema,
   CLASSIFICACOES_ANEXO,
   TITULOS_HISTORICO,
+  codigosDaBuscaHistorico,
   type ClassificacaoAnexo,
 } from "../domain/arquivos-historico";
 const tabelas: Record<ClassificacaoAnexo, string> = {
@@ -188,6 +189,7 @@ export function criarConsultaArquivosHistorico(
         } catch (e) {
           if (!(e instanceof AcessoNegado)) throw e;
         }
+        if (params.fonte && !fontes.includes(params.fonte)) throw new AcessoNegado();
         // Profissionais recebem somente eventos de sua própria agenda; vínculos atuais já foram exigidos.
         const profissional = escopo.vinculo
           ? Prisma.sql`AND e."profissionalId" = ${escopo.profissionalId}::uuid`
@@ -196,16 +198,38 @@ export function criarConsultaArquivosHistorico(
           Prisma.sql`SELECT e.id, e.origem, e.codigo, e."ocorridoEm", e."referenciaId" FROM "EventoHistoricoPaciente" e WHERE e."pacienteId" = ${pacienteId}::uuid AND e."clinicaId" = ${ator.clinicaId}::uuid AND ((e.origem = 'agenda' ${profissional}) ${fontes.includes("financeiro") ? Prisma.sql`OR e.origem = 'financeiro'` : Prisma.empty})`,
         );
         const consulta = Prisma.join(partes, " UNION ALL ");
+        const filtrosBusca: Prisma.Sql[] = [];
+        if (params.fonte) filtrosBusca.push(Prisma.sql`e.origem = ${params.fonte}`);
+        if (params.busca) {
+          const termo = normalizarNome(params.busca);
+          const codigos = codigosDaBuscaHistorico(params.busca);
+          const origens = fontes.filter((fonte) =>
+            normalizarNome(
+              { cadastro: "Cadastro", agenda: "Agenda", financeiro: "Financeiro" }[fonte],
+            ).includes(termo),
+          );
+          const correspondencias: Prisma.Sql[] = [];
+          if (codigos.length)
+            correspondencias.push(Prisma.sql`e.codigo IN (${Prisma.join(codigos)})`);
+          if (origens.length)
+            correspondencias.push(Prisma.sql`e.origem IN (${Prisma.join(origens)})`);
+          filtrosBusca.push(
+            correspondencias.length
+              ? Prisma.sql`(${Prisma.join(correspondencias, " OR ")})`
+              : Prisma.sql`false`,
+          );
+        }
+        const consultaFiltrada = Prisma.sql`SELECT * FROM (${consulta}) e WHERE ${filtrosBusca.length ? Prisma.join(filtrosBusca, " AND ") : Prisma.sql`true`}`;
         let filtro = Prisma.sql`true`;
         if (params.depois) {
           const [c] = await tx.$queryRaw<HistoricoLinha[]>(
-            Prisma.sql`SELECT * FROM (${consulta}) e WHERE e.id = ${params.depois}::uuid AND e.origem = ${params.origem}`,
+            Prisma.sql`SELECT * FROM (${consultaFiltrada}) e WHERE e.id = ${params.depois}::uuid AND e.origem = ${params.origem}`,
           );
           if (!c) throw new PacienteNaoEncontrado();
-          filtro = Prisma.sql`(e."ocorridoEm", e.origem, e.id) < (SELECT cursor."ocorridoEm", cursor.origem, cursor.id FROM (${consulta}) cursor WHERE cursor.id = ${params.depois}::uuid AND cursor.origem = ${params.origem})`;
+          filtro = Prisma.sql`(e."ocorridoEm", e.origem, e.id) < (SELECT cursor."ocorridoEm", cursor.origem, cursor.id FROM (${consultaFiltrada}) cursor WHERE cursor.id = ${params.depois}::uuid AND cursor.origem = ${params.origem})`;
         }
         const linhas = await tx.$queryRaw<HistoricoLinha[]>(
-          Prisma.sql`SELECT * FROM (${consulta}) e WHERE ${filtro} ORDER BY e."ocorridoEm" DESC, e.origem DESC, e.id DESC LIMIT 21`,
+          Prisma.sql`SELECT * FROM (${consultaFiltrada}) e WHERE ${filtro} ORDER BY e."ocorridoEm" DESC, e.origem DESC, e.id DESC LIMIT 21`,
         );
         const exibidos = linhas.slice(0, 20),
           ultimo = exibidos.at(-1);

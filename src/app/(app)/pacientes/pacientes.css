@@ -649,10 +649,53 @@
   line-height: 1.6;
 }
 .resumo-sessoes-paciente {
-  padding: 1rem;
-  margin-block: 1rem;
-  border-left: 3px solid var(--destaque);
-  background: var(--superficie);
+  margin-block: 1.5rem;
+}
+.resumo-sessoes-paciente h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+.busca-historico-paciente {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.busca-historico-paciente > div:first-child {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.busca-historico-paciente > div:not(:first-child) {
+  flex: 0 1 13rem;
+  min-width: 0;
+}
+.busca-historico-paciente label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
+}
+.busca-historico-paciente input,
+.busca-historico-paciente select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--borda-controle);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-elevada);
+  color: var(--texto);
+  font: inherit;
+}
+.busca-historico-paciente input:focus-visible,
+.busca-historico-paciente select:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+.resultado-busca-historico {
+  margin: 1rem 0 0;
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
 }
 .sessao-historico-paciente {
   margin-top: 0.5rem;
@@ -666,15 +709,30 @@
   margin-top: 0.25rem;
 }
 .contagens-sessoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  margin-block: 0.75rem;
-  font-weight: 700;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+  margin-block: 0.75rem 1rem;
+}
+.contagens-sessoes > div {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie);
+}
+.contagens-sessoes strong {
+  font: 700 1.5rem/1.2 var(--fonte-titulo);
+}
+.contagens-sessoes span {
+  font-size: var(--texto-pequeno);
 }
 .resumo-sessoes-paciente p {
   margin: 0;
-  font-size: 0.9rem;
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+  line-height: 1.5;
 }
 .sessao-historico-paciente summary {
   cursor: pointer;
