@@ -1,5 +1,7 @@
 .apoio-agenda {
-  margin-top: 2rem;
+  max-width: 72rem;
+  min-width: 0;
+  margin-top: var(--espaco-5);
 }
 .acoes-apoio,
 .selos-apoio {
@@ -8,7 +10,7 @@
   gap: 0.75rem;
 }
 .abas-apoio {
-  margin-bottom: 2rem;
+  margin-bottom: var(--espaco-5);
 }
 .apoio-agenda h2 {
   font-size: 1.5rem;
@@ -38,7 +40,14 @@
   align-items: end;
   flex-wrap: wrap;
   gap: 1rem;
-  margin-block: 2rem;
+  margin-block: var(--espaco-5);
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--superficie-elevada);
+}
+.filtros-apoio > * {
+  min-width: 0;
 }
 .filtros-apoio input,
 .filtros-apoio select {
@@ -67,10 +76,13 @@
   margin-top: 1rem;
 }
 .feedback-apoio {
-  padding: 1rem;
-  border: 2px solid var(--texto);
+  padding: var(--espaco-4);
+  border-inline-start: 4px solid var(--sucesso);
   border-radius: var(--raio-pequeno);
-  margin-block: 1rem;
+  margin-block: var(--espaco-4);
+  color: var(--sucesso);
+  background: var(--sucesso-fundo);
+  overflow-wrap: anywhere;
 }
 .nova-espera summary,
 .excecao-apoio summary {
@@ -130,4 +142,21 @@
   background: var(--superficie);
   margin-block: 1rem;
   overflow-wrap: anywhere;
+}
+@media (max-width: 40rem) {
+  .apoio-agenda {
+    margin-top: var(--espaco-4);
+  }
+  .filtros-apoio {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filtros-apoio > :is(button, .ui-botao),
+  .acoes-apoio > .ui-botao,
+  .apoio-agenda fieldset > .ui-botao {
+    width: 100%;
+  }
+  .lista-apoio > li {
+    padding: var(--espaco-4);
+  }
 }

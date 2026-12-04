@@ -410,10 +410,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Criar, editar e remover itens mantém as confirmações existentes.
-- [ ] Erros de disponibilidade e conflito continuam visíveis.
-- [ ] Listas e formulários cabem em mobile.
-- [ ] Lint e typecheck passam nas rotas alteradas.
+- [x] Criar, editar e remover itens mantém as confirmações existentes.
+- [x] Erros de disponibilidade e conflito continuam visíveis.
+- [x] Listas e formulários cabem em mobile.
+- [x] Lint e typecheck passam nas rotas alteradas.
 
 **Dependências:** D-1.4, D-3.1.
 

@@ -1,28 +1,3 @@
-.pagina-agendamento main {
-  min-width: 0;
-}
-.cabecalho-novo-agendamento {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--espaco-4);
-  align-items: start;
-  padding-bottom: var(--espaco-5);
-  border-bottom: 1px solid var(--borda);
-}
-.cabecalho-novo-agendamento > div {
-  min-width: 0;
-}
-.cabecalho-novo-agendamento h1 {
-  margin: var(--espaco-2) 0;
-  font: 650 clamp(1.8rem, 3vw, 2.25rem)/1.2 var(--fonte-titulo);
-  overflow-wrap: anywhere;
-}
-.cabecalho-novo-agendamento .intro-pacientes {
-  max-width: 68ch;
-}
-.cabecalho-novo-agendamento .acoes-pagina {
-  margin: 0;
-}
 .novo-agendamento {
   max-width: 72rem;
   min-width: 0;
@@ -162,13 +137,6 @@
   outline-offset: 4px;
 }
 @media (max-width: 40rem) {
-  .cabecalho-novo-agendamento {
-    grid-template-columns: minmax(0, 1fr);
-    padding-bottom: var(--espaco-4);
-  }
-  .cabecalho-novo-agendamento .acoes-pagina {
-    justify-content: flex-start;
-  }
   .novo-agendamento {
     margin-top: var(--espaco-4);
   }

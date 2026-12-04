@@ -476,8 +476,7 @@ export function Configuracao({ inicial }: { inicial: PaginaConfiguracao }) {
               <h2>Prepare sua agenda</h2>
               <p className="vazio-apoio">
                 Escolha um cadastro para editar ou um profissional para consultar a disponibilidade.
-                Serviços e salas inativos ficam fora de novas sessões. O agendamento será integrado
-                nas próximas tarefas.
+                Serviços e salas inativos ficam fora de novos agendamentos.
               </p>
             </>
           )}

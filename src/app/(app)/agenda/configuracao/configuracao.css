@@ -1,5 +1,7 @@
 .config-agenda {
-  margin-top: 2rem;
+  max-width: 72rem;
+  min-width: 0;
+  margin-top: var(--espaco-5);
 }
 .abas-config {
   margin-bottom: 1.5rem;
@@ -13,6 +15,19 @@
 .config-agenda .painel-paciente h3 {
   margin-block: 1.5rem 0.75rem;
 }
+.config-agenda .grade-pacientes > section {
+  min-width: 0;
+}
+.config-agenda .lista-apoio > li {
+  border-inline-start: 4px solid var(--destaque);
+  background: var(--superficie-elevada);
+}
+.config-agenda .aviso-apoio[role="alert"] {
+  color: var(--perigo);
+  background: var(--perigo-fundo);
+  border-inline-start-color: var(--perigo);
+  overflow-wrap: anywhere;
+}
 .janelas-config {
   display: grid;
   gap: 1rem;
@@ -24,12 +39,24 @@
   padding: 1rem;
   border: 1px solid var(--borda);
   border-radius: var(--raio-pequeno);
+  min-width: 0;
 }
 .config-ativo {
   display: flex;
   gap: 0.75rem;
   align-items: center;
   min-height: 2.75rem;
+}
+.config-ativo input {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+  accent-color: var(--destaque);
+}
+@media (max-width: 60rem) {
+  .config-agenda .grade-pacientes {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (min-width: 60rem) {
   .janela-config {
@@ -38,5 +65,17 @@
   .janela-config > .campo-paciente:first-child,
   .janela-config > .ui-botao {
     grid-column: 1 / -1;
+  }
+}
+@media (max-width: 40rem) {
+  .config-agenda {
+    margin-top: var(--espaco-4);
+  }
+  .config-agenda .acoes-paciente > .ui-botao,
+  .config-agenda .janela-config > .ui-botao {
+    width: 100%;
+  }
+  .config-agenda .janela-config {
+    padding: var(--espaco-4);
   }
 }

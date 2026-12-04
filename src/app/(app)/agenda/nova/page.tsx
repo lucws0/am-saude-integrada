@@ -4,6 +4,7 @@ import { carregarNovoAgendamento } from "@/modules/agenda/infrastructure/pagina"
 import { NovoAgendamento } from "./formulario";
 import "@/app/login/acesso.css";
 import "../../pacientes/pacientes.css";
+import "../gestao.css";
 import "./nova.css";
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -14,9 +15,9 @@ export default async function Pagina() {
   const ator = await exigirIdentidade();
   const { inicial, admin, profissionalId, fusoHorario } = await carregarNovoAgendamento(ator);
   return (
-    <div className="pagina-pacientes pagina-agendamento">
+    <div className="pagina-pacientes pagina-agendamento pagina-agenda-gestao">
       <main id="conteudo" tabIndex={-1}>
-        <header className="cabecalho-novo-agendamento">
+        <header className="cabecalho-agenda-gestao">
           <div>
             <p className="especialidades">Agenda · Novo agendamento</p>
             <h1>Agendar sessão</h1>
