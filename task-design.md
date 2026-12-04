@@ -455,10 +455,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Fontes de dados, exclusões e consequência da exportação são legíveis antes da confirmação.
-- [ ] Decisão e confirmações existentes permanecem explícitas.
-- [ ] Acesso continua restrito aos profissionais autorizados; notas privadas não entram na exportação.
-- [ ] Formulários funcionam por teclado e em 375 px.
+- [x] Fontes de dados, exclusões e consequência da exportação são legíveis antes da confirmação.
+- [x] Decisão e confirmações existentes permanecem explícitas.
+- [x] Acesso continua restrito aos profissionais autorizados; notas privadas não entram na exportação.
+- [x] Formulários funcionam por teclado e em 375 px.
 
 **Dependências:** D-1.4.
 

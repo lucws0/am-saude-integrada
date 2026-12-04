@@ -5,6 +5,7 @@ import { PainelClinico } from "./painel";
 import "@/app/login/acesso.css";
 import "../../pacientes/pacientes.css";
 import "../solicitacoes/solicitacoes.css";
+import "./clinica.css";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Privacidade clínica | AM Saúde Integrada",
@@ -15,14 +16,16 @@ export default async function Pagina() {
   const especialidades = await especialidadesPermitidas(ator);
   if (!especialidades.length) notFound();
   return (
-    <div className="pagina-pacientes">
+    <div className="pagina-pacientes pagina-clinica-propria">
       <main id="conteudo" tabIndex={-1}>
-        <p className="especialidades">Profissional autor · Privacidade</p>
-        <h1>Exportação clínica própria</h1>
-        <p>
-          Confira as fontes e registre sua decisão antes de preparar uma cópia. Notas privadas não
-          fazem parte da exportação.
-        </p>
+        <header className="cabecalho-clinico-proprio">
+          <p className="especialidades">Profissional autor · Privacidade</p>
+          <h1>Exportação clínica própria</h1>
+          <p className="intro-pacientes">
+            Confira seus registros, aprove sua parcela e prepare uma cópia para entrega mediada ao
+            titular. Notas privadas não fazem parte da exportação.
+          </p>
+        </header>
         <PainelClinico
           usuarioId={ator.id}
           recursos={especialidades.map((e) =>

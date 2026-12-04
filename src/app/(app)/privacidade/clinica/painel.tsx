@@ -218,8 +218,12 @@ export function PainelClinico({ usuarioId, recursos }: { usuarioId: string; recu
     <section className="pv-painel" aria-label="Decisão do profissional autor" aria-busy={ocupado}>
       <p role="status">{ocupado ? "Aguarde a conclusão da operação…" : mensagem}</p>
       {erro && <p role="alert">{erro}</p>}
-      <fieldset disabled={ocupado}>
+      <fieldset className="clinica-etapa" disabled={ocupado}>
         <legend>1. Selecionar pedido e conferir fontes</legend>
+        <p>
+          Selecione o pedido e a área clínica. A conferência mostra somente os registros próprios
+          disponíveis para sua revisão. Nenhuma cópia é gerada nesta etapa.
+        </p>
         <Botao type="button" onClick={() => executar("listar")}>
           Carregar pedidos próprios
         </Botao>
@@ -277,18 +281,26 @@ export function PainelClinico({ usuarioId, recursos }: { usuarioId: string; recu
         </Botao>
       )}
       {!oculto && conferencia && (
-        <fieldset disabled={ocupado}>
+        <fieldset className="clinica-etapa" disabled={ocupado}>
           <legend>2. Conferir registros e aprovar explicitamente</legend>
+          <div className="clinica-escopo" id="escopo-exportacao-clinica">
+            <strong>O que será considerado nesta parcela</strong>
+            <p>
+              Somente os {conferencia.quantidade} registros próprios exibidos abaixo, conforme a
+              versão {conferencia.versao} do pedido. Notas privadas de sessão e registros de outros
+              profissionais ficam fora da exportação.
+            </p>
+            <p>
+              A aprovação autoriza apenas sua parcela. A geração, a baixa e o registro da entrega
+              são decisões separadas.
+            </p>
+          </div>
           {registros.map((r, i) => (
-            <article key={r.id}>
+            <article className="clinica-registro" key={r.id}>
               <h3>
                 Registro {i + 1} · revisão {r.revisao}
               </h3>
-              <pre
-                style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontFamily: "inherit" }}
-              >
-                {formatarRegistro(r.texto)}
-              </pre>
+              <pre>{formatarRegistro(r.texto)}</pre>
             </article>
           ))}
           {aprovacao && (
@@ -313,6 +325,7 @@ export function PainelClinico({ usuarioId, recursos }: { usuarioId: string; recu
           <label className="pv-confirmacao">
             <input
               type="checkbox"
+              aria-describedby="escopo-exportacao-clinica"
               checked={confirmado}
               disabled={!!aprovacao}
               onChange={(e) => setConfirmado(e.target.checked)}
@@ -330,7 +343,7 @@ export function PainelClinico({ usuarioId, recursos }: { usuarioId: string; recu
         </fieldset>
       )}
       {!oculto && aprovacao && (
-        <fieldset disabled={ocupado}>
+        <fieldset className="clinica-etapa" disabled={ocupado}>
           <legend>3. Preparar e baixar</legend>
           <p>
             A baixa é única. Uma falha de conexão pode consumir a parcela sem salvar o arquivo. A

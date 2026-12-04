@@ -1,0 +1,69 @@
+.pagina-clinica-propria main {
+  min-width: 0;
+}
+.cabecalho-clinico-proprio {
+  max-width: 70rem;
+  padding-bottom: var(--espaco-5);
+  border-bottom: 1px solid var(--borda);
+}
+.cabecalho-clinico-proprio h1 {
+  margin: var(--espaco-2) 0;
+  font: 650 clamp(1.8rem, 3vw, 2.25rem)/1.2 var(--fonte-titulo);
+}
+.cabecalho-clinico-proprio .intro-pacientes {
+  max-width: 68ch;
+}
+.pagina-clinica-propria .pv-painel {
+  min-width: 0;
+  gap: var(--espaco-4);
+}
+.pagina-clinica-propria .clinica-etapa {
+  margin: 0;
+  padding: var(--espaco-5);
+  border-radius: var(--raio-medio);
+  background: var(--superficie-elevada);
+}
+.pagina-clinica-propria .clinica-etapa legend {
+  padding-inline: var(--espaco-2);
+  font: 650 1.15rem/1.3 var(--fonte-titulo);
+}
+.pagina-clinica-propria .clinica-etapa > p:first-of-type {
+  margin-top: 0;
+}
+.clinica-escopo {
+  padding: var(--espaco-4);
+  border-inline-start: 4px solid var(--destaque);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie);
+}
+.clinica-escopo p:last-child {
+  margin-bottom: 0;
+}
+.clinica-registro {
+  min-width: 0;
+  padding-block: var(--espaco-4);
+  border-bottom: 1px solid var(--borda);
+}
+.clinica-registro pre {
+  max-width: 100%;
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-family: inherit;
+}
+.pagina-clinica-propria .clinica-etapa .ui-botao {
+  max-width: 100%;
+  white-space: normal;
+  margin-block: var(--espaco-2);
+}
+@media (max-width: 40rem) {
+  .cabecalho-clinico-proprio {
+    padding-bottom: var(--espaco-4);
+  }
+  .pagina-clinica-propria .clinica-etapa {
+    padding: var(--espaco-4);
+  }
+  .pagina-clinica-propria .clinica-etapa .ui-botao {
+    width: 100%;
+  }
+}
