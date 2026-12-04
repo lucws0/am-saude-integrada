@@ -391,7 +391,7 @@ export function AprovarCorrecaoMensal({
           : "A aprovação autoriza uma correção de cobertura. A situação da sessão só muda quando a correção for aplicada na agenda."}
       </p>
       {erro && modal !== "conferir" && (
-        <p role="alert" tabIndex={-1} ref={erroRef}>
+        <p className="aprovacao-erro" role="alert" tabIndex={-1} ref={erroRef}>
           {erro}
         </p>
       )}
@@ -599,7 +599,7 @@ export function AprovarCorrecaoMensal({
             </dl>
             <p>Sem desconto, estorno, cancelamento da dívida ou alteração dos recibos.</p>
             {erro && (
-              <p role="alert" tabIndex={-1} ref={erroModalRef}>
+              <p className="aprovacao-erro" role="alert" tabIndex={-1} ref={erroModalRef}>
                 {erro}
               </p>
             )}

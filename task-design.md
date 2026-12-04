@@ -335,10 +335,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Cada operação destrutiva mantém contexto, justificativa e confirmação existentes.
-- [ ] Erro e sucesso são apresentados junto à ação correspondente.
-- [ ] Conteúdo cabe no mobile sem ocultar controles.
-- [ ] Lint, typecheck e testes pertinentes passam.
+- [x] Cada operação destrutiva mantém contexto, justificativa e confirmação existentes.
+- [x] Erro e sucesso são apresentados junto à ação correspondente.
+- [x] Conteúdo cabe no mobile sem ocultar controles.
+- [x] Lint, typecheck e testes pertinentes passam.
 
 **Dependências:** D-1.4, D-3.2.
 

@@ -5,6 +5,7 @@ import { AprovarCorrecaoMensal } from "./aprovacao";
 import "@/app/login/acesso.css";
 import "../../pacientes/pacientes.css";
 import "../precos/precos.css";
+import "../rotina.css";
 import "./conferencia.css";
 
 export const dynamic = "force-dynamic";
@@ -57,13 +58,15 @@ export default async function Pagina({
       timeZone: dados.invalido ? "America/Maceio" : dados.fuso,
     }).format(new Date(s));
   return (
-    <div className="pagina-pacientes pagina-conferencia">
+    <div className="pagina-pacientes pagina-financeira pagina-conferencia">
       <main id="conteudo" tabIndex={-1}>
-        <p className="especialidades">Conferência administrativa</p>
-        <h1>Correções mensais</h1>
-        <p className="intro-pacientes">
-          Confira sessões vinculadas à mensalidade, valores e histórico de aprovações.
-        </p>
+        <header className="cabecalho-financeiro">
+          <p className="especialidades">Conferência administrativa</p>
+          <h1>Correções mensais</h1>
+          <p className="intro-pacientes">
+            Confira sessões vinculadas à mensalidade, valores e histórico de aprovações.
+          </p>
+        </header>
         <div className="painel-precos conferencia-mensal">
           {!dados.invalido && dados.detalhe && (
             <a href="#detalhe">Ir para a conferência da sessão selecionada</a>

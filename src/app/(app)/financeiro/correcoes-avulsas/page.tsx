@@ -5,6 +5,7 @@ import { ConferenciaAvulsa } from "./conferencia";
 import "@/app/login/acesso.css";
 import "../../pacientes/pacientes.css";
 import "../precos/precos.css";
+import "../rotina.css";
 import "../correcoes-mensais/conferencia.css";
 import "./conferencia.css";
 export const dynamic = "force-dynamic";
@@ -19,16 +20,16 @@ export default async function Pagina({
 }) {
   const dados = await carregarConferenciaAvulsa(await exigirIdentidade(), await searchParams);
   return (
-    <div className="pagina-pacientes pagina-conferencia">
+    <div className="pagina-pacientes pagina-financeira pagina-conferencia">
       <main id="conteudo" tabIndex={-1}>
         <div className="conferencia-mensal correcao-avulsa">
-          <div>
+          <header className="cabecalho-financeiro">
             <p className="especialidades">Financeiro · Administração</p>
             <h1>Conferência de sessões avulsas</h1>
             <p className="intro-pacientes">
               Corrija a presença e confira a cobrança em etapas separadas.
             </p>
-          </div>
+          </header>
           {dados.invalido ? (
             <section>
               <h2>Endereço inválido</h2>

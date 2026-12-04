@@ -327,12 +327,22 @@ export function ConferenciaAvulsa({
         </div>
       </dl>
       {erro && (
-        <p ref={erroRef} tabIndex={-1} role="alert" className="avulsa-mensagem">
+        <p
+          ref={erroRef}
+          tabIndex={-1}
+          role="alert"
+          className="avulsa-mensagem avulsa-mensagem--erro"
+        >
           {erro}
         </p>
       )}
       {aviso && (
-        <p ref={avisoRef} tabIndex={-1} role="status" className="avulsa-mensagem">
+        <p
+          ref={avisoRef}
+          tabIndex={-1}
+          role="status"
+          className="avulsa-mensagem avulsa-mensagem--sucesso"
+        >
           {aviso}
         </p>
       )}
@@ -580,7 +590,12 @@ export function ConferenciaAvulsa({
             </p>
             <p>{pedido.resumo}</p>
             {erro && (
-              <p ref={erroConfirmacaoRef} tabIndex={-1} role="alert">
+              <p
+                className="avulsa-mensagem avulsa-mensagem--erro"
+                ref={erroConfirmacaoRef}
+                tabIndex={-1}
+                role="alert"
+              >
                 {erro}
               </p>
             )}
@@ -616,7 +631,12 @@ export function ConferenciaAvulsa({
         }}
       >
         {erro && (
-          <p ref={erroDescarteRef} tabIndex={-1} role="alert">
+          <p
+            className="avulsa-mensagem avulsa-mensagem--erro"
+            ref={erroDescarteRef}
+            tabIndex={-1}
+            role="alert"
+          >
             {erro}
           </p>
         )}

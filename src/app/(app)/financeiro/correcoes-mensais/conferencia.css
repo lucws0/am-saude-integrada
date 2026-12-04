@@ -1,6 +1,14 @@
 .conferencia-mensal {
   display: grid;
   gap: var(--espaco-5);
+  min-width: 0;
+}
+.conferencia-mensal > section {
+  min-width: 0;
+  padding: var(--espaco-5);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--superficie-elevada);
 }
 .conferencia-mensal h3 {
   margin-top: var(--espaco-5);
@@ -53,22 +61,31 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  overflow-wrap: anywhere;
 }
-.conferencia-detalhe {
+.conferencia-mensal > .conferencia-detalhe {
   border-top: 3px solid var(--destaque);
-  padding-top: var(--espaco-5);
 }
 .conferencia-valores {
   display: grid;
-  gap: var(--espaco-4);
+  gap: var(--espaco-3);
   margin-block: var(--espaco-5);
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie);
+}
+.conferencia-valores > div {
+  min-width: 0;
 }
 .conferencia-valores dt {
   font-size: 0.9rem;
+  color: var(--texto-secundario);
 }
 .conferencia-valores dd {
   margin: 0;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 .conferencia-historico li {
@@ -103,8 +120,12 @@
 }
 .aprovacao-resumo {
   display: grid;
-  gap: var(--espaco-4);
+  gap: var(--espaco-3);
   margin-block: var(--espaco-4);
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie);
 }
 .aprovacao-resumo dt {
   font-size: 0.9rem;
@@ -135,6 +156,19 @@
   border-inline-start: 3px solid var(--destaque);
   margin-block: var(--espaco-4);
 }
+.aprovacao-erro {
+  padding: var(--espaco-4);
+  margin-block: var(--espaco-4);
+  color: var(--perigo);
+  background: var(--perigo-fundo);
+  border-inline-start: 4px solid var(--perigo);
+  overflow-wrap: anywhere;
+}
+.aprovacao-aviso[role="status"]:not(.aprovacao-incerta) {
+  color: var(--sucesso);
+  background: var(--sucesso-fundo);
+  border-inline-start-color: var(--sucesso);
+}
 .aprovacao-mensal .ui-botao--primario {
   background: var(--destaque);
   color: var(--sobre-destaque);
@@ -157,5 +191,18 @@
   }
   .aprovacao-campos {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 40rem) {
+  .conferencia-mensal > section {
+    padding: var(--espaco-4);
+  }
+  .conferencia-paginacao a,
+  .aprovacao-acoes > button {
+    width: 100%;
+  }
+  .aprovacao-resumo,
+  .conferencia-valores {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
