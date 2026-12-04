@@ -258,10 +258,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] O prontuário abre com o paciente correto e mantém a navegação de retorno.
-- [ ] Notas privadas são exibidas exclusivamente ao autor e nunca aparecem no resumo público do paciente.
-- [ ] Criação/edição de registros, anexos e documentos mantém confirmações e erros existentes.
-- [ ] Conteúdo extenso continua legível em telas pequenas.
+- [x] O prontuário abre com o paciente correto e mantém a navegação de retorno.
+- [x] Notas privadas são exibidas exclusivamente ao autor e nunca aparecem no resumo público do paciente.
+- [x] Criação/edição de registros, anexos e documentos mantém confirmações e erros existentes.
+- [x] Conteúdo extenso continua legível em telas pequenas.
 
 **Dependências:** D-2.3, D-2.5.
 

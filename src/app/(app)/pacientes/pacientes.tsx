@@ -723,7 +723,7 @@ export function Pacientes({
                     </p>
                     <Link
                       className="ui-botao ui-botao--secundario"
-                      href="/prontuario"
+                      href={`/prontuario?pacienteId=${paciente.id}`}
                       prefetch={false}
                     >
                       Abrir prontuários

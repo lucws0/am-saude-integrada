@@ -37,6 +37,8 @@ export function PainelProntuario(inicial: {
   pacientes: Pessoa[];
   proximo: string | null;
   fuso: string;
+  pacienteContexto: Pessoa | null;
+  listaInicial: ListaProntuarios | null;
 }) {
   const pronto = useSyncExternalStore(
     assinar,
@@ -45,13 +47,13 @@ export function PainelProntuario(inicial: {
   );
   const [pacientes, setPacientes] = useState(inicial.pacientes),
     [proximoPaciente, setProximoPaciente] = useState(inicial.proximo);
-  const [pacienteId, setPacienteId] = useState(""),
+  const [pacienteId, setPacienteId] = useState(inicial.pacienteContexto?.id ?? ""),
     [especialidade, setEspecialidade] = useState<Especialidade>(inicial.especialidades[0]);
   const [bloqueioAval, setBloqueioAval] = useState(false),
     [bloqueioAcomp, setBloqueioAcomp] = useState(false);
   const [bloqueioPsi, setBloqueioPsi] = useState(false);
   const bloqueado = bloqueioAval || bloqueioAcomp || bloqueioPsi;
-  const [lista, setLista] = useState<ListaProntuarios | null>(null),
+  const [lista, setLista] = useState<ListaProntuarios | null>(inicial.listaInicial),
     [timeline, setTimeline] = useState<TimelineProntuario | null>(null);
   const [ocupado, setOcupado] = useState(false),
     [erro, setErro] = useState(""),
@@ -129,7 +131,11 @@ export function PainelProntuario(inicial: {
     void executar(() => listar());
   }
   return (
-    <section className="painel-prontuario" aria-label="Consulta clínica" aria-busy={ocupado}>
+    <section
+      className={`painel-prontuario${inicial.pacienteContexto ? " painel-prontuario--contexto" : ""}`}
+      aria-label="Consulta clínica"
+      aria-busy={ocupado}
+    >
       <aside className="orientacao-prontuario">
         <strong>Acesso clínico auditado</strong>
         <p>
@@ -138,26 +144,33 @@ export function PainelProntuario(inicial: {
         </p>
       </aside>
       <form className="filtro-prontuario" onSubmit={enviar}>
-        <div>
-          <label htmlFor="prontuario-paciente">Paciente</label>
-          <select
-            id="prontuario-paciente"
-            value={pacienteId}
-            required
-            disabled={ocupado || bloqueado || !pronto}
-            onChange={(e) => {
-              limpar();
-              setPacienteId(e.target.value);
-            }}
-          >
-            <option value="">Selecione um paciente</option>
-            {pacientes.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.nome}
-              </option>
-            ))}
-          </select>
-        </div>
+        {inicial.pacienteContexto ? (
+          <div className="paciente-fixo-prontuario">
+            <span>Paciente</span>
+            <strong>{inicial.pacienteContexto.nome}</strong>
+          </div>
+        ) : (
+          <div>
+            <label htmlFor="prontuario-paciente">Paciente</label>
+            <select
+              id="prontuario-paciente"
+              value={pacienteId}
+              required
+              disabled={ocupado || bloqueado || !pronto}
+              onChange={(e) => {
+                limpar();
+                setPacienteId(e.target.value);
+              }}
+            >
+              <option value="">Selecione um paciente</option>
+              {pacientes.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.nome}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         <div>
           <label htmlFor="prontuario-especialidade">Especialidade</label>
           <select
@@ -184,7 +197,7 @@ export function PainelProntuario(inicial: {
           Consultar prontuários
         </button>
       </form>
-      {proximoPaciente && (
+      {!inicial.pacienteContexto && proximoPaciente && (
         <button
           type="button"
           disabled={ocupado || bloqueado || !pronto}

@@ -1,5 +1,6 @@
 import "server-only";
 import { notFound } from "next/navigation";
+import { z } from "zod";
 import { obterBanco } from "../../../shared/database/client";
 import { autorizar, type Solicitante } from "../../../shared/auth/policies/servidor";
 import { AcessoNegado } from "../../../shared/auth/policies/erros";
@@ -18,21 +19,51 @@ export async function especialidadesPermitidas(ator: Solicitante) {
     return permitidas;
   });
 }
-export async function carregarPaginaProntuario(ator: Solicitante) {
+export async function carregarPaginaProntuario(ator: Solicitante, pacienteId?: string) {
+  if (pacienteId !== undefined && !z.uuid().safeParse(pacienteId).success) notFound();
   const especialidades = await especialidadesPermitidas(ator);
   if (!especialidades.length) notFound();
-  const pacientes = await criarGestaoProntuarios(obterBanco()).pacientes(ator, {
-    especialidade: especialidades[0],
-  });
+  const gestao = criarGestaoProntuarios(obterBanco());
+  let pacientes: Awaited<ReturnType<typeof gestao.pacientes>>;
+  let permitidas = especialidades;
+  let pacienteContexto: { id: string; nome: string } | null = null;
+  if (pacienteId) {
+    const vinculadas: typeof especialidades = [];
+    for (const especialidade of especialidades) {
+      const pagina = await gestao.pacientes(ator, { especialidade, pacienteId });
+      if (!pagina.pacientes.length) continue;
+      vinculadas.push(especialidade);
+      pacienteContexto ??= pagina.pacientes[0];
+    }
+    if (!pacienteContexto) notFound();
+    permitidas = vinculadas;
+    pacientes = { pacientes: [pacienteContexto], proximo: null };
+  } else {
+    pacientes = await gestao.pacientes(ator, { especialidade: especialidades[0] });
+  }
+  let listaInicial: Awaited<ReturnType<typeof gestao.listar>> | null = null;
+  if (pacienteContexto) {
+    try {
+      listaInicial = await gestao.listar(ator, {
+        pacienteId: pacienteContexto.id,
+        especialidade: permitidas[0],
+      });
+    } catch (erro) {
+      if (erro instanceof AcessoNegado) notFound();
+      throw erro;
+    }
+  }
   const clinica = await obterBanco().clinica.findUniqueOrThrow({
     where: { id: ator.clinicaId },
     select: { fusoHorario: true },
   });
   return {
     usuarioId: ator.id,
-    especialidades,
+    especialidades: permitidas,
     pacientes: pacientes.pacientes,
     proximo: pacientes.proximo,
     fuso: clinica.fusoHorario,
+    pacienteContexto,
+    listaInicial,
   };
 }

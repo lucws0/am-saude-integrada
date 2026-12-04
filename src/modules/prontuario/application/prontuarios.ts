@@ -56,6 +56,7 @@ export function criarGestaoProntuarios(banco: Pick<PrismaClient, "$transaction">
         .strictObject({
           especialidade: z.enum(["psicologia", "fisioterapia"]),
           depois: z.uuid().optional(),
+          pacienteId: z.uuid().optional(),
         })
         .parse(dados);
       return banco.$transaction(async (tx) => {
@@ -64,6 +65,7 @@ export function criarGestaoProntuarios(banco: Pick<PrismaClient, "$transaction">
         const where: Prisma.PacienteWhereInput = {
           clinicaId: ator.clinicaId,
           situacao: "ativo",
+          ...(d.pacienteId ? { id: d.pacienteId } : {}),
           clinica: { is: { ativa: true, usuarios: { some: filtroSujeitoAtual(escopo) } } },
           vinculos: {
             some: {

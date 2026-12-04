@@ -2,6 +2,67 @@
   margin-top: var(--espaco-6);
   max-width: 64rem;
 }
+.painel-prontuario--contexto {
+  max-width: none;
+}
+.retorno-prontuario {
+  margin-bottom: var(--espaco-4);
+}
+.cabecalho-contexto-prontuario {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-4);
+  padding: var(--espaco-5);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-elevada);
+}
+.cabecalho-contexto-prontuario > div {
+  min-width: 0;
+}
+.cabecalho-contexto-prontuario h1,
+.cabecalho-contexto-prontuario p {
+  overflow-wrap: anywhere;
+}
+.cabecalho-contexto-prontuario h1 {
+  margin-block: var(--espaco-2);
+}
+.abas-prontuario-contexto {
+  margin-top: var(--espaco-4);
+}
+.painel-prontuario--contexto .filtro-prontuario {
+  padding: var(--espaco-5);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie-elevada);
+}
+.paciente-fixo-prontuario {
+  display: grid;
+  gap: var(--espaco-2);
+  min-width: 0;
+}
+.paciente-fixo-prontuario span {
+  font-weight: 700;
+}
+.paciente-fixo-prontuario strong {
+  min-height: 44px;
+  padding: var(--espaco-3);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--fundo);
+  overflow-wrap: anywhere;
+}
+.painel-prontuario
+  :is(
+    .timeline-prontuario,
+    .avaliacoes-fisio,
+    .acompanhamento-fisio,
+    .psicologia-profissional,
+    .notas-privadas
+  ) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .orientacao-prontuario {
   background: var(--superficie);
   border-left: 4px solid var(--destaque);
@@ -338,4 +399,20 @@
   border-left: 4px solid var(--destaque);
   background: var(--superficie-elevada);
   padding: var(--espaco-4);
+}
+@media (max-width: 767px) {
+  .cabecalho-contexto-prontuario,
+  .painel-prontuario--contexto .filtro-prontuario,
+  .timeline-prontuario,
+  .editor-avaliacao,
+  .notas-privadas {
+    padding: var(--espaco-4);
+  }
+  .filtro-prontuario {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filtro-prontuario button,
+  .lista-prontuarios li button {
+    width: 100%;
+  }
 }
