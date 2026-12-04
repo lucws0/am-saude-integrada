@@ -3,12 +3,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { ListaPacientes, PacienteDetalhe } from "@/modules/pacientes/application/pacientes";
+import type { ProximosAtendimentos } from "@/modules/pacientes/application/proximos-atendimentos";
 import { criarPacienteSchema, cpfValido, ehAnonimizado } from "@/modules/pacientes/domain/paciente";
 import { AbasNavegacao, Botao, Dialogo, Painel, Selo } from "@/shared/ui/componentes";
 import { useNotificacoes } from "@/shared/ui/notificacoes/Notificacoes";
 import { FalhaRequisicao, mutacaoJson } from "@/shared/http/cliente";
 import { dataCivil, dataValida, menorDeIdade } from "@/modules/pacientes/domain/datas";
 import { ArquivosHistorico } from "./arquivos-historico";
+import { ResumoPaciente } from "./resumo-paciente";
 import { Vinculos } from "./vinculos";
 import { Complementos } from "./complementos";
 import { CamposResponsavel, CamposExcecao, responsavelVazio } from "./campos-apoio";
@@ -41,8 +43,6 @@ function telefoneBr(s: string | null) {
     ? prefixo + nacional.replace(/(\d{2})(\d{4,5})(\d{4})/, "($1) $2-$3")
     : s;
 }
-const cpfBr = (s: string | null) =>
-  s ? s.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4") : "Não informado";
 function iniciais(nome: string) {
   const partes = nome.trim().split(/\s+/).filter(Boolean);
   return [partes[0]?.[0], partes.length > 1 ? partes.at(-1)?.[0] : undefined]
@@ -72,6 +72,7 @@ export function Pacientes({
   podeAutorizarExcecao = false,
   abrirNovo = false,
   pacienteInicial,
+  proximos = null,
   podeAgendar = false,
   podeAtendimentos = false,
   podeArquivos = false,
@@ -84,6 +85,7 @@ export function Pacientes({
   podeAutorizarExcecao?: boolean;
   abrirNovo?: boolean;
   pacienteInicial?: PacienteDetalhe;
+  proximos?: ProximosAtendimentos | null;
   podeAgendar?: boolean;
   podeAtendimentos?: boolean;
   podeArquivos?: boolean;
@@ -656,43 +658,11 @@ export function Pacientes({
                   </p>
                 )}
                 {aba === "resumo" && (
-                  <dl className="dados-paciente">
-                    <dt>Nome completo</dt>
-                    <dd>{paciente.nome}</dd>
-                    <dt>Nome social</dt>
-                    <dd>{paciente.nomeSocial || "Não informado"}</dd>
-                    <dt>Nascimento</dt>
-                    <dd>{dataBr(paciente.nascimento)}</dd>
-                    <dt>CPF</dt>
-                    <dd>{cpfBr(paciente.documento)}</dd>
-                    <dt>Telefone</dt>
-                    <dd>{telefoneBr(paciente.telefone)}</dd>
-                    <dt>E-mail</dt>
-                    <dd>
-                      {paciente.email ? (
-                        <>
-                          {paciente.email.split("@")[0]}
-                          <wbr />@{paciente.email.split("@")[1]}
-                        </>
-                      ) : (
-                        "Não informado"
-                      )}
-                    </dd>
-                    <dt>Endereço</dt>
-                    <dd>
-                      {[
-                        paciente.logradouro,
-                        paciente.numero,
-                        paciente.complemento,
-                        paciente.bairro,
-                        paciente.cidade,
-                        paciente.uf,
-                        paciente.cep,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ") || "Não informado"}
-                    </dd>
-                  </dl>
+                  <ResumoPaciente
+                    paciente={paciente}
+                    proximos={proximos}
+                    podeAgendar={podeAgendar}
+                  />
                 )}
                 {aba === "resumo" && podeEditar && !ehAnonimizado(paciente) && (
                   <div className="acoes-paciente">

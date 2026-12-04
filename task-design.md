@@ -228,10 +228,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Informações mostradas têm fonte identificável e não usam datas ou sessões fictícias.
-- [ ] Próximos atendimentos indicam data/hora no fuso da clínica, profissional e status permitidos.
-- [ ] Estado sem sessões orienta a próxima ação disponível.
-- [ ] Dados sensíveis não entram em HTML de perfil sem permissão.
+- [x] Informações mostradas têm fonte identificável e não usam datas ou sessões fictícias.
+- [x] Próximos atendimentos indicam data/hora no fuso da clínica, profissional e status permitidos.
+- [x] Estado sem sessões orienta a próxima ação disponível.
+- [x] Dados sensíveis não entram em HTML de perfil sem permissão.
 
 **Dependências:** D-2.4a.
 

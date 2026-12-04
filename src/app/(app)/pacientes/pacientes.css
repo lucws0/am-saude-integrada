@@ -375,6 +375,83 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+.grade-resumo-paciente {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.cartao-resumo-paciente {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--superficie);
+}
+.cartao-resumo-paciente h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.origem-resumo-paciente {
+  margin: 0.5rem 0 0;
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.cartao-resumo-paciente .dados-paciente {
+  margin-block: 1.25rem 0;
+}
+.lista-proximos-paciente {
+  display: grid;
+  gap: 0;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lista-proximos-paciente li {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  padding-block: 0.9rem;
+  border-top: 1px solid var(--borda);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.lista-proximos-paciente li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.lista-proximos-paciente li span:not(.ui-selo) {
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+}
+.topo-proximo-paciente {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.topo-proximo-paciente time {
+  font-weight: 650;
+}
+.vazio-proximos-paciente {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  line-height: 1.5;
+}
+.vazio-proximos-paciente p {
+  margin: 0;
+}
+.vazio-proximos-paciente a {
+  color: var(--destaque);
+  justify-self: start;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+}
 .acoes-paciente {
   display: flex;
   gap: 0.75rem;

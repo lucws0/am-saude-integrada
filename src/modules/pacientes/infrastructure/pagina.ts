@@ -10,6 +10,7 @@ import {
 import { AcessoNegado } from "../../../shared/auth/policies/erros";
 import { definirEscopo } from "../../../shared/auth/policies/matriz";
 import { criarGestaoPacientes } from "../application/pacientes";
+import { criarConsultaProximosAtendimentos } from "../application/proximos-atendimentos";
 export async function podeAcessarPacientes(ator: Solicitante) {
   try {
     await obterBanco().$transaction((tx) =>
@@ -78,4 +79,13 @@ export async function carregarDetalhePaciente(ator: Solicitante, id: string) {
     };
   });
   return { paciente, ...permissoes, ...abas };
+}
+
+export async function carregarProximosAtendimentos(ator: Solicitante, pacienteId: string) {
+  try {
+    return await criarConsultaProximosAtendimentos(obterBanco()).listar(ator, pacienteId);
+  } catch (e) {
+    if (e instanceof AcessoNegado) notFound();
+    throw e;
+  }
 }

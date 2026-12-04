@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { exigirIdentidade } from "@/shared/auth/pagina";
-import { carregarDetalhePaciente } from "@/modules/pacientes/infrastructure/pagina";
+import {
+  carregarDetalhePaciente,
+  carregarProximosAtendimentos,
+} from "@/modules/pacientes/infrastructure/pagina";
 import { Pacientes } from "../pacientes";
 import "@/app/login/acesso.css";
 import "../pacientes.css";
@@ -36,6 +39,8 @@ export default async function PaginaDetalhePaciente({
     ...(abas.podeFinanceiro ? ["financeiro"] : []),
   ];
   if (!permitidas.includes(aba)) redirect(`/pacientes/${id}?aba=resumo`);
+  const proximos =
+    aba === "resumo" && abas.podeAtendimentos ? await carregarProximosAtendimentos(ator, id) : null;
 
   return (
     <div className="pagina-pacientes">
@@ -49,6 +54,7 @@ export default async function PaginaDetalhePaciente({
           key={paciente.id}
           inicial={{ pacientes: [], proximo: null }}
           pacienteInicial={paciente}
+          proximos={proximos}
           podeEditar={podeEditar}
           {...abas}
           aba={aba as "resumo" | "atendimentos" | "arquivos" | "prontuario" | "financeiro"}
