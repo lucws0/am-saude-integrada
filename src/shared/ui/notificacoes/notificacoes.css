@@ -74,7 +74,7 @@
 }
 .notificacao--sucesso .notificacao-marca {
   background: var(--sucesso);
-  color: #fff;
+  color: var(--sobre-destaque);
 }
 .notificacao--aviso {
   border-left-color: var(--aviso);
@@ -82,7 +82,7 @@
 }
 .notificacao--aviso .notificacao-marca {
   background: var(--aviso);
-  color: #fff;
+  color: var(--sobre-destaque);
 }
 .notificacao--erro {
   border-left-color: var(--perigo);
@@ -90,7 +90,7 @@
 }
 .notificacao--erro .notificacao-marca {
   background: var(--perigo);
-  color: #fff;
+  color: var(--sobre-destaque);
 }
 @keyframes notificacao-entrar {
   from {

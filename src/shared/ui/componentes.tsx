@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   useEffect,
   useId,
@@ -27,6 +28,87 @@ export function Botao({
 
 export function Selo({ tom = "neutro", children }: { tom?: Tom; children: ReactNode }) {
   return <span className={`ui-selo ui-tom--${tom}`}>{children}</span>;
+}
+
+export function AbasSelecao<T extends string>({
+  rotulo,
+  itens,
+  valor,
+  aoSelecionar,
+  desabilitado = false,
+  className = "",
+}: {
+  rotulo: string;
+  itens: readonly { valor: T; titulo: string }[];
+  valor: T;
+  aoSelecionar: (valor: T) => void;
+  desabilitado?: boolean;
+  className?: string;
+}) {
+  return (
+    <div className={`ui-abas ${className}`} role="group" aria-label={rotulo}>
+      {itens.map((item) => (
+        <button
+          key={item.valor}
+          className="ui-aba"
+          type="button"
+          aria-pressed={valor === item.valor}
+          disabled={desabilitado}
+          onClick={() => aoSelecionar(item.valor)}
+        >
+          {item.titulo}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function AbasNavegacao({
+  rotulo,
+  itens,
+  atual,
+  className = "",
+}: {
+  rotulo: string;
+  itens: readonly { href: string; titulo: string }[];
+  atual: string;
+  className?: string;
+}) {
+  return (
+    <nav className={`ui-abas ${className}`} aria-label={rotulo}>
+      {itens.map((item) => (
+        <Link
+          key={item.href}
+          className="ui-aba"
+          href={item.href}
+          prefetch={false}
+          aria-current={atual === item.href ? "page" : undefined}
+        >
+          {item.titulo}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+export function CabecalhoSecao({
+  titulo,
+  descricao,
+  acao,
+}: {
+  titulo: string;
+  descricao?: string;
+  acao?: ReactNode;
+}) {
+  return (
+    <header className="ui-cabecalho-secao">
+      <div>
+        <h2>{titulo}</h2>
+        {descricao && <p>{descricao}</p>}
+      </div>
+      {acao && <div className="ui-cabecalho-secao-acao">{acao}</div>}
+    </header>
+  );
 }
 
 export function EstadoTela({

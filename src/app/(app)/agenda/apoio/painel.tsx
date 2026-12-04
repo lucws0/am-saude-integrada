@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { Botao } from "@/shared/ui/componentes";
+import { AbasSelecao } from "@/shared/ui/componentes";
 import type { carregarApoioAgenda } from "@/modules/agenda/infrastructure/pagina";
 import { Bloqueios } from "./bloqueios";
 import { Espera } from "./espera";
@@ -19,28 +19,19 @@ export function ApoioAgenda({
   }
   return (
     <div className="apoio-agenda">
-      <nav className="abas-apoio" aria-label="Organização da agenda">
-        <Botao
-          aparencia={aba === "bloqueios" ? "primario" : "secundario"}
-          aria-pressed={aba === "bloqueios"}
-          onClick={() => {
-            setAba("bloqueios");
-            setSucesso("");
-          }}
-        >
-          Bloqueios
-        </Botao>
-        <Botao
-          aparencia={aba === "espera" ? "primario" : "secundario"}
-          aria-pressed={aba === "espera"}
-          onClick={() => {
-            setAba("espera");
-            setSucesso("");
-          }}
-        >
-          Lista de espera
-        </Botao>
-      </nav>
+      <AbasSelecao
+        className="abas-apoio"
+        rotulo="Organização da agenda"
+        itens={[
+          { valor: "bloqueios", titulo: "Bloqueios" },
+          { valor: "espera", titulo: "Lista de espera" },
+        ]}
+        valor={aba}
+        aoSelecionar={(proximo) => {
+          setAba(proximo);
+          setSucesso("");
+        }}
+      />
       {sucesso && (
         <p className="feedback-apoio" role="status" ref={mensagem} tabIndex={-1}>
           {sucesso} <Link href="/agenda">Consultar agenda</Link>

@@ -152,10 +152,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Abas indicam seção atual e têm semântica adequada a navegação ou troca de painel.
-- [ ] Componentes têm estados hover, foco, disabled, erro e carregamento coerentes.
-- [ ] Nenhuma regra global quebra controles de Agenda, Pacientes ou Financeiro.
-- [ ] Variantes podem ser usadas em pelo menos duas telas sem copiar CSS.
+- [x] Abas indicam seção atual e têm semântica adequada a navegação ou troca de painel.
+- [x] Componentes têm estados hover, foco, disabled, erro e carregamento coerentes.
+- [x] Nenhuma regra global quebra controles de Agenda, Pacientes ou Financeiro.
+- [x] Variantes podem ser usadas em pelo menos duas telas sem copiar CSS.
 
 **Dependências:** D-1.1.
 

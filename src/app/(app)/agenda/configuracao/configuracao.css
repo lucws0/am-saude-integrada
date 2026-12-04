@@ -2,9 +2,6 @@
   margin-top: 2rem;
 }
 .abas-config {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
   margin-bottom: 1.5rem;
 }
 .config-agenda .titulo-apoio {

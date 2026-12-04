@@ -12,7 +12,7 @@ import {
 } from "@/modules/agenda/domain/configuracao";
 import { dataCivil } from "@/modules/pacientes/domain/datas";
 import { mutacaoJson } from "@/shared/http/cliente";
-import { Botao, Selo } from "@/shared/ui/componentes";
+import { AbasSelecao, Botao, Selo } from "@/shared/ui/componentes";
 import { useNotificacoes } from "@/shared/ui/notificacoes/Notificacoes";
 type Tipo = "servico" | "sala" | "profissional";
 type Item = PaginaConfiguracao["itens"][number];
@@ -175,19 +175,17 @@ export function Configuracao({ inicial }: { inicial: PaginaConfiguracao }) {
   const bloqueado = ocupado || Boolean(editor);
   return (
     <div className="config-agenda">
-      <div className="abas-config" role="group" aria-label="Cadastros da agenda">
-        {(["servico", "sala", "profissional"] as const).map((t) => (
-          <Botao
-            key={t}
-            aparencia={tipo === t ? "primario" : "secundario"}
-            aria-pressed={tipo === t}
-            disabled={bloqueado}
-            onClick={() => listar(t)}
-          >
-            {titulos[t]}
-          </Botao>
-        ))}
-      </div>
+      <AbasSelecao
+        className="abas-config"
+        rotulo="Cadastros da agenda"
+        itens={(["servico", "sala", "profissional"] as const).map((t) => ({
+          valor: t,
+          titulo: titulos[t],
+        }))}
+        valor={tipo}
+        desabilitado={bloqueado}
+        aoSelecionar={(proximo) => void listar(proximo)}
+      />
       {!pagina.podeEditar && (
         <p className="vazio-apoio">
           Consulta conforme seu perfil. A administração mantém estes cadastros.
