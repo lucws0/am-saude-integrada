@@ -23,6 +23,8 @@ const estados: Record<string, string> = {
   falhou: "Não foi possível preparar",
   expirado: "Arquivo expirado",
 };
+const dataLocal = (valor: string) =>
+  `${valor.slice(8, 10)}/${valor.slice(5, 7)}/${valor.slice(0, 4)}`;
 const api = "/api/relatorios/fila";
 function chave() {
   const b = crypto.getRandomValues(new Uint8Array(16));
@@ -150,8 +152,9 @@ export function PainelFila({
     }
   }
   return (
-    <section className="painel-precos painel-dashboard" aria-busy={ocupado}>
+    <section className="painel-precos painel-dashboard fila-relatorios" aria-busy={ocupado}>
       <form
+        id="solicitar-relatorio-fila"
         onSubmit={(e) => {
           e.preventDefault();
           void executar("solicitar");
@@ -223,20 +226,40 @@ export function PainelFila({
       {itens?.length === 0 && (
         <p>Nenhuma solicitação disponível. Use o formulário acima para preparar um relatório.</p>
       )}
-      <ul aria-label="Relatórios solicitados">
+      <ul className="lista-fila-relatorios" aria-label="Relatórios solicitados">
         {itens?.map((item) => (
-          <li key={item.id} style={{ marginBlock: "1rem", overflowWrap: "anywhere" }}>
-            <strong>
-              {tipos[item.tipo]} · {item.formato.toUpperCase()}
-            </strong>
+          <li key={item.id}>
+            <div className="cabecalho-item-fila">
+              <strong>
+                {tipos[item.tipo]} · {item.formato.toUpperCase()}
+              </strong>
+              <span className={`estado-fila estado-fila--${item.estado}`}>
+                {estados[item.estado] ?? "Indisponível"}
+              </span>
+            </div>
             <p>
-              {item.inicio} a {item.fim} · {estados[item.estado] ?? "Indisponível"}
+              Período: {dataLocal(item.inicio)} a {dataLocal(item.fim)}
+            </p>
+            <p>
+              Solicitado em{" "}
+              {new Date(item.criadoEm).toLocaleString("pt-BR", { timeZone: inicial.fusoHorario })} (
+              {inicial.fusoHorario})
             </p>
             {item.expiraEm && (
               <p>
-                Disponível até{" "}
+                {item.estado === "pronto"
+                  ? "Download disponível até"
+                  : item.estado === "expirado"
+                    ? "Prazo encerrado em"
+                    : "Prazo da solicitação até"}{" "}
                 {new Date(item.expiraEm).toLocaleString("pt-BR", { timeZone: inicial.fusoHorario })}{" "}
                 ({inicial.fusoHorario})
+              </p>
+            )}
+            {(item.estado === "pendente" || item.estado === "processando") && (
+              <p>
+                O arquivo ainda não está disponível. Use “Atualizar andamento” para conferir
+                novamente.
               </p>
             )}
             {item.estado === "pronto" && (
@@ -249,7 +272,16 @@ export function PainelFila({
               </button>
             )}
             {item.estado === "falhou" && (
-              <p>Confira os filtros e seu acesso antes de fazer uma nova solicitação.</p>
+              <p>
+                Confira os filtros e seu acesso.{" "}
+                <a href="#solicitar-relatorio-fila">Faça uma nova solicitação</a>.
+              </p>
+            )}
+            {item.estado === "expirado" && (
+              <p>
+                O prazo deste arquivo terminou.{" "}
+                <a href="#solicitar-relatorio-fila">Solicite um novo relatório</a>.
+              </p>
             )}
           </li>
         ))}

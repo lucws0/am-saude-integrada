@@ -485,10 +485,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Cada relatório mostra tipo, período, estado e ação autorizada.
-- [ ] Estado em processamento não parece download concluído.
-- [ ] Erros e expiração têm orientação objetiva.
-- [ ] Acesso e conteúdo continuam limitados pelo perfil.
+- [x] Cada relatório mostra tipo, período, estado e ação autorizada.
+- [x] Estado em processamento não parece download concluído.
+- [x] Erros e expiração têm orientação objetiva.
+- [x] Acesso e conteúdo continuam limitados pelo perfil.
 
 **Dependências:** D-3.6.
 
