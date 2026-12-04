@@ -79,8 +79,15 @@
 .rp-valores {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--espaco-5);
+  gap: var(--espaco-3);
   margin-block: var(--espaco-5);
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie);
+}
+.rp-valores > div {
+  min-width: 0;
 }
 .painel-repasses dt {
   color: var(--texto-secundario);
@@ -88,6 +95,7 @@
 .painel-repasses dd {
   margin: 0;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 .rp-valores dd {
   font-size: 1.4rem;
@@ -95,7 +103,21 @@
 }
 .rp-movimento {
   border-inline-start: 3px solid var(--destaque);
-  padding-inline-start: var(--espaco-3);
+  padding: var(--espaco-3);
+  background: var(--destaque-suave);
+  border-radius: var(--raio-pequeno);
+}
+.rp-valor-lista {
+  display: grid;
+  gap: var(--espaco-1);
+}
+.rp-valor-lista small {
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+}
+.rp-valor-lista strong {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 .rp-restricoes,
 .rp-ajuste-negativo {
@@ -136,6 +158,13 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--espaco-4);
+  padding: var(--espaco-3);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie);
+}
+.rp-historico dl > div {
+  min-width: 0;
 }
 .rp-erro {
   padding: var(--espaco-4);

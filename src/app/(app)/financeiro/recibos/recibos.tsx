@@ -332,6 +332,7 @@ export function PainelRecibos({ inicial }: { inicial: InicialRecibos }) {
           {documentoId && reciboId && (
             <p>
               <a
+                className="ui-botao ui-botao--primario recibos-download"
                 href={`/api/financeiro/recibos/${reciboId}/pdf?${new URLSearchParams({ expectedUserId: inicial.usuarioId })}`}
               >
                 Baixar PDF · PRÉVIA INTERNA

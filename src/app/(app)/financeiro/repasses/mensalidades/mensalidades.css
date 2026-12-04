@@ -3,11 +3,11 @@
   width: 100%;
   min-width: 0;
   min-height: 44px;
-  border: 1px solid var(--borda);
+  border: 1px solid var(--borda-controle);
   border-radius: var(--raio-pequeno);
   padding: 0.65rem;
-  background: var(--superficie, #fff);
-  color: inherit;
+  background: var(--superficie-elevada);
+  color: var(--texto);
   font: inherit;
 }
 .mensal-painel label {
@@ -66,11 +66,12 @@
   min-height: 44px;
 }
 .mensal-painel :focus-visible {
-  outline: 3px solid var(--primaria, #286a63);
+  outline: 3px solid var(--foco);
   outline-offset: 3px;
 }
 .mensal-painel .erro-form {
-  color: var(--erro, #9f2626);
+  color: var(--perigo);
+  background: var(--perigo-fundo);
   border-left: 3px solid currentColor;
   padding: 0.8rem;
 }

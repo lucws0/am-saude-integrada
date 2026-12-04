@@ -320,10 +320,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Apuração e valor líquido continuam distinguíveis visualmente.
-- [ ] Download e conferência de recibos permanecem encontráveis.
-- [ ] Profissional vê somente os repasses autorizados.
-- [ ] Lint e typecheck passam nas rotas alteradas.
+- [x] Apuração e valor líquido continuam distinguíveis visualmente.
+- [x] Download e conferência de recibos permanecem encontráveis.
+- [x] Profissional vê somente os repasses autorizados.
+- [x] Lint e typecheck passam nas rotas alteradas.
 
 **Dependências:** D-1.4.
 

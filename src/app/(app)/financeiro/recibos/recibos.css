@@ -10,7 +10,7 @@
   min-width: 0;
   padding: var(--espaco-5);
   border: 1px solid var(--borda);
-  border-radius: var(--raio-pequeno);
+  border-radius: var(--raio-medio);
   background: var(--superficie-elevada);
 }
 .painel-recibos form,
@@ -64,6 +64,25 @@
 .painel-recibos a:focus-visible {
   outline: 3px solid var(--foco);
   outline-offset: 3px;
+}
+.painel-recibos .recibos-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: 44px;
+  white-space: normal;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 40rem) {
+  .painel-recibos section {
+    padding: var(--espaco-4);
+  }
+  .painel-recibos .recibos-download {
+    width: 100%;
+  }
 }
 @media (min-width: 768px) {
   .recibos-campos {

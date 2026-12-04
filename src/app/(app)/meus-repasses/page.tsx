@@ -3,6 +3,7 @@ import { exigirRepasseProprio } from "@/modules/financeiro/infrastructure/repass
 import { MeusRepasses } from "./meus-repasses";
 import "@/app/login/acesso.css";
 import "../pacientes/pacientes.css";
+import "../financeiro/rotina.css";
 import "../financeiro/repasses/repasses.css";
 import "./meus-repasses.css";
 export const dynamic = "force-dynamic";
@@ -14,13 +15,15 @@ export default async function Pagina() {
   const ator = await exigirIdentidade(),
     { profissionalId, fusoHorario } = await exigirRepasseProprio(ator);
   return (
-    <div className="pagina-pacientes pagina-repasses">
+    <div className="pagina-pacientes pagina-financeira pagina-repasses">
       <main id="conteudo" tabIndex={-1}>
-        <p className="especialidades">Área do profissional · Consulta financeira</p>
-        <h1>Meus repasses</h1>
-        <p className="intro-pacientes">
-          Acompanhe seu saldo apurado e os pagamentos registrados pela clínica.
-        </p>
+        <header className="cabecalho-financeiro">
+          <p className="especialidades">Área do profissional · Consulta financeira</p>
+          <h1>Meus repasses</h1>
+          <p className="intro-pacientes">
+            Acompanhe seu saldo apurado e os pagamentos registrados pela clínica.
+          </p>
+        </header>
         <MeusRepasses
           key={`${ator.id}:${profissionalId}`}
           usuarioId={ator.id}

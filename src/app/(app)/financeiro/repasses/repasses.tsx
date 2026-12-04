@@ -399,7 +399,10 @@ export function PainelRepasses({ usuarioId, fuso }: { usuarioId: string; fuso: s
                           <p>
                             Vence em {dataCivil(c.vencimento)} · Referência {c.id.slice(0, 8)}
                           </p>
-                          <strong>{moeda(c.liquidoCentavos)}</strong>
+                          <span className="rp-valor-lista">
+                            <small>Valor líquido da cobrança</small>
+                            <strong>{moeda(c.liquidoCentavos)}</strong>
+                          </span>
                         </div>
                         <Botao
                           id={`cobranca-${c.id}`}
