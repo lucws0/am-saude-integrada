@@ -305,10 +305,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Saldo, cobertura, competência e preço têm rótulo e unidade explícitos.
-- [ ] Ações existentes e mensagens de erro permanecem acessíveis.
-- [ ] Tabelas não cortam valores no mobile.
-- [ ] Lint e typecheck passam nas rotas alteradas.
+- [x] Saldo, cobertura, competência e preço têm rótulo e unidade explícitos.
+- [x] Ações existentes e mensagens de erro permanecem acessíveis.
+- [x] Tabelas não cortam valores no mobile.
+- [x] Lint e typecheck passam nas rotas alteradas.
 
 **Dependências:** D-1.4.
 

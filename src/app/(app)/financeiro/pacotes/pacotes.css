@@ -135,9 +135,14 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--espaco-4);
-  padding-block: var(--espaco-4);
-  border-block: 1px solid var(--borda);
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie);
   margin: 0;
+}
+.pacotes-saldos > div {
+  min-width: 0;
 }
 .pacotes-saldos dt {
   font-size: var(--texto-pequeno);
@@ -147,6 +152,37 @@
   font-size: 1.8rem;
   font-weight: 700;
   margin: var(--espaco-2) 0 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.pacotes-saldos dd span {
+  font: 500 var(--texto-pequeno)/1.4 var(--fonte-corpo);
+  color: var(--texto-secundario);
+}
+.pacotes-valores {
+  display: grid;
+  gap: var(--espaco-3);
+  margin-block: var(--espaco-4);
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie);
+}
+.pacotes-valores > div {
+  min-width: 0;
+}
+.pacotes-valores dt {
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+}
+.pacotes-valores dd {
+  margin: var(--espaco-1) 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.pacotes-valores > div:last-child dd {
+  font-size: 1.2rem;
 }
 .pacotes-historico {
   padding-inline-start: var(--espaco-5);
@@ -185,6 +221,9 @@
   .pacotes-saldos {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+  .pacotes-valores {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 @media (min-width: 1024px) {
   .pacotes-grade {
@@ -197,6 +236,9 @@
   }
   .painel-pacotes .editor-precos {
     padding: var(--espaco-4);
+  }
+  .pacotes-saldos {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

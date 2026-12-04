@@ -5,3 +5,34 @@
 .painel-mensalidades .pacotes-lista :is(strong, span) {
   width: 100%;
 }
+.mensalidade-competencia {
+  display: grid;
+  gap: var(--espaco-3);
+  margin-block: var(--espaco-4);
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--superficie);
+}
+.mensalidade-competencia > div {
+  min-width: 0;
+}
+.mensalidade-competencia dt {
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+}
+.mensalidade-competencia dd {
+  margin: var(--espaco-1) 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.ajuda-mensalidade {
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+}
+@media (min-width: 640px) {
+  .mensalidade-competencia {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

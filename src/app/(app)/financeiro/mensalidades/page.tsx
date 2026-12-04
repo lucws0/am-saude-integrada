@@ -6,6 +6,7 @@ import "@/app/login/acesso.css";
 import "../../pacientes/pacientes.css";
 import "../precos/precos.css";
 import "../pacotes/pacotes.css";
+import "../rotina.css";
 import "./mensalidades.css";
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -15,7 +16,7 @@ export const metadata = {
 export default async function Pagina() {
   const inicial = await carregarMensalidades(await exigirIdentidade());
   return (
-    <div className="pagina-pacientes pagina-pacotes">
+    <div className="pagina-pacientes pagina-financeira pagina-pacotes">
       <main id="conteudo" tabIndex={-1}>
         <nav className="acoes-pagina" aria-label="Atalhos da página">
           <Link data-sair-mensalidades href="/acesso">
@@ -28,11 +29,13 @@ export default async function Pagina() {
             Cobranças
           </Link>
         </nav>
-        <p className="especialidades">Psicoterapia por mês</p>
-        <h1>Mensalidades</h1>
-        <p className="intro-pacientes">
-          Cadastre as condições mensais e acompanhe a vigência de cada contrato.
-        </p>
+        <header className="cabecalho-financeiro">
+          <p className="especialidades">Psicoterapia por mês</p>
+          <h1>Mensalidades</h1>
+          <p className="intro-pacientes">
+            Cadastre as condições mensais e acompanhe a vigência de cada contrato.
+          </p>
+        </header>
         <PainelMensalidades inicial={inicial} />
       </main>
     </div>

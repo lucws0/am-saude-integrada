@@ -40,6 +40,11 @@ type Movimento = {
   chavePedido: string;
 };
 const civil = (d: string) => d.split("-").reverse().join("/");
+const contarSessoes = (quantidade: number) => (
+  <>
+    {quantidade} <span>{quantidade === 1 ? "sessão" : "sessões"}</span>
+  </>
+);
 const isoCivil = (d: string) => d.split("/").reverse().join("-");
 const digitarData = (s: string) =>
   s
@@ -737,7 +742,8 @@ export function PainelPacotes({ inicial }: { inicial: InicialPacotes }) {
                 {profissionais.itens.find((p) => p.id === profissional)?.nome}
               </p>
               <p>
-                {proposta.dados.quantidade} sessões × {formatarCentavos(proposta.unitario)}
+                {proposta.dados.quantidade} {proposta.dados.quantidade === 1 ? "sessão" : "sessões"}{" "}
+                × {formatarCentavos(proposta.unitario)}
               </p>
               <p className="pacotes-total">{formatarCentavos(proposta.total)}</p>
               <p>
@@ -805,7 +811,7 @@ export function PainelPacotes({ inicial }: { inicial: InicialPacotes }) {
                   type="button"
                   disabled={ocupado || negado || movIncerto}
                   aria-current={detalhe?.id === p.id ? "true" : undefined}
-                  aria-label={`Consultar pacote de ${p.pacienteNome} — ${p.quantidade} sessões`}
+                  aria-label={`Consultar pacote de ${p.pacienteNome} — ${p.quantidade} ${p.quantidade === 1 ? "sessão" : "sessões"}`}
                   onClick={() => selecionar(p.id)}
                 >
                   <strong>{p.pacienteNome}</strong>
@@ -813,7 +819,8 @@ export function PainelPacotes({ inicial }: { inicial: InicialPacotes }) {
                     {p.servicoNome} · {p.profissionalNome}
                   </span>
                   <span>
-                    {p.quantidade} sessões contratadas ·{" "}
+                    {p.quantidade}{" "}
+                    {p.quantidade === 1 ? "sessão contratada" : "sessões contratadas"} ·{" "}
                     {p.validadeAte ? `até ${civil(p.validadeAte)}` : "sem vencimento contratado"}
                   </span>
                 </button>
@@ -847,7 +854,9 @@ export function PainelPacotes({ inicial }: { inicial: InicialPacotes }) {
                 Saldo de {nomeSelecionado}
               </h2>
               <p>
-                {detalhe.quantidade} sessões contratadas · validade de {civil(detalhe.iniciaEm)}{" "}
+                {detalhe.quantidade}{" "}
+                {detalhe.quantidade === 1 ? "sessão contratada" : "sessões contratadas"} · validade
+                de {civil(detalhe.iniciaEm)}{" "}
                 {detalhe.validadeAte
                   ? `até ${civil(detalhe.validadeAte)}`
                   : "sem vencimento contratado"}
@@ -858,32 +867,43 @@ export function PainelPacotes({ inicial }: { inicial: InicialPacotes }) {
           <dl className="pacotes-saldos">
             <div>
               <dt>Créditos concedidos</dt>
-              <dd>{detalhe.unidades.creditos}</dd>
+              <dd>{contarSessoes(detalhe.unidades.creditos)}</dd>
             </div>
             <div>
               <dt>Livres para reserva</dt>
-              <dd>{detalhe.unidades.estado === "ativo" ? detalhe.unidades.livres : 0}</dd>
+              <dd>
+                {contarSessoes(detalhe.unidades.estado === "ativo" ? detalhe.unidades.livres : 0)}
+              </dd>
             </div>
             <div>
               <dt>Reservadas</dt>
-              <dd>{detalhe.unidades.reservadas}</dd>
+              <dd>{contarSessoes(detalhe.unidades.reservadas)}</dd>
             </div>
             <div>
               <dt>Consumidas</dt>
-              <dd>{detalhe.unidades.consumidas}</dd>
+              <dd>{contarSessoes(detalhe.unidades.consumidas)}</dd>
             </div>
             {detalhe.unidades.estado === "encerrado" && (
               <div>
                 <dt>Encerradas</dt>
-                <dd>{detalhe.unidades.unidadesEncerradas}</dd>
+                <dd>{contarSessoes(detalhe.unidades.unidadesEncerradas)}</dd>
               </div>
             )}
           </dl>
-          <p>
-            Total original da venda: <strong>{formatarCentavos(detalhe.valorTotalCentavos)}</strong>{" "}
-            · recebido: {formatarCentavos(detalhe.recebidoCentavos)} · a receber:{" "}
-            {formatarCentavos(detalhe.saldoCentavos)}
-          </p>
+          <dl className="pacotes-valores">
+            <div>
+              <dt>Total original da venda</dt>
+              <dd>{formatarCentavos(detalhe.valorTotalCentavos)}</dd>
+            </div>
+            <div>
+              <dt>Recebido</dt>
+              <dd>{formatarCentavos(detalhe.recebidoCentavos)}</dd>
+            </div>
+            <div>
+              <dt>Saldo a receber</dt>
+              <dd>{formatarCentavos(detalhe.saldoCentavos)}</dd>
+            </div>
+          </dl>
           <p>
             Crédito:{" "}
             {detalhe.unidades.estado === "ativo"

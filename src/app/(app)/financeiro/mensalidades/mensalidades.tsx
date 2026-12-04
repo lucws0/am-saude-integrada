@@ -655,9 +655,8 @@ export function PainelMensalidades({ inicial }: { inicial: InicialMensalidades }
                     <span>
                       {c.servicoNome} · {c.profissionalNome}
                     </span>
-                    <span>
-                      {formatarCentavos(c.valorMensalCentavos)} por mês · {estados[c.estado]}
-                    </span>
+                    <span>Mensalidade: {formatarCentavos(c.valorMensalCentavos)} por mês</span>
+                    <span>Situação: {estados[c.estado]}</span>
                   </Botao>
                 </li>
               ))}
@@ -727,12 +726,25 @@ export function PainelMensalidades({ inicial }: { inicial: InicialMensalidades }
           )}
           <h3>Primeira competência prevista</h3>
           {detalhe.competenciaPrevista ? (
-            <p>
-              {mesCivil(detalhe.competenciaPrevista.iniciaEm)} ·{" "}
-              {formatarCentavos(detalhe.competenciaPrevista.valorCentavos)} · vencimento{" "}
-              {civil(detalhe.competenciaPrevista.vencimento)}. Previsão contratual; não comprova
-              emissão ou pagamento.
-            </p>
+            <>
+              <dl className="mensalidade-competencia">
+                <div>
+                  <dt>Competência prevista</dt>
+                  <dd>{mesCivil(detalhe.competenciaPrevista.iniciaEm)}</dd>
+                </div>
+                <div>
+                  <dt>Valor previsto</dt>
+                  <dd>{formatarCentavos(detalhe.competenciaPrevista.valorCentavos)}</dd>
+                </div>
+                <div>
+                  <dt>Vencimento previsto</dt>
+                  <dd>{civil(detalhe.competenciaPrevista.vencimento)}</dd>
+                </div>
+              </dl>
+              <p className="ajuda-mensalidade">
+                Previsão contratual; não comprova emissão ou pagamento.
+              </p>
+            </>
           ) : (
             <p>Nenhuma competência coberta após o cancelamento anterior ao início.</p>
           )}

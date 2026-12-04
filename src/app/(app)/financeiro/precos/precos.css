@@ -127,7 +127,14 @@
 .valor-preco {
   font-size: 1.6rem;
   font-weight: 700;
-  margin-block: var(--espaco-3);
+  margin-block: var(--espaco-1) var(--espaco-3);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.rotulo-valor-preco {
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+  margin: var(--espaco-3) 0 0;
 }
 .situacao-preco {
   padding: var(--espaco-1) var(--espaco-2);

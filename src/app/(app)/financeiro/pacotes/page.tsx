@@ -5,6 +5,7 @@ import { PainelPacotes } from "./pacotes";
 import "@/app/login/acesso.css";
 import "../../pacientes/pacientes.css";
 import "../precos/precos.css";
+import "../rotina.css";
 import "./pacotes.css";
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -14,7 +15,7 @@ export const metadata = {
 export default async function Pagina() {
   const inicial = await carregarPacotes(await exigirIdentidade());
   return (
-    <div className="pagina-pacientes pagina-pacotes">
+    <div className="pagina-pacientes pagina-financeira pagina-pacotes">
       <main id="conteudo" tabIndex={-1}>
         <nav className="acoes-pagina" aria-label="Atalhos da página">
           <Link data-sair-pacotes href="/acesso">
@@ -27,11 +28,13 @@ export default async function Pagina() {
             Cobranças
           </Link>
         </nav>
-        <p className="especialidades">Sessões contratadas</p>
-        <h1>Pacotes</h1>
-        <p className="intro-pacientes">
-          Venda sessões em conjunto e acompanhe o crédito, as reservas e o uso de cada paciente.
-        </p>
+        <header className="cabecalho-financeiro">
+          <p className="especialidades">Sessões contratadas</p>
+          <h1>Pacotes</h1>
+          <p className="intro-pacientes">
+            Venda sessões em conjunto e acompanhe o crédito, as reservas e o uso de cada paciente.
+          </p>
+        </header>
         <PainelPacotes inicial={inicial} />
       </main>
     </div>

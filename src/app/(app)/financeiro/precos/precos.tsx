@@ -542,6 +542,7 @@ export function PainelPrecos({ inicial }: { inicial: InicialPrecos }) {
                           <h3>{r.profissionalNome ?? "Preço geral do serviço"}</h3>
                           <span className="situacao-preco">{situacao}</span>
                         </div>
+                        <p className="rotulo-valor-preco">Preço por sessão</p>
                         <p className="valor-preco">{formatarCentavos(r.valorCentavos)}</p>
                         <p>Repasse: {textoRepasse(r.repasse)}</p>
                         <p>
