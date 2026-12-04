@@ -1,0 +1,58 @@
+.pagina-operacoes-financeiras
+  :is(.painel-legado, .painel-automacao, .fluxo-liberacoes, .ressarcimentos) {
+  max-width: 72rem;
+  min-width: 0;
+  margin-top: var(--espaco-5);
+}
+.pagina-operacoes-financeiras
+  :is(.painel-legado, .painel-automacao, .fluxo-liberacoes, .ressarcimentos)
+  :is(section, form, fieldset, li, dl, dd) {
+  min-width: 0;
+}
+.pagina-operacoes-financeiras
+  :is(.painel-legado, .painel-automacao, .fluxo-liberacoes, .ressarcimentos)
+  :is(h2, h3, p, li, dd, label) {
+  overflow-wrap: anywhere;
+}
+.pagina-operacoes-financeiras
+  :is(.painel-legado, .painel-automacao, .fluxo-liberacoes, .ressarcimentos)
+  button {
+  max-width: 100%;
+  white-space: normal;
+}
+.pagina-operacoes-financeiras [role="status"]:empty {
+  display: none;
+}
+.pagina-operacoes-financeiras .operacao-sucesso[role="status"] {
+  color: var(--sucesso);
+  border-color: var(--sucesso);
+  background: var(--sucesso-fundo);
+}
+@media (max-width: 40rem) {
+  .pagina-operacoes-financeiras
+    :is(.painel-legado, .painel-automacao, .fluxo-liberacoes, .ressarcimentos) {
+    margin-top: var(--espaco-4);
+  }
+  .pagina-operacoes-financeiras
+    :is(.painel-legado, .painel-automacao, .fluxo-liberacoes, .ressarcimentos)
+    :is(form, fieldset, section)
+    > button,
+  .pagina-operacoes-financeiras
+    :is(.painel-legado, .painel-automacao, .fluxo-liberacoes, .ressarcimentos)
+    :is(.acoes-legado, .acoes-conciliacao)
+    > button {
+    width: 100%;
+  }
+  .pagina-operacoes-financeiras .painel-automacao :is(section, form),
+  .pagina-operacoes-financeiras .fluxo-liberacoes > :is(section, form),
+  .pagina-operacoes-financeiras .ressarcimentos section,
+  .pagina-operacoes-financeiras .ressarcimentos > details,
+  .pagina-operacoes-financeiras
+    :is(
+      .painel-legado .legado-resumo,
+      .painel-legado .cobranca-legado,
+      .painel-legado .conciliacao-legado
+    ) {
+    padding: var(--espaco-4);
+  }
+}

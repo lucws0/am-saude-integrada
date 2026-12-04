@@ -425,10 +425,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Ações sensíveis preservam resumo, justificativa e confirmação existentes.
-- [ ] Estados de erro/sucesso aparecem junto à operação correspondente.
-- [ ] Conteúdo cabe no mobile sem ocultar controles.
-- [ ] Lint, typecheck e testes pertinentes passam.
+- [x] Ações sensíveis preservam resumo, justificativa e confirmação existentes.
+- [x] Estados de erro/sucesso aparecem junto à operação correspondente.
+- [x] Conteúdo cabe no mobile sem ocultar controles.
+- [x] Lint, typecheck e testes pertinentes passam.
 
 **Dependências:** D-1.4, D-3.5.
 

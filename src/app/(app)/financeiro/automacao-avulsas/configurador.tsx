@@ -10,6 +10,8 @@ export function Configurador({ inicial, usuarioId }: { inicial: Lista; usuarioId
   const [lista, setLista] = useState(inicial),
     [conferencia, setConferencia] = useState<Conferencia | null>(null);
   const [mensagem, setMensagem] = useState(""),
+    [falhou, setFalhou] = useState(false),
+    [etapaMensagem, setEtapaMensagem] = useState<"salvar" | "lista" | "ativar">("salvar"),
     [ocupado, setOcupado] = useState(false),
     [pendente, setPendente] = useState<Pedido | null>(null);
   const trava = useRef(false);
@@ -18,6 +20,10 @@ export function Configurador({ inicial, usuarioId }: { inicial: Lista; usuarioId
     trava.current = true;
     setOcupado(true);
     setMensagem("");
+    setFalhou(false);
+    setEtapaMensagem(
+      pedido.acao === "salvar" ? "salvar" : pedido.acao === "conferir" ? "lista" : "ativar",
+    );
     setPendente(pedido);
     try {
       const resposta = await mutacaoJson<Conferencia>(
@@ -38,6 +44,7 @@ export function Configurador({ inicial, usuarioId }: { inicial: Lista; usuarioId
       const r = await fetch("/api/financeiro/automacao-avulsas", { cache: "no-store" });
       if (r.ok) setLista(await r.json());
     } catch (e) {
+      setFalhou(true);
       if (e instanceof FalhaRequisicao && e.status < 500) {
         setPendente(null);
         setConferencia(null);
@@ -50,6 +57,17 @@ export function Configurador({ inicial, usuarioId }: { inicial: Lista; usuarioId
       setOcupado(false);
     }
   }
+  const feedback = (ocupado || mensagem) && (
+    <p
+      role={falhou && !ocupado ? "alert" : "status"}
+      className={!falhou && mensagem ? "operacao-sucesso" : undefined}
+    >
+      {ocupado ? "Conferindo…" : mensagem}
+    </p>
+  );
+  const retentativa = pendente && !ocupado && (
+    <button onClick={() => void enviar(pendente)}>Reenviar o mesmo pedido</button>
+  );
   return (
     <>
       <section aria-labelledby="legado">
@@ -154,6 +172,12 @@ export function Configurador({ inicial, usuarioId }: { inicial: Lista; usuarioId
           <button type="submit">Registrar revisão</button>
         </fieldset>
       </form>
+      {etapaMensagem === "salvar" && (
+        <>
+          {feedback}
+          {retentativa}
+        </>
+      )}
       <section>
         <h2>Configurações recentes</h2>
         {!lista.configuracoes.length && <p>Nenhuma configuração registrada.</p>}
@@ -188,6 +212,9 @@ export function Configurador({ inicial, usuarioId }: { inicial: Lista; usuarioId
               trava.current = true;
               setOcupado(true);
               setConferencia(null);
+              setEtapaMensagem("lista");
+              setMensagem("");
+              setFalhou(false);
               try {
                 const r = await fetch(`/api/financeiro/automacao-avulsas?depois=${lista.proximo}`, {
                   cache: "no-store",
@@ -195,6 +222,7 @@ export function Configurador({ inicial, usuarioId }: { inicial: Lista; usuarioId
                 if (!r.ok) throw new Error("Consulta indisponível. Atualize a página.");
                 setLista(await r.json());
               } catch (e) {
+                setFalhou(true);
                 setMensagem(e instanceof Error ? e.message : "Consulta indisponível.");
               } finally {
                 trava.current = false;
@@ -204,6 +232,12 @@ export function Configurador({ inicial, usuarioId }: { inicial: Lista; usuarioId
           >
             Configurações anteriores
           </button>
+        )}
+        {etapaMensagem === "lista" && (
+          <>
+            {feedback}
+            {retentativa}
+          </>
         )}
       </section>
       {conferencia && (
@@ -269,13 +303,19 @@ export function Configurador({ inicial, usuarioId }: { inicial: Lista; usuarioId
           {!conferencia.elegivelAtivacaoTecnica && (
             <p>Concilie o legado e confira a proteção global antes de ativar.</p>
           )}
+          {etapaMensagem === "ativar" && (
+            <>
+              {feedback}
+              {retentativa}
+            </>
+          )}
         </section>
       )}
-      <p role="status" aria-live="polite">
-        {ocupado ? "Conferindo…" : mensagem}
-      </p>
-      {pendente && !ocupado && (
-        <button onClick={() => void enviar(pendente)}>Reenviar o mesmo pedido</button>
+      {etapaMensagem === "ativar" && !conferencia && (
+        <>
+          {feedback}
+          {retentativa}
+        </>
       )}
     </>
   );

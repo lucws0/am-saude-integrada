@@ -34,6 +34,9 @@ export function ConferenciaEstornos({
   const [ocupado, setOcupado] = useState(false),
     [erro, setErro] = useState(""),
     [aviso, setAviso] = useState("");
+  const [etapaMensagem, setEtapaMensagem] = useState<
+    "consulta" | "selecionar" | "aprovar" | "aplicar"
+  >("consulta");
   const [pendente, setPendente] = useState<Record<string, unknown> | null>(null);
   const trava = useRef(false);
   async function enviar(corpo: Record<string, unknown>) {
@@ -42,6 +45,15 @@ export function ConferenciaEstornos({
     setOcupado(true);
     setErro("");
     setAviso("");
+    setEtapaMensagem(
+      corpo.acao === "solicitar"
+        ? "selecionar"
+        : corpo.acao === "aprovar" || corpo.acao === "obter_proposta"
+          ? "aprovar"
+          : corpo.acao === "conferir_execucao" || corpo.acao === "aplicar"
+            ? "aplicar"
+            : "consulta",
+    );
     setPendente(corpo);
     try {
       const r = await mutacaoJson<Resposta>(rota, "POST", corpo);
@@ -116,12 +128,14 @@ export function ConferenciaEstornos({
     });
   }
   const bloqueado = ocupado || !!pendente;
-  return (
+  const feedback = (
     <>
       {erro && <p role="alert">{erro}</p>}
-      <p role="status" aria-live="polite">
-        {ocupado ? "Processando…" : aviso}
-      </p>
+      {(ocupado || aviso) && (
+        <p role="status" className={aviso ? "operacao-sucesso" : undefined}>
+          {ocupado ? "Processando…" : aviso}
+        </p>
+      )}
       {pendente && !ocupado && (
         <aside>
           <p>A resposta não foi confirmada. Retente o mesmo pedido para evitar duplicidade.</p>
@@ -130,11 +144,24 @@ export function ConferenciaEstornos({
           </button>
         </aside>
       )}
+    </>
+  );
+  const etapaVisivel =
+    etapaMensagem === "selecionar"
+      ? Boolean(fonte && !fonte.estornado)
+      : etapaMensagem === "aprovar"
+        ? podeAprovar
+        : etapaMensagem === "aplicar"
+          ? Boolean(aprovada)
+          : false;
+  return (
+    <>
       <form onSubmit={consultar}>
         <label htmlFor="pagamentoId">Identificador do pagamento</label>
         <input id="pagamentoId" name="pagamentoId" required maxLength={36} disabled={bloqueado} />
         <button disabled={bloqueado}>1. Conferir pagamento</button>
       </form>
+      {!etapaVisivel && feedback}
       {fonte && (
         <section>
           <h2>Selecionar parcelas</h2>
@@ -189,6 +216,7 @@ export function ConferenciaEstornos({
               </fieldset>
             </form>
           )}
+          {etapaMensagem === "selecionar" && !fonte.estornado && feedback}
         </section>
       )}
       {podeAprovar && (
@@ -237,6 +265,7 @@ export function ConferenciaEstornos({
           >
             3. Aprovar a versão conferida
           </button>
+          {etapaMensagem === "aprovar" && feedback}
         </section>
       )}
       {aprovada && (
@@ -286,6 +315,7 @@ export function ConferenciaEstornos({
               )}
             </>
           )}
+          {etapaMensagem === "aplicar" && feedback}
         </section>
       )}
     </>

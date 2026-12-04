@@ -13,6 +13,8 @@ export function PainelLiberacoes({ usuarioId }: { usuarioId: string }) {
   const [id, setId] = useState("");
   const [relatorio, setRelatorio] = useState<Relatorio | null>(null);
   const [mensagem, setMensagem] = useState("");
+  const [falhou, setFalhou] = useState(false);
+  const [etapaMensagem, setEtapaMensagem] = useState<"preparo" | "consulta">("preparo");
   const [ocupado, setOcupado] = useState(false);
   const [pendente, setPendente] = useState<ComandoLiberacao | null>(null);
   const trava = useRef(false);
@@ -30,6 +32,8 @@ export function PainelLiberacoes({ usuarioId }: { usuarioId: string }) {
     trava.current = true;
     setOcupado(true);
     setMensagem("");
+    setFalhou(false);
+    setEtapaMensagem(comando.acao === "preparar" ? "preparo" : "consulta");
     setPendente(comando);
     try {
       await mutacaoJson(endpoint, "POST", { expectedUserId: usuarioId, comando });
@@ -38,6 +42,7 @@ export function PainelLiberacoes({ usuarioId }: { usuarioId: string }) {
       await consultar(comando.propostaId);
       setMensagem("Registro preservado. Emissão definitiva continua bloqueada.");
     } catch (e) {
+      setFalhou(true);
       if (e instanceof FalhaRequisicao && e.status < 500) setPendente(null);
       setMensagem(e instanceof Error ? e.message : "Falha temporária. Reenvie o mesmo pedido.");
     } finally {
@@ -47,6 +52,7 @@ export function PainelLiberacoes({ usuarioId }: { usuarioId: string }) {
   }
   function preparar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setEtapaMensagem("preparo");
     const f = new FormData(e.currentTarget);
     const comando = comandoSchema.safeParse({
       acao: "preparar",
@@ -63,6 +69,7 @@ export function PainelLiberacoes({ usuarioId }: { usuarioId: string }) {
       },
     });
     if (!comando.success) {
+      setFalhou(true);
       setMensagem(
         "Confira a versão, referência privada e hash SHA-256 de 64 caracteres minúsculos.",
       );
@@ -72,6 +79,7 @@ export function PainelLiberacoes({ usuarioId }: { usuarioId: string }) {
   }
   function registrar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setEtapaMensagem("consulta");
     if (!relatorio) return;
     const f = new FormData(e.currentTarget);
     const acao = String(f.get("acao"));
@@ -95,6 +103,7 @@ export function PainelLiberacoes({ usuarioId }: { usuarioId: string }) {
       ...evidencia,
     });
     if (!c.success) {
+      setFalhou(true);
       setMensagem("Confira os campos. Vigência exige instantes UTC ISO completos, com Z.");
       return;
     }
@@ -113,22 +122,24 @@ export function PainelLiberacoes({ usuarioId }: { usuarioId: string }) {
       </label>
     </>
   );
+  const feedback = mensagem && (
+    <p role={falhou ? "alert" : "status"} className={falhou ? undefined : "operacao-sucesso"}>
+      {mensagem}
+    </p>
+  );
+  const retentativa = pendente && (
+    <aside>
+      <p>
+        Pedido preservado: {pendente.chavePedido}. Se o resultado for incerto, reenvie o mesmo
+        pedido.
+      </p>
+      <button disabled={ocupado} onClick={() => void enviar(pendente)}>
+        Reenviar pedido preservado
+      </button>
+    </aside>
+  );
   return (
     <div className="fluxo-liberacoes" aria-busy={ocupado}>
-      <p role="status" aria-live="polite">
-        {mensagem}
-      </p>
-      {pendente && (
-        <aside>
-          <p>
-            Pedido preservado: {pendente.chavePedido}. Se o resultado for incerto, reenvie o mesmo
-            pedido.
-          </p>
-          <button disabled={ocupado} onClick={() => void enviar(pendente)}>
-            Reenviar pedido preservado
-          </button>
-        </aside>
-      )}
       <section aria-labelledby="preparo">
         <h2 id="preparo">1. Preparar proposta documental</h2>
         <p>
@@ -158,6 +169,12 @@ export function PainelLiberacoes({ usuarioId }: { usuarioId: string }) {
             <button type="submit">Preparar revisão</button>
           </fieldset>
         </form>
+        {etapaMensagem === "preparo" && (
+          <>
+            {feedback}
+            {retentativa}
+          </>
+        )}
       </section>
       <section aria-labelledby="consulta">
         <h2 id="consulta">2. Consultar proposta e impeditivos</h2>
@@ -168,10 +185,15 @@ export function PainelLiberacoes({ usuarioId }: { usuarioId: string }) {
             trava.current = true;
             setOcupado(true);
             setRelatorio(null);
+            setEtapaMensagem("consulta");
+            setMensagem("");
+            setFalhou(false);
             try {
               await consultar();
               setMensagem("");
+              setFalhou(false);
             } catch (e) {
+              setFalhou(true);
               setMensagem(e instanceof Error ? e.message : "Consulta indisponível.");
             } finally {
               trava.current = false;
@@ -193,6 +215,12 @@ export function PainelLiberacoes({ usuarioId }: { usuarioId: string }) {
           </label>
           <button disabled={bloqueado}>Consultar proposta</button>
         </form>
+        {!relatorio && etapaMensagem === "consulta" && (
+          <>
+            {feedback}
+            {retentativa}
+          </>
+        )}
         {!relatorio && <p>Consulte uma proposta para ver a revisão e o histórico.</p>}
         {relatorio && (
           <>
@@ -265,6 +293,12 @@ export function PainelLiberacoes({ usuarioId }: { usuarioId: string }) {
                 <button>Registrar evento técnico</button>
               </fieldset>
             </form>
+            {etapaMensagem === "consulta" && (
+              <>
+                {feedback}
+                {retentativa}
+              </>
+            )}
             <h3>Histórico imutável</h3>
             <ol>
               {relatorio.historico.map((h) => (
