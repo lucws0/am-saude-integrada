@@ -520,7 +520,7 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 - [ ] Nenhuma rota principal exige mouse para concluir sua ação central.
 - [ ] Foco permanece visível; diálogos e menu devolvem foco ao fechar.
 - [ ] Conteúdo não é cortado em 375 px nem com zoom 200%.
-- [ ] Combinações críticas de cor atendem WCAG AA; movimento reduzido é respeitado.
+- [x] Combinações críticas de cor atendem WCAG AA; movimento reduzido é respeitado.
 
 **Dependências:** D-3.1, D-3.2, D-3.3, D-3.4, D-3.5, D-3.6, D-3.7, D-3.8, D-3.9, D-3.10, D-3.11, D-3.12, D-3.13, D-3.14, D-3.15, D-3.16.
 

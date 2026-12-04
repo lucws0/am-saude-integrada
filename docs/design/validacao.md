@@ -1,0 +1,13 @@
+# Validação da refatoração visual
+
+## D-4.1 — Acessibilidade e responsividade (em andamento)
+
+Em 04/12/2026, a suíte `npx playwright test --project=desktop --project=mobile --reporter=line` passou com 14 testes, sem capturas de tela. Ela verifica navegação por teclado, foco de diálogos, Escape, estados de erro e fluxo do protótipo em desktop e mobile.
+
+Testes adicionais em `tests/e2e/interface.spec.ts` passaram em ambos os projetos: entrada pública e login sem rolagem horizontal em 375 px e 320 px; cinco módulos do protótipo sem rolagem horizontal em 320 px. A largura de 320 px verifica reflow estreito, mas não substitui teste com zoom real de 200%.
+
+Revisão dos componentes compartilhados: botões e abas têm alvo mínimo de 44 px e foco visível; `Dialogo` e `Painel` usam diálogo modal e confinam a navegação por Tab; o menu lateral devolve o foco ao fechar. `globals.css` respeita `prefers-reduced-motion`.
+
+Contraste calculado para pares críticos de tokens: texto/fundo 13,51:1; texto secundário/branco 6,27:1; destaque/branco 7,24:1; texto suave/lateral 7,94:1; texto suave/fim do gradiente 4,59:1; branco/fim do gradiente 6,15:1; erro/fundo 5,65:1; sucesso/fundo 6,83:1; informação/fundo 6,30:1. Todos ultrapassam 4,5:1.
+
+Pendente antes de encerrar D-4.1: percorrer as rotas autenticadas com as permissões de cada perfil usando teclado e leitor de tela; conferir reflow em 375 px e zoom real de 200% nessas rotas. Não usar registros reais na validação.

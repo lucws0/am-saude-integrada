@@ -16,6 +16,35 @@ test("início em português, salto por teclado e liveness sem cache", async ({ p
   expect(resposta.headers()["cache-control"]).toContain("no-store");
 });
 
+test("entrada pública e acesso cabem em 375 px com navegação por teclado", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const entrar = page.getByRole("link", { name: "Acessar com e-mail e senha" });
+  await entrar.focus();
+  await expect(entrar).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/login$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.setViewportSize({ width: 320, height: 640 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.goto("/");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("módulos do protótipo mantêm reflow em 320 px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/prototipo");
+  await page.getByRole("combobox", { name: "Perfil de demonstração" }).selectOption("admin");
+  for (const modulo of ["Visão geral", "Agenda", "Pacientes", "Financeiro", "Relatórios"]) {
+    await abrirModulo(page, modulo);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      `Sem rolagem horizontal em ${modulo}`,
+    ).toBe(true);
+  }
+});
+
 test("navegação e escopos visuais dos cinco perfis", async ({ page }) => {
   await page.goto("/prototipo");
   const destinos = {
