@@ -206,6 +206,20 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Dependências:** D-2.2.
 
+### D-2.4a — Consultar próximos atendimentos com escopo do paciente
+
+**Descrição:** criar leitura limitada das sessões futuras abertas do paciente, validando no servidor acesso ao cadastro e à agenda. Para profissionais, restringir à própria agenda; retornar somente data/hora, profissional, serviço, modalidade e status permitidos, com fuso da clínica.
+
+**Arquivos prováveis:** `src/modules/pacientes/application/proximos-atendimentos.ts`, testes de autorização e filtros.
+
+**Critérios de aceite:**
+
+- [x] Consulta exige permissão para o paciente e para a agenda, incluindo vínculo vigente quando aplicável.
+- [x] Sessões de outra clínica/profissional, passadas, canceladas ou remarcadas não entram no resultado.
+- [x] Resultado é limitado, ordenado e não contém campos clínicos, financeiros ou link da teleconsulta.
+
+**Dependências:** D-2.3.
+
 ### D-2.4 — Montar resumo cadastral e próximos atendimentos
 
 **Descrição:** criar duas áreas como na referência: dados pessoais/contato e próximos horários permitidos. Reutilizar consultas existentes; se faltar dado, registrar uma tarefa de dados separada antes de exibir a seção.
@@ -219,7 +233,7 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 - [ ] Estado sem sessões orienta a próxima ação disponível.
 - [ ] Dados sensíveis não entram em HTML de perfil sem permissão.
 
-**Dependências:** D-2.3.
+**Dependências:** D-2.4a.
 
 ### D-2.5 — Adaptar indicadores e histórico do paciente
 
