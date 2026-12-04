@@ -107,10 +107,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Tokens de texto, fundo, superfície, borda, ação, foco e status têm usos definidos.
-- [ ] Telas existentes continuam legíveis durante a migração; nenhum texto depende só de cor para comunicar estado.
-- [ ] Não há valores de cor duplicados sem justificativa nos componentes compartilhados.
-- [ ] Lint, typecheck e build passam.
+- [x] Tokens de texto, fundo, superfície, borda, ação, foco e status têm usos definidos.
+- [x] Telas existentes continuam legíveis durante a migração; nenhum texto depende só de cor para comunicar estado.
+- [x] Não há valores de cor duplicados sem justificativa nos componentes compartilhados.
+- [x] Lint, typecheck e build passam.
 
 **Dependências:** D-0.1.
 
