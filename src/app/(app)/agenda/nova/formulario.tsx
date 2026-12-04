@@ -396,7 +396,7 @@ export function NovoAgendamento({
             setErro("");
           }}
         >
-          <fieldset disabled={ocupado || !fuso} className="painel-paciente">
+          <fieldset disabled={ocupado || !fuso} className="painel-paciente etapa-agendamento">
             <legend>1. Paciente e atendimento</legend>
             <p>Campos com * são obrigatórios.</p>
             <div className="grade-agendamento">
@@ -448,7 +448,7 @@ export function NovoAgendamento({
               )}
             </div>
           </fieldset>
-          <fieldset disabled={ocupado || !fuso} className="painel-paciente">
+          <fieldset disabled={ocupado || !fuso} className="painel-paciente etapa-agendamento">
             <legend>2. Data e horário</legend>
             <p id="horario-ajuda" className="ajuda-agendamento">
               {repetir
@@ -617,9 +617,13 @@ export function NovoAgendamento({
           ref={painelPrevia}
           tabIndex={-1}
           aria-labelledby="titulo-previa"
+          aria-describedby="resumo-previa"
         >
+          <Selo tom={previa.podeCriar ? "sucesso" : "aviso"}>
+            {previa.podeCriar ? "Sem impedimentos nesta consulta" : "Impedimentos encontrados"}
+          </Selo>
           <h2 id="titulo-previa">Prévia: {previa.itens.length} sessões</h2>
-          <p>
+          <p id="resumo-previa">
             Fuso: {previa.fusoHorario}.{" "}
             {previa.podeCriar
               ? "Revise as datas antes de reservar o lote."
@@ -627,7 +631,10 @@ export function NovoAgendamento({
           </p>
           <ol className="datas-recorrencia" tabIndex={0} aria-label="Datas da série">
             {previa.itens.map((i) => (
-              <li key={i.identidadeOriginal}>
+              <li
+                key={i.identidadeOriginal}
+                className={i.impedimento ? "data-recorrencia--impedida" : undefined}
+              >
                 <strong>
                   {new Date(i.inicio).toLocaleString("pt-BR", {
                     timeZone: previa.fusoHorario,

@@ -395,10 +395,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Campos obrigatórios e erros continuam próximos dos controles.
-- [ ] Prévia de recorrência mantém data, horário, conflitos e quantidade legíveis.
-- [ ] Confirmar não fica disponível quando a prévia aponta impedimentos.
-- [ ] Formulário cabe em 375 px e funciona por teclado.
+- [x] Campos obrigatórios e erros continuam próximos dos controles.
+- [x] Prévia de recorrência mantém data, horário, conflitos e quantidade legíveis.
+- [x] Confirmar não fica disponível quando a prévia aponta impedimentos.
+- [x] Formulário cabe em 375 px e funciona por teclado.
 
 **Dependências:** D-1.4, D-3.1.
 
