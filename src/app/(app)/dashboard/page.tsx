@@ -17,6 +17,7 @@ export default async function PaginaDashboard() {
     <div className="pagina-pacientes pagina-dashboard">
       <main id="conteudo" tabIndex={-1}>
         <header className="topo-dashboard">
+          <p className="especialidades">Acompanhamento</p>
           <h1>Indicadores</h1>
           <p>Agenda e movimentos financeiros permitidos pelo seu perfil. Atualização manual.</p>
         </header>

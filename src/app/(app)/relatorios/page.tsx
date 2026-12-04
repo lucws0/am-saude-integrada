@@ -16,13 +16,15 @@ export default async function PaginaRelatorios() {
   return (
     <div className="pagina-pacientes pagina-dashboard">
       <main id="conteudo" tabIndex={-1}>
-        <p className="especialidades">Exportação administrativa</p>
-        <h1>Relatórios</h1>
-        <p className="intro-pacientes">
-          Baixe indicadores agregados em CSV ou PDF, conforme as permissões da sua conta. A geração
-          é registrada em auditoria e não inclui prontuários, notas privadas ou identificação de
-          pacientes.
-        </p>
+        <header className="topo-dashboard">
+          <p className="especialidades">Exportação administrativa</p>
+          <h1>Relatórios</h1>
+          <p className="intro-pacientes">
+            Baixe indicadores agregados em CSV ou PDF, conforme as permissões da sua conta. A
+            geração é registrada em auditoria e não inclui prontuários, notas privadas ou
+            identificação de pacientes.
+          </p>
+        </header>
         {process.env.RELATORIOS_FILA_HABILITADA === "true" && (
           <p>
             <Link href="/relatorios/fila">Preparar e acompanhar relatórios em segundo plano</Link>

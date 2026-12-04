@@ -350,10 +350,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Números têm rótulo, período e unidade claros.
-- [ ] Visualização não adiciona dados fictícios nem altera fórmulas.
-- [ ] Tabelas e filtros funcionam com teclado e mobile.
-- [ ] Conteúdo restrito não é exibido em perfil de acesso parcial.
+- [x] Números têm rótulo, período e unidade claros.
+- [x] Visualização não adiciona dados fictícios nem altera fórmulas.
+- [x] Tabelas e filtros funcionam com teclado e mobile.
+- [x] Conteúdo restrito não é exibido em perfil de acesso parcial.
 
 **Dependências:** D-1.4.
 

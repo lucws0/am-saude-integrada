@@ -134,7 +134,11 @@ export function PainelDashboard({
           <p id="ajuda-periodo-dashboard" className="ajuda-dashboard">
             Datas inclusivas no fuso {inicial.fusoHorario}. Consulte até 366 dias por vez.
           </p>
-          {erroPeriodo && <p role="alert">{erroPeriodo}</p>}
+          {erroPeriodo && (
+            <p className="erro-dashboard" role="alert">
+              {erroPeriodo}
+            </p>
+          )}
         </fieldset>
       </form>
       <section
@@ -146,7 +150,11 @@ export function PainelDashboard({
         <h2 id="titulo-resultados-dashboard" className="visualmente-oculto">
           Resultados da consulta
         </h2>
-        {carregando && <p role="status">Consultando os indicadores…</p>}
+        {carregando && (
+          <p className="estado-dashboard" role="status">
+            Consultando os indicadores…
+          </p>
+        )}
         {erro && (
           <div role="alert" className="erro-dashboard">
             <p>{erro}</p>
@@ -207,6 +215,10 @@ export function PainelDashboard({
             {dados.operacional && (
               <>
                 <h3>Agenda e acompanhamento</h3>
+                <p className="periodo-secao-dashboard">
+                  Sessões de {civil(dados.inicio)} a {civil(dados.fim)}. Pacientes ativos usam os
+                  últimos 90 dias.
+                </p>
                 <dl className="indicadores-dashboard">
                   <div>
                     <dt>Sessões no período</dt>
@@ -259,6 +271,9 @@ export function PainelDashboard({
                   </p>
                 </details>
                 <h3>Sessões por profissional</h3>
+                <p className="periodo-secao-dashboard">
+                  Quantidade de sessões de {civil(dados.inicio)} a {civil(dados.fim)}.
+                </p>
                 {!dados.operacional.profissionais.length ? (
                   <p role="status">Nenhuma sessão registrada no período e no escopo autorizado.</p>
                 ) : (
@@ -301,6 +316,9 @@ export function PainelDashboard({
             {financeiro && (
               <>
                 <h3>Faturamento e recebimentos</h3>
+                <p className="periodo-secao-dashboard">
+                  Movimentos de {civil(dados.inicio)} a {civil(dados.fim)}. Valores em reais (R$).
+                </p>
                 {financeiroVazio && (
                   <p role="status" className="vazio-dashboard">
                     Nenhum movimento financeiro registrado no período.

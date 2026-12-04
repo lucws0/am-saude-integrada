@@ -112,6 +112,7 @@ export function PainelRelatorios({
   return (
     <div className="painel-precos painel-dashboard">
       <form
+        className="filtro-dashboard filtro-relatorios"
         onSubmit={(e) => {
           e.preventDefault();
           if (!gerando && !bloqueado) void baixar();
@@ -183,14 +184,22 @@ export function PainelRelatorios({
         reconstrução histórica. Faturamento e recebimentos são movimentos distintos por suas
         próprias datas.
       </p>
-      {gerando && <p role="status">Consultando dados autorizados e registrando a geração…</p>}
+      {gerando && (
+        <p className="estado-relatorios" role="status">
+          Consultando dados autorizados e registrando a geração…
+        </p>
+      )}
       {erro && (
-        <div role="alert" ref={erroRef} tabIndex={-1}>
+        <div className="erro-dashboard" role="alert" ref={erroRef} tabIndex={-1}>
           <p>{erro}</p>
           {bloqueado && <Link href="/acesso">Reabrir pela conta atual</Link>}
         </div>
       )}
-      {sucesso && <p role="status">{sucesso}</p>}
+      {sucesso && (
+        <p className="sucesso-relatorios" role="status">
+          {sucesso}
+        </p>
+      )}
     </div>
   );
 }

@@ -1,22 +1,30 @@
 .pagina-dashboard main {
   padding-block: 1.5rem 0;
+  min-width: 0;
 }
 .topo-dashboard {
-  margin-bottom: 1rem;
+  padding-bottom: var(--espaco-5);
+  margin-bottom: var(--espaco-5);
+  border-bottom: 1px solid var(--borda);
 }
 .topo-dashboard h1 {
-  margin: 0;
-  font: 650 1.75rem/1.2 var(--fonte-titulo);
+  margin: var(--espaco-2) 0;
+  font: 650 clamp(1.8rem, 3vw, 2.25rem)/1.2 var(--fonte-titulo);
   letter-spacing: -0.01em;
 }
-.topo-dashboard p {
+.topo-dashboard p:not(.especialidades) {
   margin: 0.25rem 0 0;
   color: var(--texto-secundario);
   font-size: var(--texto-pequeno);
+  max-width: 68ch;
 }
 .painel-dashboard {
   max-width: 76rem;
   margin-top: 0;
+  min-width: 0;
+}
+.painel-dashboard > section {
+  min-width: 0;
 }
 .filtro-dashboard {
   margin-block: 0 var(--espaco-4);
@@ -24,6 +32,19 @@
   border: 1px solid var(--borda);
   border-radius: var(--raio-medio);
   background: var(--superficie-elevada);
+}
+.filtro-relatorios {
+  max-width: 52rem;
+}
+.filtro-relatorios fieldset {
+  grid-template-columns: minmax(0, 1fr);
+}
+.filtro-relatorios legend {
+  margin-bottom: var(--espaco-3);
+  font: 650 1.15rem/1.3 var(--fonte-titulo);
+}
+.filtro-relatorios .periodo-dashboard {
+  margin-top: var(--espaco-2);
 }
 .periodo-dashboard {
   display: flex;
@@ -49,6 +70,11 @@
   margin-block: var(--espaco-5) var(--espaco-3);
   font-size: 1.05rem;
   font-weight: 650;
+}
+.periodo-secao-dashboard {
+  margin: 0 0 var(--espaco-3);
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
 }
 .ajuda-dashboard,
 .escopo-dashboard {
@@ -100,6 +126,21 @@
   border-radius: var(--raio-pequeno);
   background: var(--perigo-fundo);
   margin-block: var(--espaco-4);
+}
+.estado-dashboard,
+.estado-relatorios,
+.sucesso-relatorios {
+  max-width: 52rem;
+  padding: var(--espaco-4);
+  margin-block: var(--espaco-4);
+  border-inline-start: 4px solid var(--destaque);
+  background: var(--superficie);
+  overflow-wrap: anywhere;
+}
+.sucesso-relatorios {
+  color: var(--sucesso);
+  border-inline-start-color: var(--sucesso);
+  background: var(--sucesso-fundo);
 }
 .indicadores-dashboard {
   display: grid;
@@ -188,6 +229,22 @@
 @media (min-width: 640px) {
   .indicadores-dashboard {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 40rem) {
+  .filtro-dashboard {
+    padding: var(--espaco-4);
+  }
+  .periodo-dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .periodo-dashboard > :is(div, button),
+  .referencia-dashboard > button {
+    width: 100%;
+  }
+  .referencia-dashboard {
+    align-items: stretch;
   }
 }
 @media (min-width: 1024px) {
