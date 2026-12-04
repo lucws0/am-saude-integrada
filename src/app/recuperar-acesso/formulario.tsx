@@ -1,10 +1,14 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { mutacaoJson } from "@/shared/http/cliente";
 export function RecuperarAcesso() {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
   const [mensagem, setMensagem] = useState("");
+  const erroRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (erro) erroRef.current?.focus();
+  }, [erro]);
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     if (enviando) return;
@@ -37,7 +41,13 @@ export function RecuperarAcesso() {
           required
         />
       </div>
-      <p role="alert" aria-label="Erro de recuperação" className="erro-acesso">
+      <p
+        role="alert"
+        aria-label="Erro de recuperação"
+        className="erro-acesso"
+        ref={erroRef}
+        tabIndex={-1}
+      >
         {erro}
       </p>
       <p role="status" className="sucesso-acesso">

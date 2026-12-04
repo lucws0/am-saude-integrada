@@ -380,10 +380,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Login e recuperação não mostram navegação restrita.
-- [ ] Convite, redefinição e MFA mantêm mensagens e ações existentes.
-- [ ] Erros têm instrução específica e foco acessível.
-- [ ] Lint e typecheck passam nas rotas alteradas.
+- [x] Login e recuperação não mostram navegação restrita.
+- [x] Convite, redefinição e MFA mantêm mensagens e ações existentes.
+- [x] Erros têm instrução específica e foco acessível.
+- [x] Lint e typecheck passam nas rotas alteradas.
 
 **Dependências:** D-1.4.
 

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getCsrfToken } from "next-auth/react";
 import styles from "./mfa.module.css";
@@ -10,9 +11,11 @@ export default function CadastroMfa({ usuarioId }: { usuarioId: string }) {
   const [oculto, setOculto] = useState(false);
   const [ativado, setAtivado] = useState(false);
   const [mensagem, setMensagem] = useState("");
+  const [sessaoExpirada, setSessaoExpirada] = useState(false);
   const geracao = useRef(0);
   const bloqueado = useRef(false);
   const titulo = useRef<HTMLHeadingElement>(null);
+  const aviso = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     const invalidarRespostas = () => {
       geracao.current++;
@@ -40,6 +43,9 @@ export default function CadastroMfa({ usuarioId }: { usuarioId: string }) {
     titulo.current?.focus();
   }, [pendente, codigos, oculto]);
   useEffect(() => {
+    if (mensagem) aviso.current?.focus();
+  }, [mensagem]);
+  useEffect(() => {
     if (!pendente) return;
     const timer = setTimeout(
       () => {
@@ -62,6 +68,7 @@ export default function CadastroMfa({ usuarioId }: { usuarioId: string }) {
     formulario.reset();
     setOcupado(true);
     setMensagem("");
+    setSessaoExpirada(false);
     const atual = geracao.current;
     try {
       const csrf = await getCsrfToken();
@@ -77,7 +84,20 @@ export default function CadastroMfa({ usuarioId }: { usuarioId: string }) {
       if (geracao.current !== atual) return;
       if (!resposta.ok) {
         if ([401, 409, 503].includes(resposta.status)) setPendente(null);
-        setMensagem(resultado.erro);
+        setSessaoExpirada(resposta.status === 401);
+        const descricao =
+          typeof resultado.erro === "string"
+            ? resultado.erro
+            : "Não foi possível concluir o cadastro.";
+        setMensagem(
+          resposta.status === 401
+            ? "Sua sessão expirou. Entre novamente para configurar o autenticador."
+            : resposta.status === 503
+              ? "O cadastro está indisponível. Tente novamente mais tarde."
+              : resposta.status === 400
+                ? `${descricao} Confira ${pendente ? "o código" : "a senha"} e tente novamente.`
+                : descricao,
+        );
         return;
       }
       if (pendente) {
@@ -119,9 +139,21 @@ export default function CadastroMfa({ usuarioId }: { usuarioId: string }) {
             ? "2. Confirme o autenticador"
             : "1. Confirme sua senha"}
       </h2>
-      <p id="mfa-estado" role="status" aria-live="polite">
+      <p
+        id="mfa-estado"
+        role="status"
+        aria-live="polite"
+        ref={aviso}
+        tabIndex={-1}
+        className={styles.estado}
+      >
         {ocupado ? "Processando com segurança…" : mensagem}
       </p>
+      {sessaoExpirada && (
+        <Link className={styles.voltar} href="/login">
+          Entrar novamente
+        </Link>
+      )}
       {codigos ? (
         <>
           <p>

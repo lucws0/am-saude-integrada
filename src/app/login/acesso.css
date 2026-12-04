@@ -6,6 +6,9 @@
   display: flex;
   flex-direction: column;
 }
+.pagina-acesso .painel-acesso {
+  border-top: 3px solid var(--destaque);
+}
 .grade-acesso {
   flex: 1;
   display: grid;
@@ -193,8 +196,8 @@
   padding-block: 3rem;
 }
 .titulo-recuperacao {
-  font: 400 2rem/1.2 var(--fonte-titulo);
-  margin-block: 1rem;
+  font: 650 clamp(1.8rem, 3vw, 2.25rem)/1.2 var(--fonte-titulo);
+  margin-block: var(--espaco-2);
 }
 .sucesso-acesso:not(:empty) {
   background: var(--sucesso-fundo);

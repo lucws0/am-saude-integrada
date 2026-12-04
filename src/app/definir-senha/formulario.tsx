@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { mutacaoJson } from "@/shared/http/cliente";
 export function DefinirSenha() {
   const [token, setToken] = useState("");
@@ -9,6 +9,10 @@ export function DefinirSenha() {
   const [erro, setErro] = useState("");
   const [concluido, setConcluido] = useState(false);
   const [mostrar, setMostrar] = useState(false);
+  const erroRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (erro || (fragmentoLido && !token && !concluido)) erroRef.current?.focus();
+  }, [erro, fragmentoLido, token, concluido]);
   useEffect(() => {
     function carregarFragmento() {
       const valor = new URLSearchParams(window.location.hash.slice(1)).get("token");
@@ -66,7 +70,13 @@ export function DefinirSenha() {
   if (!token)
     return (
       <div>
-        <p role="alert" aria-label="Link de acesso necessário" className="erro-acesso">
+        <p
+          role="alert"
+          aria-label="Link de acesso necessário"
+          className="erro-acesso"
+          ref={erroRef}
+          tabIndex={-1}
+        >
           Abra o link completo recebido por e-mail ou solicite um novo acesso.
         </p>
         <Link href="/recuperar-acesso" className="link-acesso-inicial">
@@ -119,6 +129,8 @@ export function DefinirSenha() {
         role="alert"
         aria-label="Erro ao definir senha"
         className="erro-acesso"
+        ref={erroRef}
+        tabIndex={-1}
       >
         {erro}
       </p>

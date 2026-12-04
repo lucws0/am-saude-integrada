@@ -1,6 +1,48 @@
+.pagina {
+  width: min(100%, 44rem);
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+  line-height: 1.6;
+  min-width: 0;
+}
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--destaque);
+  text-underline-offset: 0.2em;
+}
+.cabecalho {
+  margin-block: var(--espaco-4) var(--espaco-5);
+  padding-bottom: var(--espaco-5);
+  border-bottom: 1px solid var(--borda);
+}
+.cabecalho h1 {
+  font: 650 clamp(1.8rem, 3vw, 2.25rem)/1.2 var(--fonte-titulo);
+  margin-block: var(--espaco-2);
+  overflow-wrap: anywhere;
+}
+.cabecalho > p:last-child {
+  color: var(--texto-secundario);
+  margin: 0;
+}
+.estado:not(:empty) {
+  display: block;
+  padding: var(--espaco-4);
+  border-inline-start: 4px solid var(--destaque);
+  background: var(--superficie);
+  overflow-wrap: anywhere;
+}
+.estado:empty {
+  display: none;
+}
 .painel {
-  padding-block: 1rem;
-  border-top: 1px solid var(--borda);
+  padding: var(--espaco-5);
+  border: 1px solid var(--borda);
+  border-top: 3px solid var(--destaque);
+  border-radius: var(--raio-medio);
+  background: var(--superficie-elevada);
+  min-width: 0;
 }
 .painel h2:focus {
   outline: 2px solid var(--destaque);
@@ -25,11 +67,12 @@
 }
 .painel button {
   cursor: pointer;
-  background: var(--texto);
-  color: var(--fundo);
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+  border-color: var(--destaque);
 }
 .painel button:hover {
-  text-decoration: underline;
+  background: var(--destaque-hover);
 }
 .painel button:disabled {
   opacity: 0.6;
@@ -50,4 +93,12 @@
 }
 .codigos li {
   margin-block: 0.5rem;
+}
+@media (max-width: 40rem) {
+  .painel {
+    padding: var(--espaco-4);
+  }
+  .painel button {
+    width: 100%;
+  }
 }
