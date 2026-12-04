@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { ListaPacientes, PacienteDetalhe } from "@/modules/pacientes/application/pacientes";
 import { criarPacienteSchema, cpfValido, ehAnonimizado } from "@/modules/pacientes/domain/paciente";
@@ -61,19 +63,23 @@ export function Pacientes({
   podeEditar,
   podeAutorizarExcecao = false,
   abrirNovo = false,
+  pacienteInicial,
 }: {
   inicial: ListaPacientes;
   podeEditar: boolean;
   podeAutorizarExcecao?: boolean;
   abrirNovo?: boolean;
+  pacienteInicial?: PacienteDetalhe;
 }) {
+  const router = useRouter();
+  const somenteDetalhe = Boolean(pacienteInicial);
   const [lista, setLista] = useState(inicial),
     [termo, setTermo] = useState(""),
     [situacao, setSituacao] = useState("ativo");
   const [aplicado, setAplicado] = useState({ termo: "", situacao: "ativo" });
-  const [paciente, setPaciente] = useState<PacienteDetalhe | null>(null),
+  const [paciente, setPaciente] = useState<PacienteDetalhe | null>(pacienteInicial ?? null),
     [modo, setModo] = useState<"novo" | "editar" | "detalhe" | null>(() =>
-      abrirNovo && podeEditar ? "novo" : null,
+      somenteDetalhe ? "detalhe" : abrirNovo && podeEditar ? "novo" : null,
     );
   const [form, setForm] = useState<Formulario>(vazio),
     [erros, setErros] = useState<Record<string, string>>({});
@@ -118,6 +124,7 @@ export function Pacientes({
     };
   }, [abrirNovo, modo]);
   useEffect(() => {
+    if (somenteDetalhe) return;
     // A busca acompanha a digitação; a primeira renderização já traz a lista inicial.
     if (primeiraBusca.current) {
       primeiraBusca.current = false;
@@ -126,7 +133,7 @@ export function Pacientes({
     const espera = setTimeout(() => void buscar(undefined, null, { termo, situacao }), 300);
     return () => clearTimeout(espera);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [termo, situacao]);
+  }, [termo, situacao, somenteDetalhe]);
   async function buscar(evento?: FormEvent, depois?: string | null, filtros = { termo, situacao }) {
     evento?.preventDefault();
     const atual = ++buscaId.current;
@@ -157,8 +164,6 @@ export function Pacientes({
   async function abrir(id: string) {
     const atual = ++consultaId.current;
     setAbrindo(true);
-    setModo(null);
-    setPaciente(null);
     setErro("");
     try {
       const resposta = await fetch(`/api/pacientes/${id}`, { cache: "no-store" });
@@ -203,6 +208,12 @@ export function Pacientes({
     }
     requestAnimationFrame(() => alerta.current?.focus());
   }
+  function fecharFormulario() {
+    if (ocupado) return;
+    setModo(paciente ? "detalhe" : null);
+    setErro("");
+    if (abrirNovo && !somenteDetalhe) router.replace("/pacientes");
+  }
   async function salvar(evento: FormEvent) {
     evento.preventDefault();
     setErro("");
@@ -243,8 +254,8 @@ export function Pacientes({
       setPaciente(r.paciente);
       setModo("detalhe");
       notificar(modo === "novo" ? "Paciente cadastrado." : "Cadastro atualizado.");
-      await buscar(undefined, null, aplicado);
-      requestAnimationFrame(() => titulo.current?.focus());
+      if (modo === "novo") router.push(`/pacientes/${r.paciente.id}`);
+      else requestAnimationFrame(() => titulo.current?.focus());
     } catch (e) {
       registrarErro(e);
     } finally {
@@ -267,7 +278,6 @@ export function Pacientes({
         arquivar ? "Paciente arquivado. O histórico foi preservado." : "Cadastro reativado.",
       );
       setDialogo(false);
-      await buscar(undefined, null, aplicado);
     } catch (e) {
       setDialogo(false);
       registrarErro(e);
@@ -344,172 +354,165 @@ export function Pacientes({
   }
   return (
     <>
-      <header className="topo-pacientes">
-        <div>
-          <h1>Pacientes</h1>
-          {!podeEditar && (
-            <p className="subtitulo-pacientes">Pacientes com vínculo assistencial vigente</p>
-          )}
-        </div>
-        {podeEditar && (
-          <Botao
-            onClick={() => editar(true)}
-            disabled={
-              ocupado ||
-              editandoComplementos ||
-              editandoVinculos ||
-              modo === "novo" ||
-              modo === "editar"
-            }
-          >
-            Novo paciente
-          </Botao>
-        )}
-      </header>
-      <div
-        className={`grade-lista-pacientes${detalheAberto ? " grade-lista-pacientes--detalhe" : ""}`}
-      >
-        <section className="coluna-lista-pacientes" aria-labelledby="lista-titulo">
-          <h2 id="lista-titulo" className="visualmente-oculto">
-            Lista de pacientes
-          </h2>
-          <form className="busca-pacientes" onSubmit={buscar} role="search">
-            <div className="campo-busca-pacientes">
-              <label htmlFor="busca-paciente" className="visualmente-oculto">
-                Buscar por nome, nome social ou CPF completo
-              </label>
-              <input
-                id="busca-paciente"
-                value={termo}
-                onChange={(e) => setTermo(e.target.value)}
-                maxLength={100}
-                autoComplete="off"
-                type="search"
-                placeholder="Buscar por nome ou CPF"
-              />
-            </div>
-            <div className="filtro-situacao-pacientes">
-              <label htmlFor="situacao-paciente" className="visualmente-oculto">
-                Situação do cadastro
-              </label>
-              <select
-                id="situacao-paciente"
-                value={situacao}
-                onChange={(e) => setSituacao(e.target.value)}
-              >
-                <option value="ativo">Ativos</option>
-                <option value="arquivado">Arquivados</option>
-                <option value="anonimizado">Anonimizados</option>
-                <option value="todos">Todos</option>
-              </select>
-            </div>
-          </form>
-          {erroLista && (
-            <div className="erro-pacientes" role="alert" aria-label="Erro na busca">
-              <p>{erroLista}</p>
-              <Botao aparencia="discreto" onClick={() => buscar()} disabled={buscando}>
-                Tentar novamente
-              </Botao>
-            </div>
-          )}
-          <p
-            className="contagem-pacientes"
-            role="status"
-            hidden={!lista.pacientes.length && !buscando}
-          >
-            {buscando
-              ? "Atualizando a lista…"
-              : `${lista.pacientes.length} ${lista.pacientes.length === 1 ? "cadastro exibido" : "cadastros exibidos"}`}
-          </p>
-          <ul className="lista-pacientes" aria-busy={buscando}>
-            {lista.pacientes.map((p) => (
-              <li key={p.id}>
-                <button
-                  className="item-paciente"
-                  aria-pressed={paciente?.id === p.id}
-                  onClick={() => abrir(p.id)}
-                  disabled={
-                    ocupado ||
-                    editandoComplementos ||
-                    editandoVinculos ||
-                    modo === "novo" ||
-                    modo === "editar"
-                  }
-                >
-                  <span className="item-paciente-nome">
-                    <strong>{p.nomeSocial || p.nome}</strong>
-                    {p.nomeSocial && <span>{p.nome}</span>}
-                  </span>
-                  <span className="item-paciente-nascimento">
-                    <span className="visualmente-oculto">Nascimento </span>
-                    {dataBr(p.nascimento)}
-                  </span>
-                  <Selo
-                    tom={ehAnonimizado(p) ? "aviso" : p.situacao === "ativo" ? "sucesso" : "neutro"}
-                  >
-                    {ehAnonimizado(p)
-                      ? "Anonimizado"
-                      : p.situacao === "ativo"
-                        ? "Ativo"
-                        : "Arquivado"}
-                  </Selo>
-                </button>
-              </li>
-            ))}
-          </ul>
-          {!lista.pacientes.length && !buscando && (
-            <div className="vazio-pacientes">
-              {aplicado.termo.trim() ? (
-                <>
-                  <h3>Nenhum resultado para “{aplicado.termo.trim()}”</h3>
-                  <p>Confira a grafia ou busque pelo CPF completo.</p>
-                  <Botao aparencia="secundario" onClick={() => setTermo("")}>
-                    Limpar busca
-                  </Botao>
-                </>
-              ) : podeEditar ? (
-                <>
-                  <h3>
-                    {aplicado.situacao === "ativo"
-                      ? "Nenhum paciente cadastrado"
-                      : "Nenhum cadastro nesta situação"}
-                  </h3>
-                  <p>
-                    {aplicado.situacao === "ativo"
-                      ? "Cadastre o primeiro paciente para começar a agendar sessões."
-                      : "Escolha outra situação para ver os demais cadastros."}
-                  </p>
-                  {aplicado.situacao === "ativo" && (
-                    <Botao onClick={() => editar(true)}>Cadastrar primeiro paciente</Botao>
-                  )}
-                </>
-              ) : (
-                <>
-                  <h3>Nenhum paciente por aqui</h3>
-                  <p>Os pacientes aparecem aqui após a vinculação assistencial.</p>
-                </>
-              )}
-            </div>
-          )}
-          {lista.proximo && (
+      {!somenteDetalhe && (
+        <header className="topo-pacientes">
+          <div>
+            <h1>Pacientes</h1>
+            {!podeEditar && (
+              <p className="subtitulo-pacientes">Pacientes com vínculo assistencial vigente</p>
+            )}
+          </div>
+          {podeEditar && (
             <Botao
-              aparencia="secundario"
-              disabled={buscando}
-              onClick={() => buscar(undefined, lista.proximo, aplicado)}
+              onClick={() => editar(true)}
+              disabled={
+                ocupado ||
+                editandoComplementos ||
+                editandoVinculos ||
+                modo === "novo" ||
+                modo === "editar"
+              }
             >
-              Carregar mais pacientes
+              Novo paciente
             </Botao>
           )}
-        </section>
-        {detalheAberto && (
+        </header>
+      )}
+      <div className="grade-lista-pacientes">
+        {!somenteDetalhe && (
+          <section className="coluna-lista-pacientes" aria-labelledby="lista-titulo">
+            <h2 id="lista-titulo" className="visualmente-oculto">
+              Lista de pacientes
+            </h2>
+            <form className="busca-pacientes" onSubmit={buscar} role="search">
+              <div className="campo-busca-pacientes">
+                <label htmlFor="busca-paciente" className="visualmente-oculto">
+                  Buscar por nome, nome social ou CPF completo
+                </label>
+                <input
+                  id="busca-paciente"
+                  value={termo}
+                  onChange={(e) => setTermo(e.target.value)}
+                  maxLength={100}
+                  autoComplete="off"
+                  type="search"
+                  placeholder="Buscar por nome ou CPF"
+                />
+              </div>
+              <div className="filtro-situacao-pacientes">
+                <label htmlFor="situacao-paciente" className="visualmente-oculto">
+                  Situação do cadastro
+                </label>
+                <select
+                  id="situacao-paciente"
+                  value={situacao}
+                  onChange={(e) => setSituacao(e.target.value)}
+                >
+                  <option value="ativo">Ativos</option>
+                  <option value="arquivado">Arquivados</option>
+                  <option value="anonimizado">Anonimizados</option>
+                  <option value="todos">Todos</option>
+                </select>
+              </div>
+            </form>
+            {erroLista && (
+              <div className="erro-pacientes" role="alert" aria-label="Erro na busca">
+                <p>{erroLista}</p>
+                <Botao aparencia="discreto" onClick={() => buscar()} disabled={buscando}>
+                  Tentar novamente
+                </Botao>
+              </div>
+            )}
+            <p
+              className="contagem-pacientes"
+              role="status"
+              hidden={!lista.pacientes.length && !buscando}
+            >
+              {buscando
+                ? "Atualizando a lista…"
+                : `${lista.pacientes.length} ${lista.pacientes.length === 1 ? "cadastro exibido" : "cadastros exibidos"}`}
+            </p>
+            <ul className="lista-pacientes" aria-busy={buscando}>
+              {lista.pacientes.map((p) => (
+                <li key={p.id}>
+                  <Link className="item-paciente" href={`/pacientes/${p.id}`} prefetch={false}>
+                    <span className="item-paciente-nome">
+                      <strong>{p.nomeSocial || p.nome}</strong>
+                      {p.nomeSocial && <span>{p.nome}</span>}
+                    </span>
+                    <span className="item-paciente-nascimento">
+                      <span className="visualmente-oculto">Nascimento </span>
+                      {dataBr(p.nascimento)}
+                    </span>
+                    <Selo
+                      tom={
+                        ehAnonimizado(p) ? "aviso" : p.situacao === "ativo" ? "sucesso" : "neutro"
+                      }
+                    >
+                      {ehAnonimizado(p)
+                        ? "Anonimizado"
+                        : p.situacao === "ativo"
+                          ? "Ativo"
+                          : "Arquivado"}
+                    </Selo>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {!lista.pacientes.length && !buscando && (
+              <div className="vazio-pacientes">
+                {aplicado.termo.trim() ? (
+                  <>
+                    <h3>Nenhum resultado para “{aplicado.termo.trim()}”</h3>
+                    <p>Confira a grafia ou busque pelo CPF completo.</p>
+                    <Botao aparencia="secundario" onClick={() => setTermo("")}>
+                      Limpar busca
+                    </Botao>
+                  </>
+                ) : podeEditar ? (
+                  <>
+                    <h3>
+                      {aplicado.situacao === "ativo"
+                        ? "Nenhum paciente cadastrado"
+                        : "Nenhum cadastro nesta situação"}
+                    </h3>
+                    <p>
+                      {aplicado.situacao === "ativo"
+                        ? "Cadastre o primeiro paciente para começar a agendar sessões."
+                        : "Escolha outra situação para ver os demais cadastros."}
+                    </p>
+                    {aplicado.situacao === "ativo" && (
+                      <Botao onClick={() => editar(true)}>Cadastrar primeiro paciente</Botao>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <h3>Nenhum paciente por aqui</h3>
+                    <p>Os pacientes aparecem aqui após a vinculação assistencial.</p>
+                  </>
+                )}
+              </div>
+            )}
+            {lista.proximo && (
+              <Botao
+                aparencia="secundario"
+                disabled={buscando}
+                onClick={() => buscar(undefined, lista.proximo, aplicado)}
+              >
+                Carregar mais pacientes
+              </Botao>
+            )}
+          </section>
+        )}
+        {somenteDetalhe && detalheAberto && (
           <section
             className="painel-paciente"
             aria-labelledby="detalhe-titulo"
             aria-busy={ocupado || abrindo}
           >
-            <h2 id="detalhe-titulo" ref={titulo} tabIndex={-1}>
+            <h1 id="detalhe-titulo" ref={titulo} tabIndex={-1}>
               {paciente ? paciente.nomeSocial || paciente.nome : "Dados do paciente"}
-            </h2>
+            </h1>
             {erro && modo === "detalhe" && (
               <p
                 className="erro-pacientes"
@@ -633,11 +636,7 @@ export function Pacientes({
           aberto={modo === "novo" || modo === "editar"}
           titulo={modo === "novo" ? "Novo paciente" : "Editar cadastro"}
           descricao="Nome completo e data de nascimento são obrigatórios. Contato e endereço podem ser preenchidos depois."
-          aoFechar={() => {
-            if (ocupado) return;
-            setModo(paciente ? "detalhe" : null);
-            setErro("");
-          }}
+          aoFechar={fecharFormulario}
           largura="largo"
         >
           {erro && (modo === "novo" || modo === "editar") && (
@@ -731,14 +730,7 @@ export function Pacientes({
               <Botao type="submit" disabled={ocupado || (duplicado && !confirmarDuplicidade)}>
                 {ocupado ? "Salvando…" : "Salvar cadastro"}
               </Botao>
-              <Botao
-                aparencia="discreto"
-                disabled={ocupado}
-                onClick={() => {
-                  setModo(paciente ? "detalhe" : null);
-                  setErro("");
-                }}
-              >
+              <Botao aparencia="discreto" disabled={ocupado} onClick={fecharFormulario}>
                 Cancelar edição
               </Botao>
             </div>

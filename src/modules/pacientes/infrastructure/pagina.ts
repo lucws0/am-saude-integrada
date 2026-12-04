@@ -1,5 +1,6 @@
 import "server-only";
 import { notFound } from "next/navigation";
+import { z } from "zod";
 import { obterBanco } from "../../../shared/database/client";
 import { autorizar, type Solicitante } from "../../../shared/auth/policies/servidor";
 import { AcessoNegado } from "../../../shared/auth/policies/erros";
@@ -26,7 +27,7 @@ export async function podeEditarPacientes(ator: Solicitante) {
     throw e;
   }
 }
-export async function carregarPacientes(ator: Solicitante) {
+async function permissoesPaginaPacientes(ator: Solicitante) {
   if (!(await podeAcessarPacientes(ator))) notFound();
   const podeEditar = await podeEditarPacientes(ator);
   let podeAutorizarExcecao = false;
@@ -36,9 +37,25 @@ export async function carregarPacientes(ator: Solicitante) {
   } catch (e) {
     if (!(e instanceof AcessoNegado)) throw e;
   }
+  return { podeEditar, podeAutorizarExcecao };
+}
+export async function carregarPacientes(ator: Solicitante) {
+  const permissoes = await permissoesPaginaPacientes(ator);
   return {
     lista: await criarGestaoPacientes(obterBanco()).listar(ator),
-    podeEditar,
-    podeAutorizarExcecao,
+    ...permissoes,
   };
+}
+export async function carregarDetalhePaciente(ator: Solicitante, id: string) {
+  if (!z.uuid().safeParse(id).success) notFound();
+  const permissoes = await permissoesPaginaPacientes(ator);
+  let paciente;
+  try {
+    paciente = await criarGestaoPacientes(obterBanco()).consultar(ator, id);
+  } catch (e) {
+    if (e instanceof AcessoNegado) notFound();
+    throw e;
+  }
+  if (!paciente) notFound();
+  return { paciente, ...permissoes };
 }

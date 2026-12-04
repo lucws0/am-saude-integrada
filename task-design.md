@@ -169,10 +169,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Busca, filtros, cadastro e edição continuam operando e exibindo erros de campo.
-- [ ] Selecionar, fechar e voltar ao paciente mantém uma URL/navegação previsível.
-- [ ] Dados não aparecem antes da autorização da consulta correspondente.
-- [ ] Lista e detalhe cabem em desktop e mobile sem rolagem horizontal.
+- [x] Busca, filtros, cadastro e edição continuam operando e exibindo erros de campo.
+- [x] Selecionar, fechar e voltar ao paciente mantém uma URL/navegação previsível.
+- [x] Dados não aparecem antes da autorização da consulta correspondente.
+- [x] Lista e detalhe cabem em desktop e mobile sem rolagem horizontal.
 
 **Dependências:** D-0.2, D-1.3, D-1.4.
 
