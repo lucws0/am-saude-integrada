@@ -90,10 +90,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Fluxo define abas, ações, navegação de retorno e estados vazio/erro/carregando.
-- [ ] Matriz por perfil define visibilidade de Prontuário, Financeiro, Arquivos e notas privadas.
-- [ ] A proposta usa apenas dados permitidos pelo servidor e não cria atalhos que contornem autorização.
-- [ ] A escolha de rota/estado é documentada antes de alterar componentes.
+- [x] Fluxo define abas, ações, navegação de retorno e estados vazio/erro/carregando.
+- [x] Matriz por perfil define visibilidade de Prontuário, Financeiro, Arquivos e notas privadas.
+- [x] A proposta usa apenas dados permitidos pelo servidor e não cria atalhos que contornem autorização.
+- [x] A escolha de rota/estado é documentada antes de alterar componentes.
 
 **Dependências:** D-0.1.
 
