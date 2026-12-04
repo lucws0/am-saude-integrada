@@ -440,10 +440,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Cabeçalho identifica série, frequência e período sem ambiguidade.
-- [ ] Alterar uma ocorrência ou a série inteira continua distinguível.
-- [ ] Prévia de conflitos e mensagens de erro permanecem visíveis.
-- [ ] Navegação de volta à Agenda conserva contexto.
+- [x] Cabeçalho identifica série, frequência e período sem ambiguidade.
+- [x] Alterar uma ocorrência ou a série inteira continua distinguível.
+- [x] Prévia de conflitos e mensagens de erro permanecem visíveis.
+- [x] Navegação de volta à Agenda conserva contexto.
 
 **Dependências:** D-3.1, D-3.9.
 

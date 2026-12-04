@@ -93,6 +93,7 @@ async function consultar<T>(url: string, signal?: AbortSignal): Promise<T> {
 }
 export function AgendaVisual({
   contexto,
+  dataInicial,
 }: {
   contexto: {
     hoje: string;
@@ -100,6 +101,7 @@ export function AgendaVisual({
     proprioProfissional: boolean;
     profissionalId: string | null;
   };
+  dataInicial: string;
 }) {
   const compacto = useSyncExternalStore(
     assinar,
@@ -112,7 +114,7 @@ export function AgendaVisual({
     () => false,
   );
   const padrao: Filtros = {
-    data: contexto.hoje,
+    data: dataInicial,
     visao: "dia",
     profissionalId: contexto.proprioProfissional ? (contexto.profissionalId ?? "") : "",
     salaId: "",

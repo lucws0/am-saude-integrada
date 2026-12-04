@@ -1,6 +1,29 @@
 .contexto-serie {
   margin-block: 2rem;
 }
+.pagina-serie .cabecalho-agenda-gestao .intro-pacientes + .intro-pacientes {
+  margin-top: var(--espaco-2);
+}
+.pagina-serie .editar-serie {
+  max-width: 72rem;
+}
+.escopo-edicao-serie {
+  margin-bottom: var(--espaco-4);
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-inline-start: 4px solid var(--destaque);
+  border-radius: var(--raio-medio);
+  background: var(--superficie-elevada);
+}
+.escopo-edicao-serie h2 {
+  margin: 0 0 var(--espaco-2);
+  font: 650 1.2rem/1.3 var(--fonte-titulo);
+}
+.escopo-edicao-serie p {
+  margin-block: 0 var(--espaco-2);
+  color: var(--texto-secundario);
+  line-height: 1.5;
+}
 .ocorrencias-serie {
   margin-bottom: 1.5rem;
 }
@@ -57,6 +80,14 @@
   padding-block: 1rem;
   border-bottom: 1px solid var(--borda);
 }
+.lista-alteracoes-serie li:has(.impedimento-serie) {
+  border-inline-start: 3px solid var(--perigo);
+  padding-inline-start: var(--espaco-3);
+}
+.impedimento-serie {
+  color: var(--perigo);
+  font-weight: 650;
+}
 .lista-alteracoes-serie p {
   margin-top: 0.5rem;
 }
@@ -78,6 +109,19 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 1.25rem;
+}
+@media (max-width: 40rem) {
+  .pagina-serie .cabecalho-agenda-gestao .acoes-pagina,
+  .acoes-confirmacao-serie {
+    width: 100%;
+  }
+  .acoes-confirmacao-serie .ui-botao,
+  .editar-serie .acoes-agendamento .ui-botao {
+    width: 100%;
+  }
+  .lista-alteracoes-serie {
+    padding-inline-start: var(--espaco-4);
+  }
 }
 @media (min-width: 50rem) {
   .comparacao-serie {

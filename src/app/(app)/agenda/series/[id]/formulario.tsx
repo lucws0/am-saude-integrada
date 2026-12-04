@@ -15,6 +15,14 @@ const motivos: Record<string, string> = {
   remarcacao_individual: "Remarcação individual mantida",
   excecao_herdada: "Exceção herdada mantida",
 };
+const estados: Record<string, string> = {
+  agendado: "Agendado",
+  confirmado: "Confirmado",
+  compareceu: "Compareceu",
+  faltou: "Faltou",
+  cancelado: "Cancelado",
+  remarcado: "Remarcado",
+};
 export function EditarSerie({
   inicial,
   salasIniciais,
@@ -79,6 +87,7 @@ export function EditarSerie({
     `${data(inicio)}${fim ? ` até ${hora(fim)}${dia(inicio) === dia(fim) ? "" : " (dia seguinte)"}` : ""}`;
   const posicao = (s: string) =>
     `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)} às ${s.slice(11)}`;
+  const agendaDaPosicao = (s: string) => `/agenda?data=${encodeURIComponent(s.slice(0, 10))}`;
   function descartar() {
     setPrevia(null);
     dadosConfirmacao.current = null;
@@ -180,7 +189,7 @@ export function EditarSerie({
             registros e o histórico continua disponível.
           </p>
           <Link href={`/agenda/series/${confirmada}`}>Abrir série atualizada</Link>
-          <Link href="/agenda">Consultar agenda</Link>
+          <Link href={agendaDaPosicao(form.corte)}>Consultar agenda nesta data</Link>
         </section>
       ) : inicial.sucessoraId ? (
         <section className="painel-paciente">
@@ -190,6 +199,7 @@ export function EditarSerie({
             próximo trecho.
           </p>
           <Link href={`/agenda/series/${inicial.sucessoraId}`}>Abrir série sucessora</Link>
+          <Link href={agendaDaPosicao(form.corte)}>Consultar agenda nesta data</Link>
         </section>
       ) : (
         <>
@@ -200,7 +210,7 @@ export function EditarSerie({
                 <li key={o.id}>
                   <strong>{posicao(o.identidadeOriginal)}</strong>
                   <span>
-                    {o.status}
+                    {estados[o.status] ?? o.status}
                     {o.preservada ? " · posição preservada de uma versão anterior" : ""}
                   </span>
                 </li>
@@ -214,6 +224,14 @@ export function EditarSerie({
             </p>
           ) : (
             <form onSubmit={gerarPrevia} onChange={descartar} aria-busy={ocupado}>
+              <div className="escopo-edicao-serie">
+                <h2>Alterar esta e as próximas sessões</h2>
+                <p>
+                  Escolha a primeira posição afetada. Esta alteração cria um novo trecho da série.
+                  Para alterar apenas uma sessão, use as ações da Agenda.
+                </p>
+                <Link href={agendaDaPosicao(form.corte)}>Abrir esta data na Agenda</Link>
+              </div>
               <fieldset className="painel-paciente" disabled={ocupado || !pronto}>
                 <legend>1. Trecho da série</legend>
                 <div className="campo-paciente">
@@ -228,7 +246,8 @@ export function EditarSerie({
                   >
                     {inicial.ocorrencias.map((o) => (
                       <option value={o.identidadeOriginal} key={o.id}>
-                        {posicao(o.identidadeOriginal)} · {o.preservada ? "preservada" : o.status}
+                        {posicao(o.identidadeOriginal)} ·{" "}
+                        {o.preservada ? "preservada" : (estados[o.status] ?? o.status)}
                       </option>
                     ))}
                   </select>
@@ -416,7 +435,9 @@ export function EditarSerie({
                         </span>
                       </div>
                     </div>
-                    <p>{o.impedimento ? o.impedimento.mensagem : "Disponível nesta consulta"}</p>
+                    <p className={o.impedimento ? "impedimento-serie" : undefined}>
+                      {o.impedimento ? o.impedimento.mensagem : "Disponível nesta consulta"}
+                    </p>
                   </li>
                 ))}
               </ol>
@@ -428,7 +449,7 @@ export function EditarSerie({
                       <li key={o.ocorrenciaId}>
                         <strong>{posicao(o.identidadeOriginal)}</strong>
                         <span>
-                          {motivos[o.motivo] ?? o.motivo} · {o.status}
+                          {motivos[o.motivo] ?? o.motivo} · {estados[o.status] ?? o.status}
                         </span>
                       </li>
                     ))}
