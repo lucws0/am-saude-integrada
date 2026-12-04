@@ -534,8 +534,8 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 - [ ] Cadastro/edição de paciente, agendamento, prontuário autorizado e cobrança continuam executáveis.
 - [ ] Acesso indevido a nota privada, documento ou financeiro continua negado no servidor e na interface.
-- [ ] Lint, typecheck, testes pertinentes e build passam.
-- [ ] Resultado e pendências são registrados sem dados de pacientes reais.
+- [x] Lint, typecheck, testes pertinentes e build passam.
+- [x] Resultado e pendências são registrados sem dados de pacientes reais.
 
 **Dependências:** D-4.1.
 

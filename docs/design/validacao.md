@@ -11,3 +11,11 @@ Revisão dos componentes compartilhados: botões e abas têm alvo mínimo de 44 
 Contraste calculado para pares críticos de tokens: texto/fundo 13,51:1; texto secundário/branco 6,27:1; destaque/branco 7,24:1; texto suave/lateral 7,94:1; texto suave/fim do gradiente 4,59:1; branco/fim do gradiente 6,15:1; erro/fundo 5,65:1; sucesso/fundo 6,83:1; informação/fundo 6,30:1. Todos ultrapassam 4,5:1.
 
 Pendente antes de encerrar D-4.1: percorrer as rotas autenticadas com as permissões de cada perfil usando teclado e leitor de tela; conferir reflow em 375 px e zoom real de 200% nessas rotas. Não usar registros reais na validação.
+
+## D-4.2 — Regressões por perfil (em andamento)
+
+Em 04/12/2026, `npm run lint`, `npm run build` e `npm run test:unit` passaram. A suíte unitária existente teve 113 testes aprovados; oito casos novos em `tests/unit/escopos-cinco-perfis.test.ts` passaram separadamente, com TypeScript e lint aprovados. O build produziu as rotas dinâmicas da aplicação e o artefato standalone. Os 14 testes de interface existentes passaram em desktop e mobile.
+
+Os casos novos verificam escopos de admin, recepção, psicólogo, fisioterapeuta e financeiro para notas privadas, fisioterapia, agenda própria, relatórios próprios e acesso financeiro. Eles exercitam a política pura; não substituem testes de requisição ao servidor nem os fluxos completos com contas de cada perfil.
+
+Pendente antes de encerrar D-4.2: executar cadastro e edição de paciente, agendamento, prontuário autorizado e cobrança com dados fictícios; verificar negações de acesso a nota privada, documentos e financeiro em rotas reais e na interface. Essas verificações ainda não foram declaradas aprovadas.
