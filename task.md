@@ -1,5 +1,10 @@
 # Plano de desenvolvimento — AM Saúde Integrada
 
+> 03/12: a agenda, as séries e a lista de espera agora usam vínculo ativo entre
+> paciente e profissional, sem cruzar especialidade do serviço com habilitação
+> do conselho. Conta e perfil clínico ativos continuam exigidos. O registro do
+> conselho permanece separado para documentos profissionais que o utilizam.
+
 > 03/12: comando do worker de anexos implementado e preflight testado.
 > Instalação/ensaio com ClamAV real pendentes; ver `docs/operacao/worker-anexos.md`.
 
@@ -430,7 +435,7 @@ A matriz `docs/homologacao/decisoes.md` contém propostas pendentes de aprovaç�
 - [x] Horário fora de disponibilidade exige permissão e motivo.
 - [x] Alteração cadastral não modifica sessões existentes.
 
-**Evidência:** migration `20261102000300_configuracao_agenda`, tela `/agenda/configuracao`, APIs protegidas e contrato interno `prepararDadosSessao`. Seleção valida inativos/modalidade/habilitação/disponibilidade; exceção exige admin/motivo; snapshot e sessão de fixture preservados após edição. Criação/reserva reais serão integradas em T-3.2/T-3.3. Operação/suposições em `docs/operacao/configuracao-agenda.md`; resultados no diário. Prévia isolada atualizada com credenciais/cadastros preservados.
+**Evidência:** migration `20261102000300_configuracao_agenda`, tela `/agenda/configuracao`, APIs protegidas e contrato interno `prepararDadosSessao`. Seleção valida inativos/modalidade/disponibilidade e vínculo assistencial, sem cruzar especialidade do serviço com registro do conselho; exceção exige admin/motivo; snapshot e sessão de fixture preservados após edição. Criação/reserva reais serão integradas em T-3.2/T-3.3. Operação/suposições em `docs/operacao/configuracao-agenda.md`; resultados no diário. Prévia isolada atualizada com credenciais/cadastros preservados.
 
 #### T-3.2 — Garantir reservas sem conflito no banco
 

@@ -35,7 +35,7 @@ export async function carregarSujeito(
     SELECT u.id, u."clinicaId", u."versaoCredenciais",
       p.id AS "profissionalId", p."clinicaId" AS "profissionalClinicaId", p.ativo AS "profissionalAtivo",
       COALESCE((SELECT array_agg(perfil.codigo::text) FROM "UsuarioPerfil" up JOIN "Perfil" perfil ON perfil.id = up."perfilId" WHERE up."usuarioId" = u.id), ARRAY[]::text[]) AS perfis,
-      COALESCE((SELECT array_agg(h.especialidade::text) FROM "HabilitacaoProfissional" h WHERE h."profissionalId" = p.id AND h.ativo AND ((h.especialidade = 'psicologia' AND h.conselho = 'CRP') OR (h.especialidade = 'fisioterapia' AND h.conselho = 'CREFITO'))), ARRAY[]::text[]) AS especialidades
+      COALESCE((SELECT array_agg(CASE perfil.codigo WHEN 'psicologo' THEN 'psicologia' WHEN 'fisioterapeuta' THEN 'fisioterapia' END) FROM "UsuarioPerfil" up JOIN "Perfil" perfil ON perfil.id = up."perfilId" WHERE up."usuarioId" = u.id AND perfil.codigo IN ('psicologo', 'fisioterapeuta')), ARRAY[]::text[]) AS especialidades
     FROM "Usuario" u JOIN "Clinica" c ON c.id = u."clinicaId"
     LEFT JOIN "Profissional" p ON p."usuarioId" = u.id
     WHERE u.id = ${ator.id}::uuid AND u."clinicaId" = ${ator.clinicaId}::uuid AND u.ativo AND u."desativadoEm" IS NULL AND c.ativa`;

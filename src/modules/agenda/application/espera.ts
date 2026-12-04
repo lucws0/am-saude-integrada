@@ -49,7 +49,7 @@ async function validarDestino(tx: Prisma.TransactionClient, ator: Solicitante, d
     throw ausenteApoio();
   const servico = await tx.servico.findFirst({
     where: { id: d.servicoId, clinicaId: ator.clinicaId, ativo: true },
-    select: { especialidade: true, modalidade: true },
+    select: { modalidade: true },
   });
   if (!servico || (servico.modalidade !== "ambas" && servico.modalidade !== d.modalidade))
     throw new ErroAgenda(
@@ -62,13 +62,6 @@ async function validarDestino(tx: Prisma.TransactionClient, ator: Solicitante, d
       id: d.profissionalId,
       clinicaId: ator.clinicaId,
       ativo: true,
-      habilitacoes: {
-        some: {
-          ativo: true,
-          especialidade: servico.especialidade as "psicologia" | "fisioterapia",
-          conselho: servico.especialidade === "psicologia" ? "CRP" : "CREFITO",
-        },
-      },
     },
     select: {
       usuario: {
@@ -80,23 +73,19 @@ async function validarDestino(tx: Prisma.TransactionClient, ator: Solicitante, d
       },
     },
   });
-  if (
-    !profissional ||
-    (escopo.proprioProfissional &&
-      !escopo.especialidades.includes(servico.especialidade as "psicologia" | "fisioterapia"))
-  )
-    throw new AcessoNegado();
-  const perfil = servico.especialidade === "psicologia" ? "psicologo" : "fisioterapeuta";
+  if (!profissional) throw new AcessoNegado();
   if (
     profissional.usuario &&
     (!profissional.usuario.ativo ||
       profissional.usuario.desativadoEm ||
-      !profissional.usuario.perfis.some((p) => p.perfil.codigo === perfil))
+      !profissional.usuario.perfis.some((p) =>
+        ["psicologo", "fisioterapeuta"].includes(p.perfil.codigo),
+      ))
   )
     throw new ErroAgenda(
       400,
       "PROFISSIONAL_INDISPONIVEL",
-      "A conta do profissional não está habilitada para o serviço.",
+      "A conta do profissional precisa estar ativa e ter perfil clínico.",
     );
   const agora = new Date();
   if (

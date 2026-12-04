@@ -18,15 +18,6 @@ export function filtroSujeitoAtual(escopo: Escopo): Prisma.UsuarioWhereInput {
               id: escopo.profissionalId,
               clinicaId: escopo.clinicaId,
               ativo: true,
-              habilitacoes: {
-                some: {
-                  ativo: true,
-                  OR: escopo.especialidades.map((e) => ({
-                    especialidade: e,
-                    conselho: e === "psicologia" ? "CRP" : "CREFITO",
-                  })),
-                },
-              },
             },
           },
         }

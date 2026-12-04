@@ -54,19 +54,3 @@ export const opcoesSessaoSchema = z
     (v) => v.tipo !== "profissional" || Boolean(v.pacienteId),
     "Selecione o paciente antes do profissional.",
   );
-
-export function especialidadesHabilitadas(
-  habilitacoes: { especialidade: string; conselho: string }[],
-  perfis: string[],
-): ("psicologia" | "fisioterapia")[] {
-  const disponiveis = new Set(perfis);
-  return habilitacoes.flatMap((h) =>
-    h.especialidade === "psicologia" && h.conselho === "CRP" && disponiveis.has("psicologo")
-      ? ["psicologia" as const]
-      : h.especialidade === "fisioterapia" &&
-          h.conselho === "CREFITO" &&
-          disponiveis.has("fisioterapeuta")
-        ? ["fisioterapia" as const]
-        : [],
-  );
-}

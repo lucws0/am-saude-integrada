@@ -46,16 +46,9 @@ export async function carregarSerieParaAlteracao(
     throw new ErroAgenda(404, "SERIE_INDISPONIVEL", "Série indisponível para este acesso.");
   if (escopo.proprioProfissional) {
     const sujeito = await carregarSujeito(tx, ator);
-    const servico = await tx.servico.findFirst({
-      where: { id: serie.servicoId, clinicaId: ator.clinicaId },
-      select: { especialidade: true },
-    });
     if (
-      !servico ||
-      !sujeito.profissional?.especialidades.some((e) => e === servico.especialidade) ||
-      !sujeito.perfis.includes(
-        servico.especialidade === "psicologia" ? "psicologo" : "fisioterapeuta",
-      )
+      !sujeito.profissional?.ativo ||
+      !sujeito.perfis.some((p) => p === "psicologo" || p === "fisioterapeuta")
     )
       throw new AcessoNegado();
   }

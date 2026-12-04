@@ -70,13 +70,7 @@ export async function filtroEspera(
       ? filtroAlteracaoPrisma(escopo, "agenda")
       : filtroLeituraPrisma(escopo, "agenda");
   return {
-    AND: [
-      base,
-      { paciente: { is: filtroLeituraPrisma(leitura, "pacienteAdministrativo") } },
-      ...(escopo.proprioProfissional
-        ? [{ servico: { especialidade: { in: [...escopo.especialidades] } } }]
-        : []),
-    ],
+    AND: [base, { paciente: { is: filtroLeituraPrisma(leitura, "pacienteAdministrativo") } }],
   } as Prisma.EntradaEsperaWhereInput;
 }
 export async function carregarEspera(

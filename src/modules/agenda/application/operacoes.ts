@@ -60,10 +60,9 @@ async function carregar(
   }
   const sujeito = await carregarSujeito(tx, ator);
   if (escopo.proprioProfissional) {
-    const especialidade = (s.snapshot as Record<string, unknown>).especialidade;
     if (
-      !sujeito.profissional?.especialidades.some((e) => e === especialidade) ||
-      !sujeito.perfis.includes(especialidade === "psicologia" ? "psicologo" : "fisioterapeuta")
+      !sujeito.profissional?.ativo ||
+      !sujeito.perfis.some((p) => p === "psicologo" || p === "fisioterapeuta")
     )
       throw new AcessoNegado();
     const leitura = await autorizar(tx, ator, "pacienteAdministrativo", "ler");

@@ -91,21 +91,21 @@ export async function contextoServico(
   await tx.$queryRaw`SELECT id FROM "Profissional" WHERE id=${profissionalId}::uuid AND "clinicaId"=${ator.clinicaId}::uuid FOR SHARE`;
   const s = await tx.servico.findFirst({
     where: { id: servicoId, clinicaId: ator.clinicaId, ativo: true },
-    select: { especialidade: true },
+    select: { id: true },
   });
   if (!s) throw new AcessoNegado();
-  const especialidade = z.enum(["psicologia", "fisioterapia"]).parse(s.especialidade);
   if (
     !(await tx.profissional.findFirst({
       where: {
         id: profissionalId,
         clinicaId: ator.clinicaId,
         ativo: true,
-        habilitacoes: {
-          some: {
+        usuario: {
+          is: {
+            clinicaId: ator.clinicaId,
             ativo: true,
-            especialidade,
-            conselho: especialidade === "psicologia" ? "CRP" : "CREFITO",
+            desativadoEm: null,
+            perfis: { some: { perfil: { codigo: { in: ["psicologo", "fisioterapeuta"] } } } },
           },
         },
       },

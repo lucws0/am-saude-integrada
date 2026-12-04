@@ -47,9 +47,6 @@ export async function prepararDadosSessao(
       nome: true,
       ativo: true,
       versao: true,
-      habilitacoes: {
-        select: { ativo: true, especialidade: true, conselho: true },
-      },
       usuario: {
         select: {
           ativo: true,
@@ -62,24 +59,14 @@ export async function prepararDadosSessao(
   if (!profissional || !profissional.ativo)
     return falhar("O profissional selecionado está inativo ou não pertence à clínica.");
   if (
-    !profissional.habilitacoes.some(
-      (h) =>
-        h.ativo &&
-        h.especialidade === servico.especialidade &&
-        h.conselho === (servico.especialidade === "psicologia" ? "CRP" : "CREFITO"),
-    )
-  )
-    return falhar(
-      `O profissional não possui habilitação ativa em ${servico.especialidade === "psicologia" ? "Psicologia (CRP)" : "Fisioterapia (CREFITO)"}, exigida por este serviço.`,
-    );
-  const perfil = servico.especialidade === "psicologia" ? "psicologo" : "fisioterapeuta";
-  if (
     profissional.usuario &&
     (!profissional.usuario.ativo ||
       profissional.usuario.desativadoEm ||
-      !profissional.usuario.perfis.some((p) => p.perfil.codigo === perfil))
+      !profissional.usuario.perfis.some((p) =>
+        ["psicologo", "fisioterapeuta"].includes(p.perfil.codigo),
+      ))
   )
-    falhar("A conta do profissional não está habilitada para o serviço.");
+    falhar("A conta do profissional precisa estar ativa e ter perfil clínico.");
   if (d.modalidade === "online" && d.salaId) falhar("Atendimento online não reserva sala.");
   const sala = d.salaId
     ? await tx.sala.findFirst({

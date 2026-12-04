@@ -215,10 +215,7 @@ function EditorUsuario({
           },
         },
       );
-      onSalvar(
-        resultado.usuario,
-        "Habilitação cadastrada. O profissional já pode ser vinculado a pacientes se a conta estiver ativa.",
-      );
+      onSalvar(resultado.usuario, "Registro profissional cadastrado.");
     } catch (e) {
       falha(e);
     } finally {
@@ -327,7 +324,8 @@ function EditorUsuario({
         >
           <h3>Registro profissional</h3>
           <p>
-            Cadastre a habilitação para disponibilizar este profissional nos vínculos de pacientes.
+            Informe o registro do conselho quando precisar emitir documentos profissionais. O
+            vínculo com pacientes não depende deste campo.
           </p>
           <div>
             <label htmlFor="habilitacao-especialidade">Especialidade</label>

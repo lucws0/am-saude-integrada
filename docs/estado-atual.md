@@ -1,5 +1,15 @@
 # Estado atual — 03/12/2026
 
+## 03/12 — Regra de agendamento por vínculo
+
+Por decisão do operador, agenda, séries e lista de espera não exigem
+correspondência entre especialidade do serviço e habilitação do conselho.
+Permanecem vínculo assistencial vigente, conta e perfil clínico ativos,
+modalidade, disponibilidade e conflito de horário. Registro do conselho
+permanece separado para documentos profissionais que o utilizam. A equipe
+cria o registro `Profissional` ao atribuir perfil clínico. Consulta agregada ao
+Neon encontrou zero contas clínicas sem registro profissional antes da publicação.
+
 ## 03/12/2026 — Links documentais e acessibilidade
 
 `docs/homologacao/decisoes.md`, `docs/regras/fontes-normativas.md` e

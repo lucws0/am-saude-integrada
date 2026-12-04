@@ -14,10 +14,8 @@ function base(escopo: Escopo) {
   validarEscopo(escopo);
   const profissional = escopo.profissionalId
     ? Prisma.sql`AND EXISTS (
-    SELECT 1 FROM "Profissional" prof JOIN "HabilitacaoProfissional" h ON h."profissionalId" = prof.id
-    WHERE prof.id = ${escopo.profissionalId}::uuid AND prof."usuarioId" = u.id AND prof."clinicaId" = ${escopo.clinicaId}::uuid AND prof.ativo AND h.ativo
-      AND h.especialidade::text IN (${Prisma.join(escopo.especialidades)})
-      AND ((h.especialidade = 'psicologia' AND h.conselho = 'CRP') OR (h.especialidade = 'fisioterapia' AND h.conselho = 'CREFITO'))
+    SELECT 1 FROM "Profissional" prof
+    WHERE prof.id = ${escopo.profissionalId}::uuid AND prof."usuarioId" = u.id AND prof."clinicaId" = ${escopo.clinicaId}::uuid AND prof.ativo
   )`
     : Prisma.empty;
   return Prisma.sql`r."clinicaId" = ${escopo.clinicaId}::uuid AND EXISTS (

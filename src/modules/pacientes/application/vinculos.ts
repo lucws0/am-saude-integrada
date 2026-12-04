@@ -16,17 +16,14 @@ import { menorDeIdade, dataCivil } from "../domain/datas";
 const elegivel = (clinicaId: string): Prisma.ProfissionalWhereInput => ({
   clinicaId,
   ativo: true,
-  usuario: { is: { clinicaId, ativo: true, desativadoEm: null } },
-  OR: [
-    {
-      usuario: { is: { perfis: { some: { perfil: { codigo: "psicologo" } } } } },
-      habilitacoes: { some: { ativo: true, especialidade: "psicologia", conselho: "CRP" } },
+  usuario: {
+    is: {
+      clinicaId,
+      ativo: true,
+      desativadoEm: null,
+      perfis: { some: { perfil: { codigo: { in: ["psicologo", "fisioterapeuta"] } } } },
     },
-    {
-      usuario: { is: { perfis: { some: { perfil: { codigo: "fisioterapeuta" } } } } },
-      habilitacoes: { some: { ativo: true, especialidade: "fisioterapia", conselho: "CREFITO" } },
-    },
-  ],
+  },
 });
 const falhar = (mensagem: string) => {
   throw new ErroComplemento("VINCULO_OU_TERMO_INVALIDO", mensagem);

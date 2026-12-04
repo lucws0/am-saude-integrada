@@ -172,6 +172,10 @@ export function criarGestaoUsuarios(
         await tx.usuarioPerfil.createMany({
           data: perfis.map((p) => ({ usuarioId: u.id, perfilId: p.id })),
         });
+        if (dados.perfis.some((p) => p === "psicologo" || p === "fisioterapeuta"))
+          await tx.profissional.create({
+            data: { usuarioId: u.id, clinicaId: ator.clinicaId, nome: dados.nome },
+          });
         return emitirToken(tx, u.id, "convite", agora());
       });
       await entregar(emissao);
@@ -271,6 +275,13 @@ export function criarGestaoUsuarios(
             data: perfis.map((p) => ({ usuarioId: id, perfilId: p.id })),
           });
         }
+        if (
+          novosPerfis.some((p) => p === "psicologo" || p === "fisioterapeuta") &&
+          !(await tx.profissional.findUnique({ where: { usuarioId: id }, select: { id: true } }))
+        )
+          await tx.profissional.create({
+            data: { usuarioId: id, clinicaId: ator.clinicaId, nome: dados.nome ?? u.nome },
+          });
         if (dados.habilitacao) {
           const h = dados.habilitacao;
           const perfil = h.especialidade === "psicologia" ? "psicologo" : "fisioterapeuta";

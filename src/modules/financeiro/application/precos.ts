@@ -79,24 +79,30 @@ async function contexto(
 ) {
   const s = await tx.servico.findFirst({
     where: { id: servicoId, clinicaId: ator.clinicaId, ...(ativos ? { ativo: true } : {}) },
-    select: { id: true, nome: true, especialidade: true },
+    select: { id: true, nome: true },
   });
   if (!s) throw new AcessoNegado();
   if (profissionalId) {
-    const especialidade = z.enum(["psicologia", "fisioterapia"]).parse(s.especialidade);
     if (
       !(await tx.profissional.findFirst({
         where: {
           id: profissionalId,
           clinicaId: ator.clinicaId,
           ...(ativos ? { ativo: true } : {}),
-          habilitacoes: {
-            some: {
-              especialidade,
-              conselho: especialidade === "psicologia" ? "CRP" : "CREFITO",
-              ...(ativos ? { ativo: true } : {}),
-            },
-          },
+          ...(ativos
+            ? {
+                usuario: {
+                  is: {
+                    clinicaId: ator.clinicaId,
+                    ativo: true,
+                    desativadoEm: null,
+                    perfis: {
+                      some: { perfil: { codigo: { in: ["psicologo", "fisioterapeuta"] } } },
+                    },
+                  },
+                },
+              }
+            : {}),
         },
         select: { id: true },
       }))
@@ -222,8 +228,7 @@ export function criarGestaoPrecos(banco: PrismaClient) {
           };
         }
         if (!d.servicoId) throw new AcessoNegado();
-        const s = await contexto(tx, ator, d.servicoId, null, false),
-          especialidade = z.enum(["psicologia", "fisioterapia"]).parse(s.especialidade);
+        await contexto(tx, ator, d.servicoId, null, false);
         if (
           d.depois &&
           !(await tx.profissional.findFirst({
@@ -231,11 +236,14 @@ export function criarGestaoPrecos(banco: PrismaClient) {
               id: d.depois,
               clinicaId: ator.clinicaId,
               ativo: true,
-              habilitacoes: {
-                some: {
+              usuario: {
+                is: {
+                  clinicaId: ator.clinicaId,
                   ativo: true,
-                  especialidade,
-                  conselho: especialidade === "psicologia" ? "CRP" : "CREFITO",
+                  desativadoEm: null,
+                  perfis: {
+                    some: { perfil: { codigo: { in: ["psicologo", "fisioterapeuta"] } } },
+                  },
                 },
               },
             },
@@ -248,11 +256,14 @@ export function criarGestaoPrecos(banco: PrismaClient) {
             clinicaId: ator.clinicaId,
             ativo: true,
             ...pagina,
-            habilitacoes: {
-              some: {
+            usuario: {
+              is: {
+                clinicaId: ator.clinicaId,
                 ativo: true,
-                especialidade,
-                conselho: especialidade === "psicologia" ? "CRP" : "CREFITO",
+                desativadoEm: null,
+                perfis: {
+                  some: { perfil: { codigo: { in: ["psicologo", "fisioterapeuta"] } } },
+                },
               },
             },
           },

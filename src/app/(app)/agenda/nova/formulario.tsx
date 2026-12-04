@@ -5,7 +5,7 @@ import type { PreviaSerie } from "@/modules/agenda/application/recorrencia";
 import { Botao, Selo } from "@/shared/ui/componentes";
 type Tipo = "paciente" | "profissional" | "servico" | "sala";
 type Pagina = {
-  itens: { id: string; nome: string; especialidade?: string }[];
+  itens: { id: string; nome: string }[];
   depois: string | null;
 };
 const semMudancas = () => () => {};
@@ -246,9 +246,6 @@ export function NovoAgendamento({
           {listas[tipo].itens.map((i) => (
             <option key={i.id} value={i.id}>
               {i.nome}
-              {tipo === "servico" && i.especialidade
-                ? ` · ${i.especialidade === "psicologia" ? "Psicologia" : "Fisioterapia"}`
-                : ""}
             </option>
           ))}
         </select>
@@ -260,9 +257,9 @@ export function NovoAgendamento({
         {listas[tipo].itens.length === 0 && !(tipo === "servico" && !form.profissional) && (
           <p className="ajuda-agendamento">
             {tipo === "profissional"
-              ? "São necessários vínculo assistencial ativo e habilitação profissional."
+              ? "É necessário vínculo assistencial ativo com um profissional da equipe."
               : tipo === "servico"
-                ? "Nenhum serviço ativo compatível com este profissional e modalidade. Confira a especialidade e a habilitação na equipe."
+                ? "Nenhum serviço ativo disponível nesta modalidade. Confira o cadastro do serviço."
                 : `Nenhum cadastro ativo disponível. Confira ${rotulos[tipo].toLowerCase()} antes de agendar.`}
           </p>
         )}
