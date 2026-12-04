@@ -351,7 +351,7 @@ export function AgendaVisual({
   }
   return (
     <section className="agenda-visual" aria-label="Consulta da agenda">
-      <div className="barra-agenda">
+      <div className="barra-agenda" role="group" aria-label="Período da agenda">
         <div className="navegacao-agenda">
           <Botao
             aparencia="secundario"
@@ -373,9 +373,7 @@ export function AgendaVisual({
             ›
           </Botao>
           <div className="campo-data-agenda">
-            <label htmlFor="data-agenda" className="visualmente-oculto">
-              Data
-            </label>
+            <label htmlFor="data-agenda">Data da consulta</label>
             <input
               id="data-agenda"
               type="date"
@@ -416,11 +414,11 @@ export function AgendaVisual({
             if (compacto) setExpandirFiltros(e.currentTarget.open);
           }}
         >
-          <summary>Filtros</summary>
+          <summary>Filtrar atendimentos</summary>
           <div className="campos-adicionais-agenda">
             {(["profissional", "sala"] as const).map((tipo) => (
               <div className="campo-paciente" key={tipo}>
-                <label htmlFor={`filtro-${tipo}`} className="visualmente-oculto">
+                <label htmlFor={`filtro-${tipo}`}>
                   {tipo === "profissional" ? "Profissional" : "Sala"}
                 </label>
                 <select
@@ -450,9 +448,7 @@ export function AgendaVisual({
               </div>
             ))}
             <div className="campo-paciente">
-              <label htmlFor="filtro-modalidade" className="visualmente-oculto">
-                Modalidade
-              </label>
+              <label htmlFor="filtro-modalidade">Modalidade</label>
               <select
                 id="filtro-modalidade"
                 value={filtros.modalidade}
@@ -464,9 +460,7 @@ export function AgendaVisual({
               </select>
             </div>
             <div className="campo-paciente">
-              <label htmlFor="filtro-status" className="visualmente-oculto">
-                Status
-              </label>
+              <label htmlFor="filtro-status">Status</label>
               <select
                 id="filtro-status"
                 value={filtros.status}
@@ -553,7 +547,7 @@ export function AgendaVisual({
                   ))}
                 </ul>
                 {dados.maisBloqueios && <p>Há mais bloqueios no período.</p>}
-                <a href="/agenda/apoio">Gerenciar bloqueios e espera</a>
+                <Link href="/agenda/apoio">Gerenciar bloqueios e espera</Link>
               </section>
             )}
             {compacto ? (
@@ -713,7 +707,11 @@ export function AgendaVisual({
               <dt>Local</dt>
               <dd>{selecionada.modalidade === "online" ? "Online" : selecionada.salaNome}</dd>
             </dl>
-            {selecionada.pacienteNome && <Link href="/pacientes">Acessar pacientes</Link>}
+            {selecionada.pacienteNome && (
+              <Link href={`/pacientes/${selecionada.pacienteId}`} prefetch={false}>
+                Abrir cadastro do paciente
+              </Link>
+            )}
             {selecionada.modalidade === "online" &&
               selecionada.profissionalId === contexto.profissionalId &&
               selecionada.pacienteNome && (

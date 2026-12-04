@@ -15,11 +15,20 @@
 }
 .topo-agenda {
   margin-bottom: 1.25rem;
+  align-items: flex-end;
 }
 .topo-agenda h1 {
   margin: 0;
   font: 650 1.75rem/1.2 var(--fonte-titulo);
   letter-spacing: -0.01em;
+}
+.identidade-agenda {
+  min-width: 0;
+}
+.identidade-agenda p {
+  margin: 0.35rem 0 0;
+  color: var(--texto-secundario);
+  line-height: 1.5;
 }
 .acoes-topo-agenda .acoes-pagina {
   margin: 0;
@@ -30,23 +39,58 @@
 .pagina-agenda main {
   padding-block: 1.5rem 0;
 }
+.agenda-visual,
+.resultado-agenda {
+  min-width: 0;
+}
+.barra-agenda {
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--superficie-elevada);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+}
+.navegacao-agenda {
+  min-width: 0;
+}
+.campo-data-agenda {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.campo-data-agenda label {
+  font-size: var(--texto-pequeno);
+  font-weight: 600;
+}
 .campo-data-agenda input {
   width: auto;
   min-width: 10rem;
 }
 .filtros-agenda {
   min-width: 0;
-  margin: 0.75rem 0 0;
-  padding: 0;
-  border: 0;
+  margin: 0.75rem 0 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--superficie-elevada);
+}
+.filtros-agenda .campo-paciente {
+  min-width: 0;
+}
+.acoes-filtros-agenda {
+  align-self: end;
+}
+.acoes-filtros-agenda .ui-botao {
+  min-width: 0;
 }
 .resultado-agenda > [role="status"] {
   color: var(--texto-secundario);
   margin-block: 0.75rem;
 }
 .periodo-agenda {
-  font-size: 1.25rem;
+  font: 650 clamp(1.2rem, 2vw, 1.5rem)/1.25 var(--fonte-titulo);
   margin-block: 1rem 0.25rem;
+  overflow-wrap: anywhere;
 }
 /* Cor de status compartilhada entre a lista (celular) e a grade de horários. */
 .status-sessao--agendado {
@@ -98,6 +142,10 @@
   border-left: 1px solid var(--borda);
   font-size: var(--texto-pequeno);
   font-weight: 650;
+}
+.grade-horarios-dia,
+.grade-horarios-cabecalho {
+  background: var(--superficie);
 }
 .grade-horarios-dia::first-letter {
   text-transform: uppercase;
@@ -221,6 +269,7 @@
   font-size: 1rem;
   font-weight: 700;
   border-bottom: 1px solid var(--borda);
+  background: var(--superficie);
 }
 .dia-agenda h3 span {
   font-size: var(--texto-pequeno);
@@ -255,6 +304,14 @@
 .sessao-agenda:hover {
   background: var(--superficie);
   border-color: var(--destaque);
+}
+.sessao-agenda:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+.sessao-agenda strong {
+  font-size: 1rem;
+  line-height: 1.3;
 }
 .horario-sessao {
   font-weight: 700;
@@ -422,4 +479,56 @@
 }
 .grade-horarios-horas span:last-child {
   transform: translateY(-100%);
+}
+@media (max-width: 47.99rem) {
+  .topo-agenda,
+  .acoes-topo-agenda {
+    align-items: stretch;
+  }
+  .acoes-topo-agenda {
+    width: 100%;
+  }
+  .acoes-topo-agenda .acoes-pagina {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-left: 0;
+  }
+  .barra-agenda,
+  .filtros-agenda {
+    padding: 0.75rem;
+  }
+  .navegacao-agenda {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .navegacao-agenda > .ui-botao {
+    width: 100%;
+    min-width: 0;
+  }
+  .campo-data-agenda {
+    grid-column: 1 / -1;
+  }
+  .campo-data-agenda input {
+    width: 100%;
+    min-width: 0;
+  }
+  .campos-adicionais-agenda {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .acoes-filtros-agenda .ui-botao {
+    flex: 1 1 8rem;
+  }
+  .detalhes-calendario {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+  .detalhes-calendario dd {
+    margin-bottom: 0.75rem;
+  }
+  .sessoes-agenda {
+    padding: 0.5rem;
+  }
 }

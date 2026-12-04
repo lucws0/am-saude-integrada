@@ -275,10 +275,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Filtros, detalhes da sessão e atalhos para agendamento e apoio continuam acessíveis.
-- [ ] Status e conflitos são compreensíveis sem depender apenas de cor.
-- [ ] Grade e filtros não têm sobreposição nem rolagem horizontal em 375 px.
-- [ ] Abrir sessão e voltar ao calendário mantém o contexto.
+- [x] Filtros, detalhes da sessão e atalhos para agendamento e apoio continuam acessíveis.
+- [x] Status e conflitos são compreensíveis sem depender apenas de cor.
+- [x] Grade e filtros não têm sobreposição nem rolagem horizontal em 375 px.
+- [x] Abrir sessão e voltar ao calendário mantém o contexto.
 
 **Dependências:** D-1.4, D-2.3.
 
