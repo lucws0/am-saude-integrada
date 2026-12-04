@@ -470,10 +470,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Estado, prazo e ação disponível ficam claros em cada solicitação.
-- [ ] Dados sensíveis não são mostrados em listagens desnecessariamente.
-- [ ] Download/exportação e confirmações mantêm o comportamento existente.
-- [ ] Tabela ou lista funciona em mobile e com teclado.
+- [x] Estado, prazo e ação disponível ficam claros em cada solicitação.
+- [x] Dados sensíveis não são mostrados em listagens desnecessariamente.
+- [x] Download/exportação e confirmações mantêm o comportamento existente.
+- [x] Tabela ou lista funciona em mobile e com teclado.
 
 **Dependências:** D-1.4, D-3.13.
 

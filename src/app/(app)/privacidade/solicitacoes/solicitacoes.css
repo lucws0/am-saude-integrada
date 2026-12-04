@@ -4,6 +4,21 @@
   gap: var(--espaco-5);
   margin-top: var(--espaco-5);
 }
+.pagina-solicitacoes-privacidade main {
+  min-width: 0;
+}
+.cabecalho-solicitacoes-privacidade {
+  max-width: 70rem;
+  padding-bottom: var(--espaco-5);
+  border-bottom: 1px solid var(--borda);
+}
+.cabecalho-solicitacoes-privacidade h1 {
+  margin: var(--espaco-2) 0;
+  font: 650 clamp(1.8rem, 3vw, 2.25rem)/1.2 var(--fonte-titulo);
+}
+.cabecalho-solicitacoes-privacidade .intro-pacientes {
+  max-width: 68ch;
+}
 .pv-painel :is(p, li, small) {
   overflow-wrap: anywhere;
   line-height: 1.6;
@@ -73,11 +88,59 @@
   flex-wrap: wrap;
   gap: var(--espaco-3);
 }
+.pv-lista-solicitacoes {
+  list-style: none;
+  padding: 0;
+  margin: var(--espaco-4) 0;
+  display: grid;
+  gap: var(--espaco-3);
+}
+.pv-lista-solicitacoes li {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-4);
+  padding: var(--espaco-4);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-medio);
+  background: var(--superficie);
+}
+.pv-lista-solicitacoes li > div {
+  min-width: 0;
+}
+.pv-lista-solicitacoes li :is(strong, small) {
+  display: block;
+}
+.pv-lista-solicitacoes li p {
+  margin-block: var(--espaco-2);
+}
+.pv-estado {
+  display: inline-block;
+  margin-inline-start: var(--espaco-2);
+  padding: 0.2rem 0.6rem;
+  border-radius: 100vmax;
+  background: var(--informacao-fundo);
+  color: var(--informacao);
+  font-size: var(--texto-pequeno);
+  font-weight: 700;
+}
 @media (max-width: 600px) {
+  .cabecalho-solicitacoes-privacidade {
+    padding-bottom: var(--espaco-4);
+  }
   .pv-bloco {
     padding: var(--espaco-3);
   }
   .pv-painel fieldset {
     padding: var(--espaco-3);
+  }
+  .pv-lista-solicitacoes li > .ui-botao,
+  .pagina-solicitacoes-privacidade .pv-acoes .ui-botao {
+    width: 100%;
+  }
+  .pv-lista-solicitacoes .pv-estado {
+    margin-inline: 0;
   }
 }

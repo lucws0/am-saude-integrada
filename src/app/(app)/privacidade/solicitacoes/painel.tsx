@@ -10,6 +10,7 @@ type Sol = {
   estado: string;
   versao: number;
   identidadeVerificada: boolean;
+  criadoEm: string;
 };
 type Detalhe = Sol & {
   analises: {
@@ -55,6 +56,25 @@ const nomes: Record<string, string> = {
   cancelada: "Cancelada",
 };
 const nome = (v: string) => nomes[v] ?? v.replaceAll("_", " ");
+const dataHora = (valor: string) =>
+  new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone: "America/Maceio",
+  }).format(new Date(valor));
+const proximoPasso: Record<string, string> = {
+  recebida: "Iniciar análise do pedido",
+  em_analise: "Conferir análises e decidir o encaminhamento",
+  aguardando_parecer: "Aguardar parecer para continuar a análise",
+  pronta_para_entrega: "Conferir cópias disponíveis no detalhe",
+  entregue: "Conferir histórico; a entrega ao titular ocorre fora deste fluxo",
+  indeferida: "Consultar fundamento e histórico",
+  cancelada: "Consultar histórico do cancelamento",
+};
+const passo = (s: Sol) =>
+  !s.identidadeVerificada && !["indeferida", "cancelada"].includes(s.estado)
+    ? "Verificar identidade antes de continuar"
+    : (proximoPasso[s.estado] ?? "Abrir o detalhe para conferir o próximo passo");
 function Confirmacao({ children }: { children: ReactNode }) {
   return (
     <label className="pv-confirmacao">
@@ -243,6 +263,10 @@ export function PainelSolicitacoes({ usuarioId }: { usuarioId: string }) {
       </section>
       <section className="pv-bloco">
         <h2>2. Solicitações recentes</h2>
+        <p>
+          A lista mostra somente dados de acompanhamento. O prazo de resposta não é registrado neste
+          sistema; confira o prazo no processo da clínica.
+        </p>
         <Botao disabled={bloqueado} onClick={() => void executar(() => atualizar(detalhe?.id))}>
           Atualizar solicitações
         </Botao>
@@ -251,15 +275,19 @@ export function PainelSolicitacoes({ usuarioId }: { usuarioId: string }) {
         ) : !lista.length ? (
           <p>Nenhuma solicitação registrada.</p>
         ) : (
-          <ul>
+          <ul className="pv-lista-solicitacoes">
             {lista.map((s) => (
               <li key={s.id}>
-                <span>
-                  {nome(s.tipo)} · {nome(s.estado)} · versão {s.versao}
+                <div>
+                  <strong>{nome(s.tipo)}</strong>
+                  <span className="pv-estado">{nome(s.estado)}</span>
+                  <small>Recebida em {dataHora(s.criadoEm)} · horário da clínica</small>
+                  <small>Prazo de resposta: não registrado</small>
+                  <p>{passo(s)}</p>
                   <small>
-                    Protocolo {s.id} · Paciente {s.pacienteId}
+                    Protocolo {s.id} · versão {s.versao}
                   </small>
-                </span>
+                </div>
                 <Botao
                   disabled={bloqueado}
                   onClick={() =>
@@ -286,6 +314,10 @@ export function PainelSolicitacoes({ usuarioId }: { usuarioId: string }) {
                 ? "verificada por referência"
                 : "pendente de verificação"}
               .
+            </p>
+            <p>
+              Recebida em {dataHora(detalhe.criadoEm)} (horário da clínica). Prazo de resposta não
+              registrado neste sistema. Próximo passo: {passo(detalhe)}.
             </p>
             <form
               onSubmit={(e) =>
@@ -482,7 +514,7 @@ export function PainelSolicitacoes({ usuarioId }: { usuarioId: string }) {
                   <div>
                     <p>Cópia {e.id}</p>
                     <p>
-                      Expira em {e.expiraEm} ·{" "}
+                      Disponível até {dataHora(e.expiraEm)} (horário da clínica) ·{" "}
                       {e.revogadoEm
                         ? "revogada"
                         : e.baixadoEm
@@ -530,7 +562,7 @@ export function PainelSolicitacoes({ usuarioId }: { usuarioId: string }) {
             <ol>
               {detalhe.historico.map((h, i) => (
                 <li key={i}>
-                  {nome(h.acao)} · versão {h.versao} · {h.criadoEm}
+                  {nome(h.acao)} · versão {h.versao} · {dataHora(h.criadoEm)}
                   {h.fundamentoReferencia && <small>Fundamento: {h.fundamentoReferencia}</small>}
                 </li>
               ))}
