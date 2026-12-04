@@ -293,6 +293,16 @@ export function AppShell({ contexto, children }: Props) {
               <Icone nome="menu" tamanho={20} />
               <span>Menu</span>
             </button>
+            <Link
+              href="/acesso"
+              className="shell-topo-marca"
+              aria-label="AM Saúde Integrada, início"
+            >
+              <span className="shell-topo-marca-simbolo" aria-hidden="true">
+                AM
+              </span>
+              <span className="shell-topo-marca-nome">AM Saúde Integrada</span>
+            </Link>
             <nav aria-label="Trilha de navegação" className="shell-trilha">
               <ol>
                 {trilha.map((parte, indice) => (

@@ -250,8 +250,9 @@
   gap: 1rem;
   min-height: var(--shell-topbar-altura);
   padding: 0 clamp(1rem, 2.5vw, 2rem);
-  border-bottom: 1px solid var(--borda);
-  background: var(--superficie-elevada);
+  border-bottom: 1px solid color-mix(in srgb, var(--sobre-destaque) 20%, transparent);
+  background: linear-gradient(105deg, var(--destaque), var(--topo-gradiente-final));
+  color: var(--sobre-destaque);
 }
 .shell-topo-esquerda,
 .shell-topo-direita {
@@ -259,6 +260,36 @@
   align-items: center;
   gap: 0.85rem;
   min-width: 0;
+}
+.shell-topo-esquerda {
+  flex: 1 1 auto;
+}
+.shell-topo-marca {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 0.55rem;
+  min-height: 44px;
+  color: var(--sobre-destaque);
+  font-size: var(--texto-pequeno);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.shell-topo-marca-simbolo {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid color-mix(in srgb, var(--sobre-destaque) 78%, transparent);
+  border-radius: var(--raio-pequeno);
+  font-size: 0.75rem;
+  letter-spacing: -0.04em;
+}
+.shell-topo-marca:focus-visible,
+.shell-topo :is(.shell-abrir-menu, .shell-acao-rapida, .shell-topo-avatar):focus-visible {
+  outline: 3px solid var(--sobre-destaque);
+  outline-offset: 2px;
 }
 /* Os atalhos e o avatar têm largura fixa: quem se adapta é a trilha à esquerda. */
 .shell-topo-direita {
@@ -270,15 +301,16 @@
   gap: 0.5rem;
   min-height: 44px;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--borda);
+  border: 1px solid color-mix(in srgb, var(--sobre-destaque) 55%, transparent);
   border-radius: var(--raio-pequeno);
-  background: var(--superficie);
-  color: var(--texto);
+  background: color-mix(in srgb, var(--sobre-destaque) 12%, transparent);
+  color: var(--sobre-destaque);
   font: inherit;
   font-size: var(--texto-pequeno);
   cursor: pointer;
 }
 .shell-trilha {
+  flex: 1 1 auto;
   min-width: 0;
   font-size: var(--texto-pequeno);
 }
@@ -293,25 +325,25 @@
 }
 .shell-trilha li {
   overflow: hidden;
-  color: var(--texto-secundario);
+  color: color-mix(in srgb, var(--sobre-destaque) 86%, transparent);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .shell-trilha li + li::before {
   content: "/";
   margin-right: 0.45rem;
-  color: var(--borda-controle);
+  color: color-mix(in srgb, var(--sobre-destaque) 65%, transparent);
 }
 .shell-trilha li[aria-current="page"] {
-  color: var(--texto);
+  color: var(--sobre-destaque);
   font-weight: 700;
 }
 .shell-badge-perfil {
   padding: 0.25rem 0.6rem;
-  border: 1px solid var(--borda);
+  border: 1px solid color-mix(in srgb, var(--sobre-destaque) 44%, transparent);
   border-radius: var(--raio-redondo);
-  background: var(--superficie);
-  color: var(--texto-secundario);
+  background: color-mix(in srgb, var(--sobre-destaque) 11%, transparent);
+  color: var(--sobre-destaque);
   font-size: 0.75rem;
   white-space: nowrap;
 }
@@ -327,40 +359,37 @@
   gap: 0.4rem;
   min-height: 44px;
   padding: 0.4rem 0.7rem;
-  border: 1px solid var(--borda);
+  border: 1px solid color-mix(in srgb, var(--sobre-destaque) 55%, transparent);
   border-radius: var(--raio-pequeno);
-  background: var(--superficie-elevada);
-  color: var(--texto);
+  background: color-mix(in srgb, var(--sobre-destaque) 12%, transparent);
+  color: var(--sobre-destaque);
   font-size: var(--texto-pequeno);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
 .shell-acao-rapida--primaria {
-  border-color: var(--destaque);
-  background: var(--destaque);
-  color: var(--sobre-destaque);
-}
-.shell-acao-rapida--primaria:hover {
-  border-color: var(--destaque-hover);
-  background: var(--destaque-hover);
+  border-color: var(--sobre-destaque);
+  background: var(--sobre-destaque);
+  color: var(--destaque-hover);
 }
 .shell-acao-rapida:hover {
-  background: var(--superficie);
-  border-color: var(--borda-controle);
+  background: color-mix(in srgb, var(--sobre-destaque) 24%, transparent);
+  border-color: var(--sobre-destaque);
 }
-.shell-acao-rapida:focus-visible {
-  outline: 2px solid var(--foco);
-  outline-offset: 2px;
+.shell-acao-rapida--primaria:hover {
+  background: var(--destaque-suave);
+  border-color: var(--destaque-suave);
 }
 .shell-topo-avatar {
   display: grid;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  flex: 0 0 2.25rem;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border: 1px solid color-mix(in srgb, var(--sobre-destaque) 75%, transparent);
   border-radius: var(--raio-redondo);
-  background: var(--destaque);
+  background: color-mix(in srgb, var(--sobre-destaque) 14%, transparent);
   color: var(--sobre-destaque);
   font-size: var(--texto-pequeno);
   font-weight: 700;
@@ -417,6 +446,9 @@ body:has(.app-shell)
 }
 
 @media (max-width: 1100px) {
+  .shell-topo-marca-nome {
+    display: none;
+  }
   .shell-acao-rapida {
     width: 44px;
     padding: 0.4rem;
@@ -492,6 +524,11 @@ body:has(.app-shell)
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+  .shell-abrir-menu {
+    width: 44px;
+    justify-content: center;
+    padding: 0;
   }
   .shell-trilha li:nth-last-child(n + 3) {
     display: none;

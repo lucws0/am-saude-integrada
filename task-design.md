@@ -122,10 +122,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Cabeçalho aparece nas rotas autenticadas sem duplicar ações da página.
-- [ ] Ações sem funcionalidade não são mostradas; controles têm nome acessível e foco visível.
-- [ ] Em 375 px, ações continuam alcançáveis sem rolagem horizontal.
-- [ ] Sair, breadcrumbs e navegação por teclado funcionam.
+- [x] Cabeçalho aparece nas rotas autenticadas sem duplicar ações da página.
+- [x] Ações sem funcionalidade não são mostradas; controles têm nome acessível e foco visível.
+- [x] Em 375 px, ações continuam alcançáveis sem rolagem horizontal.
+- [x] Sair, breadcrumbs e navegação por teclado funcionam.
 
 **Dependências:** D-1.1.
 

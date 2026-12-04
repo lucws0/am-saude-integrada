@@ -5,6 +5,7 @@
   --destaque: #7a35a8;
   --destaque-hover: #59237f;
   --destaque-suave: #f1eaf7;
+  --topo-gradiente-final: #6455a9;
   --sobre-destaque: #ffffff;
   --borda: #dde2e8;
   --borda-controle: #7a8491;
@@ -53,7 +54,7 @@
   --ease-entrada: cubic-bezier(0.4, 0, 1, 1);
   --espaco-pagina: clamp(1rem, 4vw, 2rem);
   --shell-lateral-largura: 260px;
-  --shell-topbar-altura: 64px;
+  --shell-topbar-altura: 68px;
   --shell-conteudo-max: 1440px;
   --foco-lateral: var(--lateral-texto);
   --sombra-superficie: 0 0.75rem 2rem color-mix(in srgb, var(--texto) 10%, transparent);
