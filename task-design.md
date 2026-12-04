@@ -184,10 +184,10 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 
 **Critérios de aceite:**
 
-- [ ] Nome social tem apresentação correta; dados longos e ausentes não quebram o layout.
-- [ ] Ações como Editar e Agendar aparecem somente para perfis autorizados.
-- [ ] Alertas clínicos não são inferidos nem expostos a recepção/financeiro.
-- [ ] Cabeçalho se reorganiza em uma coluna no mobile.
+- [x] Nome social tem apresentação correta; dados longos e ausentes não quebram o layout.
+- [x] Ações como Editar e Agendar aparecem somente para perfis autorizados.
+- [x] Alertas clínicos não são inferidos nem expostos a recepção/financeiro.
+- [x] Cabeçalho se reorganiza em uma coluna no mobile.
 
 **Dependências:** D-2.1.
 

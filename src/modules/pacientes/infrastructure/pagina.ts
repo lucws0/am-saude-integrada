@@ -5,6 +5,7 @@ import { obterBanco } from "../../../shared/database/client";
 import { autorizar, type Solicitante } from "../../../shared/auth/policies/servidor";
 import { AcessoNegado } from "../../../shared/auth/policies/erros";
 import { criarGestaoPacientes } from "../application/pacientes";
+import { podeCriarAgendamento } from "../../agenda/infrastructure/pagina";
 export async function podeAcessarPacientes(ator: Solicitante) {
   try {
     await obterBanco().$transaction((tx) =>
@@ -57,5 +58,5 @@ export async function carregarDetalhePaciente(ator: Solicitante, id: string) {
     throw e;
   }
   if (!paciente) notFound();
-  return { paciente, ...permissoes };
+  return { paciente, ...permissoes, podeAgendar: await podeCriarAgendamento(ator) };
 }

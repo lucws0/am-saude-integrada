@@ -42,6 +42,13 @@ function telefoneBr(s: string | null) {
 }
 const cpfBr = (s: string | null) =>
   s ? s.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4") : "Não informado";
+function iniciais(nome: string) {
+  const partes = nome.trim().split(/\s+/).filter(Boolean);
+  return [partes[0]?.[0], partes.length > 1 ? partes.at(-1)?.[0] : undefined]
+    .filter(Boolean)
+    .join("")
+    .toLocaleUpperCase("pt-BR");
+}
 const rotulos: Record<Campo, string> = {
   nome: "Nome completo",
   nomeSocial: "Nome social",
@@ -64,12 +71,14 @@ export function Pacientes({
   podeAutorizarExcecao = false,
   abrirNovo = false,
   pacienteInicial,
+  podeAgendar = false,
 }: {
   inicial: ListaPacientes;
   podeEditar: boolean;
   podeAutorizarExcecao?: boolean;
   abrirNovo?: boolean;
   pacienteInicial?: PacienteDetalhe;
+  podeAgendar?: boolean;
 }) {
   const router = useRouter();
   const somenteDetalhe = Boolean(pacienteInicial);
@@ -510,9 +519,75 @@ export function Pacientes({
             aria-labelledby="detalhe-titulo"
             aria-busy={ocupado || abrindo}
           >
-            <h1 id="detalhe-titulo" ref={titulo} tabIndex={-1}>
-              {paciente ? paciente.nomeSocial || paciente.nome : "Dados do paciente"}
-            </h1>
+            {paciente ? (
+              <header className="cabecalho-detalhe-paciente">
+                <div className="identidade-paciente">
+                  <span className="iniciais-paciente" aria-hidden="true">
+                    {ehAnonimizado(paciente) ? "•" : iniciais(paciente.nomeSocial || paciente.nome)}
+                  </span>
+                  <div className="identidade-paciente-texto">
+                    <p className="rotulo-paciente">Cadastro do paciente</p>
+                    <h1 id="detalhe-titulo" ref={titulo} tabIndex={-1}>
+                      {paciente.nomeSocial || paciente.nome}
+                    </h1>
+                    {paciente.nomeSocial && (
+                      <p className="nome-registro-paciente">Nome de registro: {paciente.nome}</p>
+                    )}
+                    <p className="identificacao-paciente">
+                      Nascimento: {dataBr(paciente.nascimento)}
+                    </p>
+                    <div className="situacao-cabecalho-paciente">
+                      <Selo
+                        tom={
+                          ehAnonimizado(paciente)
+                            ? "aviso"
+                            : paciente.situacao === "ativo"
+                              ? "sucesso"
+                              : "neutro"
+                        }
+                      >
+                        {ehAnonimizado(paciente)
+                          ? "Identificadores anonimizados"
+                          : paciente.situacao === "ativo"
+                            ? "Cadastro ativo"
+                            : "Cadastro arquivado"}
+                      </Selo>
+                    </div>
+                  </div>
+                </div>
+                <div className="apoio-cabecalho-paciente">
+                  <div className="contato-cabecalho-paciente">
+                    <span>Contato</span>
+                    <strong>{telefoneBr(paciente.telefone)}</strong>
+                    <span>{paciente.email || "E-mail não informado"}</span>
+                  </div>
+                  <div className="acoes-cabecalho-paciente">
+                    {podeEditar && !ehAnonimizado(paciente) && (
+                      <Botao
+                        aparencia="secundario"
+                        disabled={ocupado || editandoComplementos || editandoVinculos}
+                        onClick={() => editar()}
+                      >
+                        Editar cadastro
+                      </Botao>
+                    )}
+                    {podeAgendar && paciente.situacao === "ativo" && !ehAnonimizado(paciente) && (
+                      <Link
+                        className="ui-botao ui-botao--primario"
+                        href="/agenda/nova"
+                        prefetch={false}
+                      >
+                        Agendar sessão
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </header>
+            ) : (
+              <h1 id="detalhe-titulo" ref={titulo} tabIndex={-1}>
+                Dados do paciente
+              </h1>
+            )}
             {erro && modo === "detalhe" && (
               <p
                 className="erro-pacientes"
@@ -527,21 +602,6 @@ export function Pacientes({
             {abrindo && <p role="status">Abrindo cadastro…</p>}
             {modo === "detalhe" && paciente && (
               <>
-                <Selo
-                  tom={
-                    ehAnonimizado(paciente)
-                      ? "aviso"
-                      : paciente.situacao === "ativo"
-                        ? "sucesso"
-                        : "neutro"
-                  }
-                >
-                  {ehAnonimizado(paciente)
-                    ? "Identificadores anonimizados"
-                    : paciente.situacao === "ativo"
-                      ? "Cadastro ativo"
-                      : "Cadastro arquivado"}
-                </Selo>
                 {ehAnonimizado(paciente) && (
                   <p className="orientacao-pacientes">
                     Identificadores administrativos substituídos de forma irreversível. O conteúdo
@@ -587,13 +647,6 @@ export function Pacientes({
                 </dl>
                 {podeEditar && !ehAnonimizado(paciente) && (
                   <div className="acoes-paciente">
-                    <Botao
-                      aparencia="secundario"
-                      disabled={ocupado || editandoComplementos || editandoVinculos}
-                      onClick={() => editar()}
-                    >
-                      Editar cadastro
-                    </Botao>
                     <Botao
                       aparencia="discreto"
                       disabled={ocupado || editandoComplementos || editandoVinculos}

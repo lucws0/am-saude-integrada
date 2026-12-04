@@ -239,6 +239,82 @@
   background: var(--superficie-elevada);
   min-width: 0;
 }
+.cabecalho-detalhe-paciente {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--borda);
+}
+.identidade-paciente {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  min-width: 0;
+}
+.iniciais-paciente {
+  display: grid;
+  place-items: center;
+  flex: 0 0 3.25rem;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: var(--raio-medio);
+  background: var(--destaque-suave);
+  color: var(--destaque);
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+.identidade-paciente-texto,
+.apoio-cabecalho-paciente {
+  min-width: 0;
+}
+.cabecalho-detalhe-paciente h1 {
+  margin: 0.2rem 0 0;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.rotulo-paciente,
+.nome-registro-paciente,
+.identificacao-paciente,
+.contato-cabecalho-paciente {
+  margin: 0;
+  color: var(--texto-secundario);
+  font-size: var(--texto-pequeno);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.rotulo-paciente {
+  color: var(--destaque);
+  font-weight: 700;
+}
+.situacao-cabecalho-paciente {
+  margin-top: 0.75rem;
+}
+.apoio-cabecalho-paciente {
+  display: grid;
+  align-content: start;
+  justify-items: end;
+  gap: 0.75rem;
+}
+.contato-cabecalho-paciente {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+  max-width: 18rem;
+}
+.contato-cabecalho-paciente strong {
+  color: var(--texto);
+  font-weight: 600;
+}
+.acoes-cabecalho-paciente {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.acoes-cabecalho-paciente .ui-botao {
+  text-decoration: none;
+}
 .painel-paciente fieldset,
 .ui-painel-corpo fieldset {
   border: 0;
@@ -359,6 +435,17 @@
   }
   .painel-paciente {
     padding: 1rem;
+  }
+  .cabecalho-detalhe-paciente {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .apoio-cabecalho-paciente,
+  .contato-cabecalho-paciente {
+    justify-items: start;
+    text-align: left;
+  }
+  .acoes-cabecalho-paciente {
+    justify-content: flex-start;
   }
   .campos-pacientes {
     grid-template-columns: 1fr;

@@ -18,7 +18,7 @@ export default async function PaginaDetalhePaciente({
   params: Promise<{ id: string }>;
 }) {
   const ator = await exigirIdentidade();
-  const { paciente, podeEditar, podeAutorizarExcecao } = await carregarDetalhePaciente(
+  const { paciente, podeEditar, podeAutorizarExcecao, podeAgendar } = await carregarDetalhePaciente(
     ator,
     (await params).id,
   );
@@ -36,6 +36,7 @@ export default async function PaginaDetalhePaciente({
           inicial={{ pacientes: [], proximo: null }}
           pacienteInicial={paciente}
           podeEditar={podeEditar}
+          podeAgendar={podeAgendar}
           podeAutorizarExcecao={podeAutorizarExcecao}
         />
       </main>
