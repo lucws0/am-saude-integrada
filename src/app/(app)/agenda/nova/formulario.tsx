@@ -220,6 +220,16 @@ export function NovoAgendamento({
   }
   function selecao(tipo: Tipo) {
     const campo = `${tipo}Id`;
+    const semOpcoes =
+      listas[tipo].itens.length === 0 &&
+      !(tipo === "profissional" && !form.paciente) &&
+      !(tipo === "servico" && !form.profissional);
+    const descricao = [
+      errosCampo[campo] ? `${tipo}-erro` : null,
+      semOpcoes ? `${tipo}-ajuda` : null,
+    ]
+      .filter(Boolean)
+      .join(" ");
     return (
       <div className="campo-paciente">
         <label htmlFor={tipo}>{rotulos[tipo]} *</label>
@@ -227,7 +237,7 @@ export function NovoAgendamento({
           id={tipo}
           required
           aria-invalid={Boolean(errosCampo[campo])}
-          aria-describedby={errosCampo[campo] ? `${tipo}-erro` : undefined}
+          aria-describedby={descricao || undefined}
           value={form[tipo]}
           disabled={
             ocupado ||
@@ -254,8 +264,8 @@ export function NovoAgendamento({
             {errosCampo[campo]}
           </p>
         )}
-        {listas[tipo].itens.length === 0 && !(tipo === "servico" && !form.profissional) && (
-          <p className="ajuda-agendamento">
+        {semOpcoes && (
+          <p id={`${tipo}-ajuda`} className="ajuda-agendamento">
             {tipo === "profissional"
               ? "É necessário vínculo assistencial ativo com um profissional da equipe."
               : tipo === "servico"
