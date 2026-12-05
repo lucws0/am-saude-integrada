@@ -30,7 +30,9 @@ Rodada adicional: oito casos em `tests/unit/autorizacao-servidor-cinco-perfis.te
 
 Após essa alteração, a suíte completa de interface passou com 20 testes em desktop e mobile, sem capturas de tela.
 
-O banco configurado no ambiente local recusou a conexão (`ECONNREFUSED`). Não houve seed nem escrita em banco. Por isso, a validação autenticada por perfil permanece pendente.
+Na tentativa anterior, o banco configurado no ambiente local recusou a conexão (`ECONNREFUSED`). Não houve seed nem escrita nessa tentativa. Por isso, a validação autenticada por perfil permanece pendente.
+
+Em 05/12/2026, um banco PostgreSQL embutido e descartável foi usado para investigar a alternativa local. As 77 migrations foram aplicadas com sucesso; a consulta via Prisma encontrou os cinco perfis. Foram criadas apenas contas sintéticas e dois profissionais fictícios na instância temporária. O login de teste concluiu, mas as páginas autenticadas retornaram erro porque o banco embutido não iniciou a tempo as transações simultâneas exigidas pelo layout (`P2028`), mesmo com múltiplas conexões habilitadas. Esse resultado não demonstra falha no PostgreSQL completo nem valida os fluxos. Servidores e dados temporários foram removidos após o ensaio. O próximo teste autenticado precisa de uma instância PostgreSQL completa e isolada.
 
 Pendente antes de encerrar D-4.2: executar cadastro e edição de paciente, agendamento, prontuário autorizado e cobrança com dados fictícios; verificar negações de acesso a nota privada, documentos e financeiro em rotas reais e na interface. Essas verificações ainda não foram declaradas aprovadas.
 
