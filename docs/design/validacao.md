@@ -18,4 +18,10 @@ Em 04/12/2026, `npm run lint`, `npm run build` e `npm run test:unit` passaram. A
 
 Os casos novos verificam escopos de admin, recepção, psicólogo, fisioterapeuta e financeiro para notas privadas, fisioterapia, agenda própria, relatórios próprios e acesso financeiro. Eles exercitam a política pura; não substituem testes de requisição ao servidor nem os fluxos completos com contas de cada perfil.
 
+Rodada adicional: oito casos em `tests/unit/autorizacao-servidor-cinco-perfis.test.ts` passaram, cobrindo a consulta de perfil pelo autorizador do servidor, negativa auditada para nota privada e bloqueio de exportação de documento clínico fora da especialidade. O teste isolado de interface confirmou, em desktop e mobile, que pacientes, Agenda, prontuário e caixa redirecionam para login sem sessão. O ambiente Playwright recebe origem local e segredo aleatório por execução; nenhuma credencial de produção é usada.
+
+Após essa alteração, a suíte completa de interface passou com 20 testes em desktop e mobile, sem capturas de tela.
+
+O banco configurado no ambiente local recusou a conexão (`ECONNREFUSED`). Não houve seed nem escrita em banco. Por isso, a validação autenticada por perfil permanece pendente.
+
 Pendente antes de encerrar D-4.2: executar cadastro e edição de paciente, agendamento, prontuário autorizado e cobrança com dados fictícios; verificar negações de acesso a nota privada, documentos e financeiro em rotas reais e na interface. Essas verificações ainda não foram declaradas aprovadas.

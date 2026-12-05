@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { randomBytes } from "node:crypto";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -35,6 +36,8 @@ export default defineConfig({
       AM_EXIBIR_PROTOTIPOS: "true",
       NEXT_TELEMETRY_DISABLED: "1",
       DATABASE_URL: "",
+      NEXTAUTH_URL: "http://127.0.0.1:3138",
+      NEXTAUTH_SECRET: randomBytes(32).toString("hex"),
     },
   },
 });

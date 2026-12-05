@@ -45,6 +45,14 @@ test("módulos do protótipo mantêm reflow em 320 px", async ({ page }) => {
   }
 });
 
+test("rotas clínicas não exibem conteúdo sem sessão", async ({ page }) => {
+  for (const rota of ["/pacientes", "/agenda", "/prontuario", "/financeiro/caixa"]) {
+    await page.goto(rota);
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole("heading", { name: "Entre na clínica" })).toBeVisible();
+  }
+});
+
 test("navegação e escopos visuais dos cinco perfis", async ({ page }) => {
   await page.goto("/prototipo");
   const destinos = {
