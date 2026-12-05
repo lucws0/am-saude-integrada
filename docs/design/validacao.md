@@ -8,6 +8,8 @@ Testes adicionais em `tests/e2e/interface.spec.ts` passaram em ambos os projetos
 
 Revisão dos componentes compartilhados: botões e abas têm alvo mínimo de 44 px e foco visível; `Dialogo` e `Painel` usam diálogo modal e confinam a navegação por Tab; o menu lateral devolve o foco ao fechar. `globals.css` respeita `prefers-reduced-motion`.
 
+Revisão adicional do menu lateral: ao fechar após a janela mudar de mobile para desktop, o foco retorna a um elemento visível do cabeçalho, pois o botão que abriu o menu fica oculto nessa largura. A correção foi revisada no código; a conferência com leitor de tela nas rotas autenticadas continua pendente.
+
 Contraste calculado para pares críticos de tokens: texto/fundo 13,51:1; texto secundário/branco 6,27:1; destaque/branco 7,24:1; texto suave/lateral 7,94:1; texto suave/fim do gradiente 4,59:1; branco/fim do gradiente 6,15:1; erro/fundo 5,65:1; sucesso/fundo 6,83:1; informação/fundo 6,30:1. Todos ultrapassam 4,5:1.
 
 Pendente antes de encerrar D-4.1: percorrer as rotas autenticadas com as permissões de cada perfil usando teclado e leitor de tela; conferir reflow em 375 px e zoom real de 200% nessas rotas. Não usar registros reais na validação.

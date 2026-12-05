@@ -165,7 +165,11 @@ export function AppShell({ contexto, children }: Props) {
       cancelAnimationFrame(quadro);
       document.removeEventListener("keydown", aoTeclado);
       document.body.style.overflow = anteriorOverflow;
-      anterior?.focus();
+      if (anterior?.getClientRects().length) {
+        anterior.focus();
+      } else {
+        document.querySelector<HTMLElement>(".shell-topo-marca")?.focus();
+      }
     };
   }, [menuAberto, fecharMenu]);
 
