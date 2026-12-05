@@ -45,6 +45,42 @@ test("módulos do protótipo mantêm reflow em 320 px", async ({ page }) => {
   }
 });
 
+test("menu do protótipo mantém contraste de texto em desktop e celular", async ({ page }) => {
+  await page.goto("/prototipo");
+  const contrastes = await page.evaluate(() => {
+    function luminosidade(cor: string) {
+      const canais = cor
+        .match(/[\d.]+/g)
+        ?.slice(0, 3)
+        .map(Number);
+      if (!canais || canais.length !== 3) throw new Error(`Cor inválida: ${cor}`);
+      const [vermelho, verde, azul] = canais.map((canal) => {
+        const valor = canal / 255;
+        return valor <= 0.04045 ? valor / 12.92 : ((valor + 0.055) / 1.055) ** 2.4;
+      });
+      return vermelho * 0.2126 + verde * 0.7152 + azul * 0.0722;
+    }
+    function razao(texto: Element, fundo: Element) {
+      const claro = Math.max(
+        luminosidade(getComputedStyle(texto).color),
+        luminosidade(getComputedStyle(fundo).backgroundColor),
+      );
+      const escuro = Math.min(
+        luminosidade(getComputedStyle(texto).color),
+        luminosidade(getComputedStyle(fundo).backgroundColor),
+      );
+      return (claro + 0.05) / (escuro + 0.05);
+    }
+    const lateral = document.querySelector(".clinica-lateral");
+    const legenda = document.querySelector(".nav-legenda");
+    const ativo = document.querySelector(".navegacao button[aria-current]");
+    if (!lateral || !legenda || !ativo) throw new Error("Menu do protótipo ausente");
+    return { legenda: razao(legenda, lateral), ativo: razao(ativo, ativo) };
+  });
+  expect(contrastes.legenda).toBeGreaterThanOrEqual(4.5);
+  expect(contrastes.ativo).toBeGreaterThanOrEqual(4.5);
+});
+
 test("rotas clínicas não exibem conteúdo sem sessão", async ({ page }) => {
   for (const rota of ["/pacientes", "/agenda", "/prontuario", "/financeiro/caixa"]) {
     await page.goto(rota);

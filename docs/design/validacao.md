@@ -12,6 +12,8 @@ Revisão adicional do menu lateral: ao fechar após a janela mudar de mobile par
 
 Contraste calculado para pares críticos de tokens: texto/fundo 13,51:1; texto secundário/branco 6,27:1; destaque/branco 7,24:1; texto suave/lateral 7,94:1; texto suave/fim do gradiente 4,59:1; branco/fim do gradiente 6,15:1; erro/fundo 5,65:1; sucesso/fundo 6,83:1; informação/fundo 6,30:1. Todos ultrapassam 4,5:1.
 
+O teste `menu do protótipo mantém contraste` confere as cores computadas pelo Chromium para a legenda e o item ativo do menu, em desktop e mobile. Passou em ambos os projetos; não substitui a revisão das rotas autenticadas.
+
 Pendente antes de encerrar D-4.1: percorrer as rotas autenticadas com as permissões de cada perfil usando teclado e leitor de tela; conferir reflow em 375 px e zoom real de 200% nessas rotas. Não usar registros reais na validação.
 
 ## D-4.2 — Regressões por perfil (em andamento)
