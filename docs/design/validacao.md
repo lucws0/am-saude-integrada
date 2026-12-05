@@ -27,3 +27,16 @@ Após essa alteração, a suíte completa de interface passou com 20 testes em d
 O banco configurado no ambiente local recusou a conexão (`ECONNREFUSED`). Não houve seed nem escrita em banco. Por isso, a validação autenticada por perfil permanece pendente.
 
 Pendente antes de encerrar D-4.2: executar cadastro e edição de paciente, agendamento, prontuário autorizado e cobrança com dados fictícios; verificar negações de acesso a nota privada, documentos e financeiro em rotas reais e na interface. Essas verificações ainda não foram declaradas aprovadas.
+
+## D-4.3 — Roteiro para avaliação da prévia (preparado)
+
+Usar uma conta de teste autorizada e registros fictícios. Antes de iniciar, confirmar que a prévia está acessível e anotar o endereço e o commit efetivamente publicado; o push de código, sozinho, não comprova a publicação.
+
+1. Abrir em desktop e celular; conferir entrada, menu lateral, barra superior, foco visível e ausência de rolagem horizontal. Repetir os fluxos principais com teclado e zoom de 200%.
+2. Em **Pacientes**, abrir um cadastro fictício e conferir resumo, abas, histórico e formulários de edição.
+3. Em **Agenda**, conferir visão e novo agendamento; gerar prévia de série recorrente, verificar mensagens de impedimento e testar navegação sem mouse.
+4. Em **Prontuário**, conferir a leitura e a edição apenas com perfil clínico autorizado. Confirmar que um perfil administrativo não vê notas privadas.
+5. Em **Financeiro**, conferir cobranças, recebimentos, caixa e recibos com um perfil autorizado; observar tabelas, estados vazios, mensagens e confirmações.
+6. Registrar cada problema com rota, perfil de teste, largura aproximada ou zoom, ação e resultado observado. Transformar o feedback em tarefa específica antes de marcar o item como aprovado.
+
+Estado atual: roteiro preparado. A abertura autenticada em desktop/celular, o link e o commit da prévia ainda precisam de verificação no ambiente publicado.

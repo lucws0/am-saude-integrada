@@ -548,7 +548,7 @@ Este plano complementa `task.md`; não altera as regras de negócio nem declara 
 **Critérios de aceite:**
 
 - [ ] Prévia abre em desktop e celular com conta de teste autorizada.
-- [ ] Roteiro indica como avaliar navegação, espaço do paciente, prontuário, agenda e financeiro.
+- [x] Roteiro indica como avaliar navegação, espaço do paciente, prontuário, agenda e financeiro.
 - [ ] Feedback recebido vira tarefa específica; itens aprovados são marcados neste arquivo.
 - [ ] Link da prévia e commit correspondente são registrados.
 
