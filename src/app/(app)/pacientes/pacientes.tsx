@@ -370,7 +370,13 @@ export function Pacientes({
           autoComplete="off"
           inputMode={c === "documento" || c === "cep" ? "numeric" : undefined}
           aria-invalid={Boolean(erros[c])}
-          aria-describedby={erros[c] ? `erro-${c}` : c === "documento" ? "ajuda-cpf" : undefined}
+          aria-describedby={
+            c === "documento"
+              ? `ajuda-cpf${erros[c] ? ` erro-${c}` : ""}`
+              : erros[c]
+                ? `erro-${c}`
+                : undefined
+          }
           onChange={(e) => {
             setForm({ ...form, [c]: e.target.value });
             setDuplicado(false);
@@ -807,6 +813,11 @@ export function Pacientes({
                     dados={excecaoInicial}
                     alterar={setExcecaoInicial}
                     prefixo="inicial-excecao"
+                    erros={Object.fromEntries(
+                      Object.entries(erros)
+                        .filter(([k]) => k.startsWith("excecaoInicial."))
+                        .map(([k, v]) => [k.slice("excecaoInicial.".length), v]),
+                    )}
                   />
                 ) : (
                   <CamposResponsavel

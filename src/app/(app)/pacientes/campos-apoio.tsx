@@ -128,32 +128,53 @@ export function CamposExcecao({
   dados,
   alterar,
   prefixo,
+  erros = {},
 }: {
   dados: { justificativa: string; reavaliarEm: string };
   alterar: (d: { justificativa: string; reavaliarEm: string }) => void;
   prefixo: string;
+  erros?: Record<string, string>;
 }) {
   return (
     <div className="campos-pacientes">
       <div className="campo-paciente campo-amplo">
-        <label htmlFor={`${prefixo}-justificativa`}>Justificativa administrativa</label>
+        <label htmlFor={`${prefixo}-justificativa`}>Justificativa administrativa *</label>
         <textarea
           id={`${prefixo}-justificativa`}
           rows={3}
+          required
+          minLength={20}
           value={dados.justificativa}
           maxLength={1000}
+          aria-invalid={Boolean(erros.justificativa)}
+          aria-describedby={`${prefixo}-justificativa-ajuda${erros.justificativa ? ` ${prefixo}-justificativa-erro` : ""}`}
           onChange={(e) => alterar({ ...dados, justificativa: e.target.value })}
         />
-        <small>Descreva a situação sem diagnósticos ou anotações clínicas.</small>
+        <small id={`${prefixo}-justificativa-ajuda`}>
+          Use ao menos 20 caracteres. Descreva a situação sem diagnósticos ou anotações clínicas.
+        </small>
+        {erros.justificativa && (
+          <small id={`${prefixo}-justificativa-erro`} className="erro-campo-paciente">
+            {erros.justificativa}
+          </small>
+        )}
       </div>
       <div className="campo-paciente">
-        <label htmlFor={`${prefixo}-reavaliarEm`}>Data de reavaliação</label>
+        <label htmlFor={`${prefixo}-reavaliarEm`}>Data de reavaliação *</label>
         <input
           id={`${prefixo}-reavaliarEm`}
           type="date"
+          required
           value={dados.reavaliarEm}
+          aria-invalid={Boolean(erros.reavaliarEm)}
+          aria-describedby={erros.reavaliarEm ? `${prefixo}-reavaliarEm-erro` : undefined}
           onChange={(e) => alterar({ ...dados, reavaliarEm: e.target.value })}
         />
+        {erros.reavaliarEm && (
+          <small id={`${prefixo}-reavaliarEm-erro`} className="erro-campo-paciente">
+            {erros.reavaliarEm}
+          </small>
+        )}
       </div>
     </div>
   );

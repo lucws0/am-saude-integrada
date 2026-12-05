@@ -445,7 +445,12 @@ export function Complementos({
                     erros={erros}
                   />
                 ) : tipo === "excecao" ? (
-                  <CamposExcecao dados={excecao} alterar={setExcecao} prefixo="apoio-excecao" />
+                  <CamposExcecao
+                    dados={excecao}
+                    alterar={setExcecao}
+                    prefixo="apoio-excecao"
+                    erros={erros}
+                  />
                 ) : (
                   <div className="campos-pacientes">
                     {tipo === "contato" ? (

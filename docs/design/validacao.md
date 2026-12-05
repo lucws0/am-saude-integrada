@@ -12,6 +12,8 @@ Revisão adicional do menu lateral: ao fechar após a janela mudar de mobile par
 
 No formulário de novo agendamento, o aviso de lista vazia agora é ligado ao respectivo seletor por `aria-describedby`. A mensagem sobre ausência de profissional aparece após escolher o paciente, quando a lista de profissionais pode ser consultada. Prettier, ESLint e TypeScript passaram; a leitura assistiva com sessão autenticada ainda precisa ser conferida.
 
+Nos formulários de pacientes, os campos obrigatórios da exceção administrativa agora indicam essa condição e associam os erros de validação aos campos, tanto no cadastro inicial quanto nos complementos. A orientação de CPF opcional continua associada ao campo mesmo quando há erro. Verificação assistiva autenticada permanece pendente.
+
 Contraste calculado para pares críticos de tokens: texto/fundo 13,51:1; texto secundário/branco 6,27:1; destaque/branco 7,24:1; texto suave/lateral 7,94:1; texto suave/fim do gradiente 4,59:1; branco/fim do gradiente 6,15:1; erro/fundo 5,65:1; sucesso/fundo 6,83:1; informação/fundo 6,30:1. Todos ultrapassam 4,5:1.
 
 O teste `menu do protótipo mantém contraste` confere as cores computadas pelo Chromium para a legenda e o item ativo do menu, em desktop e mobile. Passou em ambos os projetos; não substitui a revisão das rotas autenticadas.
